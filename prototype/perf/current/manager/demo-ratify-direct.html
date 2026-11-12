@@ -82,6 +82,45 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
 .eval-list tr:hover td{background:var(--c0)}
 .eval-list th:last-child,.eval-list td:last-child{width:1%}
 
+.member-name{border:0;background:transparent;padding:2px 4px;margin:-2px -4px;font:500 13px/1.4 var(--f);color:var(--c8);cursor:pointer;text-align:left;transition:color .12s,background-color .12s;border-radius:4px}
+.member-name:hover,.member-name:focus-visible{color:var(--pr);background:var(--pr50);outline:none;text-decoration:underline;text-underline-offset:2px}
+
+/* ═══ MEMBER DETAIL MODAL ═══ */
+.ratify-modal{position:fixed;inset:0;z-index:1200;display:none;place-items:center;padding:24px}
+.ratify-modal.open{display:grid}
+.ratify-modal-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.48)}
+.ratify-modal-card{position:relative;z-index:1;width:min(960px,calc(100vw - 48px));max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--sf);border-radius:var(--r3);box-shadow:0 20px 60px rgba(15,23,42,.18);overflow:hidden}
+.ratify-modal-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px;border-bottom:1px solid var(--dv)}
+.ratify-modal-title{font:700 18px/1.2 var(--f);color:var(--c9)}
+.ratify-modal-sub{margin-top:6px;font:400 12px/1.4 var(--f);color:var(--c5)}
+.ratify-modal-close{width:28px;height:28px;border:1px solid var(--c2);border-radius:var(--r1);background:var(--sf);color:var(--c6);font:500 16px/1 var(--f);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ratify-modal-close:hover{background:var(--c0);color:var(--c9);border-color:var(--c3)}
+.ratify-modal-body{overflow:auto;padding:16px 20px 20px}
+.ratify-section{margin-bottom:16px;border:1px solid var(--dv);border-radius:var(--r2);overflow:hidden;background:var(--sf)}
+.ratify-module-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--dv);background:var(--c0)}
+.ratify-module-name{font:600 14px/1 var(--f);color:var(--c9)}
+.ratify-module-meta{font:400 12px/1 var(--f);color:var(--c5)}
+.ratify-table-wrap{overflow-x:auto}
+.ratify-table{width:100%;min-width:680px;border-collapse:collapse;table-layout:fixed}
+.ratify-table th{padding:8px 10px;background:var(--sf);border-bottom:1px solid var(--dv);font:600 11px/1.2 var(--f);color:var(--c5);text-align:left;white-space:nowrap}
+.ratify-table td{padding:9px 10px;border-bottom:1px solid var(--dv);font:400 12px/1.55 var(--f);color:var(--c7);vertical-align:top}
+.ratify-table tbody tr:last-child td{border-bottom:none}
+.ratify-goal-name{font-weight:500;color:var(--c8)}
+.ratify-goal-indicator{margin-top:3px;font:400 11px/1.2 var(--f);color:var(--c4)}
+.ratify-grade{font:400 12px/1.55 var(--f);color:var(--c7)}
+.ratify-initial-grade{margin-top:12px;padding:12px;background:var(--sf);border:1px solid var(--dv);border-radius:var(--r2)}
+.ratify-comments{display:grid;grid-template-columns:1fr;gap:10px}
+.ratify-comment{padding:12px;background:var(--sf);border:1px solid var(--dv);border-radius:var(--r2)}
+.ratify-comment-label{font:500 12px/1 var(--f);color:var(--c8);margin-bottom:6px}
+.ratify-comment-text{font:400 12px/1.65 var(--f);color:var(--c7);white-space:pre-wrap}
+@media(max-width:760px){
+  .ratify-modal{padding:12px}
+  .ratify-modal-card{width:calc(100vw - 24px);max-height:calc(100vh - 24px)}
+  .ratify-summary{grid-template-columns:1fr}
+  .ratify-modal-hd{padding:16px}
+  .ratify-modal-body{padding:12px 16px 16px}
+}
+
 /* ═══ INPUT ═══ */
 select.edit-cell{appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23A1A1AA' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:22px;cursor:pointer;font-family:var(--f);border:1px solid var(--c2);border-radius:var(--r1);padding:6px 28px 6px 10px;font:500 12px/1 var(--f);color:var(--c8);background-color:var(--sf);transition:all .12s;outline:none}
 select.edit-cell:focus{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr50)}
@@ -410,6 +449,20 @@ body.chat-open .ai-toggle{display:none}
     <div class="pager" id="pager"></div>
   </div>
 
+</div>
+
+<div class="ratify-modal" id="ratifyDetailModal" aria-hidden="true">
+  <div class="ratify-modal-backdrop" onclick="closeRatifyDetail()"></div>
+  <div class="ratify-modal-card" role="dialog" aria-modal="true" aria-labelledby="ratifyDetailTitle">
+    <div class="ratify-modal-hd">
+      <div>
+        <div class="ratify-modal-title" id="ratifyDetailTitle">审定明细</div>
+        <div class="ratify-modal-sub" id="ratifyDetailSub"></div>
+      </div>
+      <button class="ratify-modal-close" type="button" onclick="closeRatifyDetail()" aria-label="关闭明细">✕</button>
+    </div>
+    <div class="ratify-modal-body" id="ratifyDetailBody"></div>
+  </div>
 </div>
 
 <div class="validate-toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span id="toastMsg"></span></div>
@@ -973,6 +1026,167 @@ function filterByConclusion(grade){
   renderDistRules();
 }
 
+var RATIFY_DETAIL_BASE=[
+  {name:'KPI',weight:30,color:'var(--pr)',goals:[
+    {id:'g1',name:'资源利用率（通用）',indicator:'资源利用率',type:'quant',weight:5,target:105,challenge:110,baseline:100,unit:'%',desc:'人员实际工作量饱和情况',completed:'108%',employeeGrade:'符合预期+',indirectGrade:'符合预期+',directStar:4},
+    {id:'g2',name:'HRAS UAT用户验收首次通过率',indicator:'UAT首次通过率',type:'quant',weight:10,target:98,challenge:100,baseline:95,unit:'%',desc:'需求首次业务验收通过的概率',completed:'97%',employeeGrade:'符合预期',indirectGrade:'符合预期',directStar:3},
+    {id:'g3',name:'HRAS需求评审及时率',indicator:'需求评审及时率',type:'quant',weight:15,target:98,challenge:100,baseline:95,unit:'%',desc:'迭代版本评审的及时性情况',completed:'96%',employeeGrade:'符合预期',indirectGrade:'符合预期',directStar:3}
+  ]},
+  {name:'KPA',weight:70,color:'var(--em)',goals:[
+    {id:'g4',name:'HRAS产品管理规范',indicator:'产品管理规范',type:'qual',weight:10,measureDesc:'需求管理流程规范、产品需求规范、迭代火车管理规范、周会/月会准时完成',completed:'4项规范全部符合',employeeGrade:'符合预期',indirectGrade:'符合预期',directStar:3},
+    {id:'g5',name:'日常滚动需求响应',indicator:'日常需求响应',type:'qual',weight:10,measureDesc:'根据业务日会需求优先级，滚动响应日常需求，输出产品解决方案',completed:'按时完成GOFO 6月迭代',employeeGrade:'符合预期',indirectGrade:'符合预期',directStar:3},
+    {id:'g6',name:'HR ONE 绩效重构事项推进',indicator:'绩效重构推进',type:'qual',weight:25,measureDesc:'06-10 输出AI+绩效核心页面原型；06-19 完成绩效版本4需求内审；06-24 完成需求评审',completed:'3个里程碑按时交付',employeeGrade:'符合预期+',indirectGrade:'符合预期+',directStar:4},
+    {id:'g7',name:'AI应用项目探索与落地推广',indicator:'AI应用落地',type:'qual',weight:25,measureDesc:'06-05 完成ASSC采购侧AI应用1.0版本；06-12 对接LBU试点应用；06-26 完成1.1版本',completed:'3个版本按时发布',employeeGrade:'符合预期+',indirectGrade:'符合预期+',directStar:4}
+  ]}
+];
+
+/* meta 只承载人员差异；modules/goals 与员工自评、直线上级评分页保持同源结构 */
+var RATIFY_DETAIL_META={
+  'HR0001':{
+    employeeComment:'本季度整体工作完成情况良好，KPI达到目标但部分效率指标略低于预期，KPA项目均按里程碑推进。',indirectComment:'在产品规划和执行方面展现了较强能力，跨部门协作表现突出。建议进一步提升战略思维。',directComment:'关键目标基本完成，但资源利用率和评审及时率还有改进空间。',
+    directStars:{g1:3,g2:3,g3:2,g4:3,g5:3,g6:3,g7:3}
+  },
+  'HR0002':{
+    employeeComment:'本季度运营目标基本达成，活动节奏稳定，后续会加强用户分层运营。',indirectComment:'执行稳定，跨组沟通较好，建议提升关键活动的突破性。',directComment:'整体结果符合要求，但核心指标增长还不够突出。',
+    directStars:{g1:3,g2:3,g3:3,g4:3,g5:3,g6:3,g7:3}
+  },
+  'HR0003':{
+    employeeComment:'重点内容项目均按时上线，内容质量和转化表现较好。',indirectComment:'内容完成度高，配合顺畅，整体表现优于预期。',directComment:'产出质量稳定，跨团队反馈良好。',
+    directStars:{g1:4,g2:4,g3:4,g4:4,g5:4,g6:4,g7:4}
+  },
+  'HR0004':{
+    employeeComment:'本周期主要承接产品优化和日常支持，整体节奏稳定。',indirectComment:'执行完成度较好，后续可更多参与方案设计。',directComment:'常规需求交付稳定，方案独立性还需要加强。',
+    directStars:{g1:4,g2:3,g3:4,g4:4,g5:3,g6:4,g7:4}
+  },
+  'HR0005':{
+    employeeComment:'团队目标整体可控，过程中根据资源做了优先级调整。',indirectComment:'基础完成较好，关键场景突破和规划前置还需加强。',directComment:'方向判断清晰，团队机制建设有效。',
+    directStars:{g1:4,g2:4,g3:4,g4:4,g5:4,g6:4,g7:4}
+  },
+  'HR0006':{
+    employeeComment:'本期功能按计划推进，后续会更关注风险前置沟通。',indirectComment:'整体符合预期，复杂问题的拆解和推进还可以更主动。',directComment:'交付节奏稳定，跨团队沟通还可以更前置。',
+    directStars:{g1:3,g2:3,g3:3,g4:3,g5:3,g6:3,g7:3}
+  },
+  'HR0007':{
+    employeeComment:'本周期完成重点视觉升级和组件规范优化，整体效果符合预期。',indirectComment:'产出质量较高，设计推进也比较稳定。',directComment:'关键设计项目按时完成，规范一致性提升明显。',
+    directStars:{g1:5,g2:4,g3:4,g4:4,g5:4,g6:5,g7:5}
+  },
+  'HR0008':{
+    employeeComment:'本期完成多个支持类任务，规范落地节奏受到需求变化影响。',indirectComment:'基本可用，但设计细节和规范执行还需继续提升。',directComment:'常规任务完成，细节一致性需要继续收敛。',
+    directStars:{g1:3,g2:3,g3:3,g4:3,g5:2,g6:3,g7:3}
+  },
+  'HR0009':{
+    employeeComment:'完成主干架构升级，后续会继续补齐性能验证和文档。',indirectComment:'技术方向基本稳定，但架构影响和风险预判要更前置。',directComment:'核心架构已落地，技术债务清理还要加快。',
+    directStars:{g1:3,g2:3,g3:3,g4:3,g5:3,g6:3,g7:3}
+  },
+  'HR0010':{
+    employeeComment:'本期活动执行较为稳定，后续会更关注用户分层运营。',indirectComment:'整体符合预期，需在关键问题处理上更果断。',directComment:'核心活动按时上线，数据复盘较及时。',
+    directStars:{g1:4,g2:3,g3:4,g4:4,g5:3,g6:4,g7:4}
+  },
+  'HR0011':{
+    employeeComment:'本周期主要承接需求支持和流程优化，整体节奏可控。',indirectComment:'表现符合预期，可以继续提升方案独立性。',directComment:'需求支持完成率较好，流程优化贡献可以继续放大。',
+    directStars:{g1:4,g2:4,g3:4,g4:4,g5:4,g6:4,g7:4}
+  },
+  'HR0012':{
+    employeeComment:'部分任务因需求调整延期，后续会更早确认优先级。',indirectComment:'当前结果低于预期，需要优先补齐关键交付和质量稳定性。',directComment:'关键任务延期影响下游排期，业务目标理解需要加强。',
+    directStars:{g1:2,g2:2,g3:2,g4:2,g5:2,g6:2,g7:2}
+  },
+  'HR0013':{
+    employeeComment:'本周期重点功能已上线，后续会继续完善性能监控。',indirectComment:'整体表现较好，技术方案可以再更具前瞻性。',directComment:'核心功能按时上线，代码质量较稳定。',
+    directStars:{g1:4,g2:4,g3:4,g4:4,g5:4,g6:4,g7:4}
+  },
+  'HR0014':{
+    employeeComment:'本周期完成体验升级和规范建设，结果超出预期。',indirectComment:'产出质量、推进效率和协作影响都表现突出，具备标杆价值。',directComment:'关键体验指标显著提升，设计规范被多个团队复用。',
+    directStars:{g1:5,g2:5,g3:5,g4:5,g5:5,g6:5,g7:5}
+  }
+};
+
+function getRatifyDetail(m){
+  var meta=RATIFY_DETAIL_META[m.employeeId]||{employeeComment:'暂无员工评语。',indirectComment:'暂无双线上级评语。',directComment:'暂无直线上级评语。',directStars:{}};
+  var modules=JSON.parse(JSON.stringify(RATIFY_DETAIL_BASE));
+  modules.forEach(function(mod){
+    mod.goals.forEach(function(goal){
+      if(meta.directStars&&meta.directStars[goal.id]!==undefined)goal.directStar=meta.directStars[goal.id];
+    });
+  });
+  return {modules:modules,employeeComment:meta.employeeComment,indirectComment:meta.indirectComment,directComment:meta.directComment};
+}
+
+function formatRatifyQuantScore(value){
+  var v=parseFloat(value);
+  if(isNaN(v))return '—';
+  var score=Math.round(Math.max(0,Math.min(5,v/20))*10)/10;
+  return Number.isInteger(score)?String(score):score.toFixed(1);
+}
+
+var DIRECT_STAR_GRADE={1:'低于预期',2:'符合预期-',3:'符合预期',4:'符合预期+',5:'超出预期'};
+
+function buildRatifyModalBody(m){
+  var detail=getRatifyDetail(m);
+  var html='';
+
+  detail.modules.forEach(function(mod){
+    var isQuant=mod.name==='KPI';
+    html+='<section class="ratify-section">'+
+      '<div class="ratify-module-hd"><div class="ratify-module-name">'+mod.name+'</div><div class="ratify-module-meta">模块权重 '+mod.weight+'% · '+mod.goals.length+' 个目标</div></div>'+
+      '<div class="ratify-table-wrap"><table class="ratify-table">';
+    if(isQuant){
+      html+='<colgroup><col style="width:18%"><col style="width:7%"><col style="width:30%"><col style="width:25%"><col style="width:20%"></colgroup>'+
+        '<thead><tr><th>指标名称</th><th>权重</th><th>衡量标准</th><th>完成值</th><th>得分</th></tr></thead><tbody>';
+    }else{
+      html+='<colgroup><col style="width:18%"><col style="width:7%"><col style="width:30%"><col style="width:20%"><col style="width:10%"><col style="width:10%"><col style="width:15%"></colgroup>'+
+        '<thead><tr><th>指标名称</th><th>权重</th><th>衡量标准</th><th>完成情况</th><th>员工自评</th><th>双线上级评价</th><th>直线上级评价</th></tr></thead><tbody>';
+    }
+    mod.goals.forEach(function(g){
+      html+='<tr><td><div class="ratify-goal-name">'+g.name+'</div><div class="ratify-goal-indicator">'+(g.indicator||'—')+'</div></td>'+
+        '<td><span style="font-family:var(--m);color:var(--c6)">'+g.weight+'%</span></td>';
+      if(isQuant){
+        html+='<td style="color:var(--c6)">'+g.desc+'<br>挑战值: <span style="font-family:var(--m);color:var(--c7)">'+g.challenge+g.unit+'</span> / 目标值: <span style="font-family:var(--m);color:var(--c7)">'+g.target+g.unit+'</span></td>'+
+          '<td><span style="font-family:var(--m);font-weight:600;color:var(--c8)">'+g.completed+'</span></td>'+
+          '<td><span style="font-family:var(--m);font-weight:500;color:var(--c8)">'+formatRatifyQuantScore(g.completed)+'</span></td>';
+      }else{
+        html+='<td style="color:var(--c6)">'+g.measureDesc+'</td>'+
+          '<td style="color:var(--c6)">'+(g.completed||'—')+'</td>'+
+          '<td><span class="ratify-grade">'+(g.employeeGrade||'—')+'</span></td>'+
+          '<td><span class="ratify-grade">'+(g.indirectGrade||'—')+'</span></td>'+
+          '<td><span class="ratify-grade">'+(DIRECT_STAR_GRADE[g.directStar]||'—')+'</span></td>';
+      }
+      html+='</tr>';
+    });
+    html+='</tbody></table></div></section>';
+  });
+
+  html+='<div class="ratify-comments">'+
+    '<div class="ratify-comment"><div class="ratify-comment-label">员工评语</div><div class="ratify-comment-text">'+(detail.employeeComment||'—')+'</div></div>'+
+    '<div class="ratify-comment"><div class="ratify-comment-label">双线上级评语</div><div class="ratify-comment-text">'+(detail.indirectComment||'—')+'</div></div>'+
+    '<div class="ratify-comment"><div class="ratify-comment-label">直线上级评语</div><div class="ratify-comment-text">'+(detail.directComment||'—')+'</div></div>'+
+  '</div>'+
+  '<div class="ratify-initial-grade"><div class="ratify-comment-label">初评等级</div><div class="ratify-comment-text" style="color:'+(GRADE_COLORS[m.grade]||'var(--c7)')+'">'+(m.grade||'—')+'</div></div>';
+  return html;
+}
+
+function findMemberById(employeeId){
+  for(var i=0;i<MEMBERS.length;i++){
+    if(MEMBERS[i].employeeId===employeeId)return MEMBERS[i];
+  }
+  return null;
+}
+
+function showRatifyDetail(employeeId){
+  var m=findMemberById(employeeId);
+  if(!m)return;
+  document.getElementById('ratifyDetailTitle').textContent='考核明细';
+  document.getElementById('ratifyDetailSub').textContent=m.employeeId+' · '+m.dept+' · '+m.role+' · '+m.group;
+  document.getElementById('ratifyDetailBody').innerHTML=buildRatifyModalBody(m);
+  document.getElementById('ratifyDetailModal').classList.add('open');
+  document.getElementById('ratifyDetailModal').setAttribute('aria-hidden','false');
+}
+
+function closeRatifyDetail(){
+  var modal=document.getElementById('ratifyDetailModal');
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden','true');
+}
+
 function renderMembers(){
   var filtered=getFilteredMembers();
   var totalPages=Math.ceil(filtered.length/PAGE_SIZE)||1;
@@ -982,8 +1196,9 @@ function renderMembers(){
   var html='';
   pageData.forEach(function(m){
     var idx=MEMBERS.indexOf(m);
-    html+='<tr>'+
-      '<td><span style="font-weight:500;color:var(--c8)">'+m.name+'</span><div style="margin-top:3px;font:400 10px/1 var(--m);color:var(--c4)">'+m.employeeId+'</div></td>'+
+    html+='<tr class="member-row">'+
+      '<td><button class="member-name" type="button" onclick="showRatifyDetail(\''+m.employeeId+'\')">'+m.name+'</button>'+
+        '<div style="margin-top:3px;font:400 10px/1 var(--m);color:var(--c4)">'+m.employeeId+'</div></td>'+
       '<td style="color:var(--c6)">'+m.dept+'</td>'+
       '<td style="color:var(--c6)">'+m.role+'</td>'+
       '<td><span style="font:500 11px/1 var(--f);padding:2px 6px;border-radius:3px;background:var(--c1);color:var(--c6)">'+m.group+'</span></td>'+
@@ -1003,14 +1218,13 @@ function renderMembers(){
     }else{
       html+='<td><span style="font:400 12px/1 var(--f);color:var(--c4)">未到达</span></td>';
     }
-      '</tr>';
+    html+='</tr>';
   });
   document.getElementById('memberBody').innerHTML=html;
   renderPager(filtered.length,totalPages);
   renderDist();
   updateStats(filtered);
 }
-
 function renderPager(total,totalPages){
   var start=Math.min((currentPage-1)*PAGE_SIZE+1,total);
   var end=Math.min(currentPage*PAGE_SIZE,total);
@@ -1218,3 +1432,6 @@ renderMembers();
 <script src="../shared/ai-scene-ratify.js"></script>
 </body>
 </html>
+
+document.addEventListener('keydown',function(event){if(event.key==='Escape')closeRatifyDetail();});
+</script>
