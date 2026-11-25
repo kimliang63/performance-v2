@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR ONE - 绩效方案配置</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pr:#2563EB;--pr50:#F0F5FF;--pr100:#E0EAFF;--pr200:#C7D7FE;--pr700:#1D4ED8;--pr900:#1E3A8A;
+  --em:#10B981;--em50:#ECFDF5;--em100:#D1FAE5;--em700:#047857;
+  --ac:#F59E0B;--ac50:#FFFBEB;--ac100:#FDE68A;
+  --ro:#F43F5E;--ro50:#FFF1F2;--ro100:#FFE4E6;
+  --vi:#8B5CF6;--vi50:#F5F3FF;
+  --c9:#18181B;--c8:#27272A;--c7:#3F3F46;--c6:#52525B;--c5:#71717A;--c4:#A1A1AA;--c3:#D4D4D8;--c2:#E4E4E7;--c1:#F4F4F5;--c0:#FAFAFA;
+  --sf:#FFF;--bg:#FAFAF9;--dv:#F4F4F5;
+  --shadow-card:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03);
+  --shadow-card-hover:0 8px 20px -4px rgba(0,0,0,.08),0 2px 6px -2px rgba(0,0,0,.04);
+  --r1:6px;--r2:8px;--r3:10px;--r4:14px;
+  --f:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;
+  --m:'JetBrains Mono','SF Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--f);background:var(--bg);color:var(--c7);-webkit-font-smoothing:antialiased;line-height:1.5}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--c3);border-radius:3px}
+
+/* ═══ HEADER ═══ */
+.hdr{height:52px;background:var(--sf);border-bottom:1px solid var(--dv);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-i{width:28px;height:28px;border-radius:6px;background:var(--pr);display:flex;align-items:center;justify-content:center}
+.logo-i svg{width:15px;height:15px;color:#FFF}
+.logo-t{font-size:15px;font-weight:700;color:var(--c9);letter-spacing:-.3px}
+.hdr-title{font:600 14px/1 var(--f);color:var(--c9)}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+/* ═══ BUTTONS ═══ */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:0 14px;height:32px;border-radius:var(--r1);font:500 13px/1 var(--f);cursor:pointer;transition:all .12s;border:none;font-family:inherit}
+.btn svg{width:13px;height:13px}
+.btn-p{background:var(--pr);color:#FFF}.btn-p:hover{background:var(--pr700)}
+.btn-s{background:var(--sf);color:var(--c6);border:1px solid var(--c2)}.btn-s:hover{border-color:var(--c3);color:var(--c8);background:var(--c0)}
+.btn-d{background:var(--ro50);color:var(--ro);border:1px solid var(--ro100)}.btn-d:hover{background:var(--ro100)}
+.btn-sm{height:28px;padding:0 10px;font-size:12px}
+.btn-t{background:transparent;color:var(--c6);border:none;padding:0 8px;height:28px;font-size:12px}.btn-t:hover{color:var(--pr);background:var(--pr50)}
+.btn[disabled]{opacity:.4;cursor:not-allowed;pointer-events:none}
+
+/* ═══ LAYOUT ═══ */
+.wiz{display:flex;height:calc(100vh - 52px)}
+
+/* ═══ SIDEBAR ═══ */
+.wiz-sb{width:220px;background:var(--sf);border-right:1px solid var(--dv);display:flex;flex-direction:column;flex-shrink:0}
+.wiz-sb-hd{padding:16px;border-bottom:1px solid var(--dv);display:flex;align-items:center;justify-content:space-between}
+.wiz-sb-t{font:600 13px/1 var(--f);color:var(--c9)}
+.wiz-sb-icons{display:flex;gap:4px}
+.wiz-sb-icons button{width:24px;height:24px;border-radius:var(--r1);border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--c4);transition:all .12s}
+.wiz-sb-icons button:hover{background:var(--c1);color:var(--c7)}
+.wiz-sb-icons button svg{width:14px;height:14px}
+.wiz-sb-bd{flex:1;overflow-y:auto;padding:8px}
+.wiz-sb-ft{padding:14px 16px;border-top:1px solid var(--dv)}
+.wiz-sb-ft-t{font:500 12px/1 var(--f);color:var(--c6);margin-bottom:8px}
+.wiz-sb-ft-bar{height:6px;background:var(--c1);border-radius:3px;overflow:hidden}
+.wiz-sb-ft-fill{height:100%;background:var(--pr);border-radius:3px;transition:width .3s}
+.wiz-sb-ft-pct{font:600 12px/1 var(--f);color:var(--pr);margin-top:6px;text-align:right}
+
+/* Sidebar items */
+.sb-group{margin-bottom:2px}
+.sb-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:var(--r1);cursor:pointer;
+  transition:all .12s;font:400 13px/1.3 var(--f);color:var(--c6);
+}
+.sb-item:hover{background:var(--c0);color:var(--c8)}
+.sb-item.on{background:var(--pr50);color:var(--pr);font-weight:600}
+.sb-item.on::before{
+  content:'';position:absolute;left:0;top:5px;bottom:5px;
+  width:3px;background:var(--pr);border-radius:0 2px 2px 0;
+}
+.sb-item{position:relative}
+.sb-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-icon svg{width:11px;height:11px}
+.sb-icon.done{background:var(--em50);color:var(--em)}
+.sb-icon.done svg{color:var(--em)}
+.sb-icon.warn{background:var(--ac50);color:var(--ac)}
+.sb-icon.warn svg{color:var(--ac)}
+.sb-icon.pending{background:var(--c1);color:var(--c4)}
+.sb-icon.pending svg{color:var(--c4)}
+.sb-icon.active{background:var(--pr50);color:var(--pr)}
+.sb-icon.active svg{color:var(--pr)}
+.sb-sub{padding-left:28px}
+.sb-sub .sb-item{font-size:13px;padding:6px 12px}
+
+/* ═══ CONTENT ═══ */
+.wiz-ct{flex:1;overflow-y:auto;padding:24px}
+
+/* ═══ FORM ═══ */
+.form-sec{background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-card);margin-bottom:16px;overflow:hidden}
+.form-sec-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--dv);cursor:pointer;transition:background .12s}
+.form-sec-hd:hover{background:var(--c0)}
+.form-sec-hd-l{display:flex;align-items:center;gap:8px}
+.form-sec-t{font:600 14px/1.3 var(--f);color:var(--c9)}
+.form-sec-hd.force-end-hd{justify-content:flex-start;cursor:default;background:var(--sf)}
+.form-sec-hd.force-end-hd .form-sec-hd-l::before{content:'';width:3px;height:14px;border-radius:2px;background:var(--pr);flex-shrink:0}
+.form-sec-hd.force-end-hd:hover{background:var(--sf)}
+.form-sec-hd svg{width:14px;height:14px;color:var(--c4);transition:transform .2s}
+.form-sec.open .form-sec-hd svg{transform:rotate(180deg)}
+.stage-mode-seg{display:inline-flex;align-items:center;padding:2px;background:var(--c1);border-radius:6px;gap:2px}
+.stage-mode-seg button{height:26px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:var(--c5);font:500 12px/1 var(--f);cursor:pointer}
+.stage-mode-seg button.on{background:var(--sf);color:var(--pr);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stage-group-tabs{display:flex;align-items:center;gap:6px;padding:10px 20px;border-bottom:1px solid var(--dv);background:var(--c0);overflow-x:auto}
+.stage-group-tab{flex:none;height:30px;padding:0 12px;border:1px solid var(--c2);border-radius:6px;background:var(--sf);color:var(--c6);font:500 12px/1 var(--f);cursor:pointer;white-space:nowrap}
+.stage-group-tab.on{border-color:var(--pr);background:var(--pr50);color:var(--pr)}
+.stage-group-tab small{font-size:10px;color:var(--c4);margin-left:5px}.stage-group-tab.on small{color:var(--pr)}
+.form-sec-bd{padding:16px 20px}
+.form-sec.open .form-sec-bd{display:block}
+.form-sec-bd{display:none}
+.form-row{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:16px}
+.form-row.tri{grid-template-columns:repeat(3,1fr)}
+.form-row.quad{grid-template-columns:repeat(4,1fr)}
+.form-grp{display:flex;flex-direction:column;gap:5px}
+.form-lb{font:500 12px/1 var(--f);color:var(--c6)}
+.form-lb .req{color:var(--ro);margin-left:2px}
+.form-input{height:34px;padding:0 10px;border:1px solid var(--c2);border-radius:var(--r1);font:400 13px/1 var(--f);color:var(--c9);background:var(--sf);transition:border-color .12s;outline:none}
+.form-input:focus{border-color:var(--pr)}
+.ac-switch-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:nowrap}
+.ac-switch-left{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ac-preview{margin-left:auto;font:400 12px/1 var(--f);color:var(--c5);white-space:nowrap;flex-shrink:0}
+#autoRemindRoot,#autoRemindPanel{min-width:0;max-width:100%}
+.remind-head{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:10px;min-width:0;max-width:100%}
+.remind-head-on{margin-bottom:4px}
+.remind-tz{display:inline-flex;align-items:center;gap:8px;min-width:0;flex:none;max-width:100%}
+.remind-tz select.form-input{width:120px;max-width:100%;flex:none}
+.remind-note{font:400 13px/1 var(--f);color:var(--c7);white-space:nowrap}
+.remind-rule{display:flex;align-items:flex-start;gap:8px;margin-top:8px;min-width:0;max-width:100%}
+.remind-rule-hd{display:inline-flex;align-items:center;gap:6px;height:34px;flex:none;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7);user-select:none}
+.remind-rule-hd input{accent-color:var(--pr);width:14px;height:14px;margin:0;flex:none}
+.remind-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;flex:1 1 0}
+.remind-chip{display:inline-flex;align-items:center;height:34px;border:1px solid var(--c2);border-radius:var(--r1);background:var(--sf);overflow:hidden;flex:0 1 auto;max-width:100%}
+.remind-chip input[type=time]{width:112px;min-width:0;max-width:112px;height:32px;border:none;background:transparent;font:400 13px/1 var(--f);color:var(--c9);padding:0 8px;outline:none;font-family:inherit}
+.remind-chip button{width:28px;height:32px;border:none;border-left:1px solid var(--c2);background:transparent;color:var(--c5);cursor:pointer;font:400 16px/1 var(--f);font-family:inherit;padding:0;flex:none}
+.remind-chip button:hover{color:var(--c8);background:var(--c0)}
+.remind-add{height:34px}
+select.form-input{cursor:pointer;padding-right:24px;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23A1A1AA' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+textarea.form-input{height:auto;padding:8px 10px;resize:vertical;min-height:60px}
+.form-hint{font:400 11px/1 var(--f);color:var(--c4)}
+
+/* ═══ 盘点强制分布（主行三列 + 下方规则表） ═══ */
+.fd-block{margin-top:16px;padding-top:16px;border-top:1px solid var(--dv)}
+.fd-block-t{font:600 13px/1 var(--f);color:var(--c9);margin-bottom:12px}
+.fd-side{margin-bottom:16px}
+.fd-side:last-child{margin-bottom:0}
+.fd-side-lb{font:600 12px/1 var(--f);color:var(--c8);margin-bottom:8px}
+.fd-rule-pick{display:inline-block;min-width:0}
+.fd-rule-sel{
+  width:132px;min-width:132px;max-width:132px;
+  text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
+}
+.fd-rule-detail{
+  font:400 12px/1.45 var(--f);color:var(--c7);
+  white-space:pre-line;min-width:0;
+}
+.fd-group-panel{
+  margin-top:8px;padding:8px 12px 10px;background:var(--c0);
+  border-left:3px solid var(--pr);border-radius:0 var(--r1) var(--r1) 0;
+  animation:fdFadeIn .16s ease;
+}
+.fd-group-panel .tbl th,.fd-group-panel .tbl td{padding:6px 8px;vertical-align:middle}
+.fd-group-panel .tbl th{background:transparent}
+@keyframes fdFadeIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
+
+/* ═══ RADIO ═══ */
+.radio-group{display:flex;gap:16px}
+.radio{display:flex;align-items:center;gap:6px;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7)}
+.radio-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--c3);display:flex;align-items:center;justify-content:center;transition:all .12s}
+.radio.on .radio-dot{border-color:var(--pr)}
+.radio.on .radio-dot::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--pr)}
+
+/* ═══ TABLE ═══ */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font:600 12px/1 var(--f);color:var(--c5);text-align:left;padding:8px 10px;border-bottom:1px solid var(--dv);background:var(--c0);position:sticky;top:0}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--dv);font:400 13px/1.3 var(--f);color:var(--c7)}
+.tbl tr:hover td{background:var(--c0)}
+.tbl .act{display:flex;gap:4px}
+.tbl .act button{width:28px;height:28px;border-radius:var(--r1);border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--c5);transition:all .12s}
+.tbl .act button:hover{background:var(--c1);color:var(--c7)}
+.tbl .act button.del:hover{background:var(--ro50);color:var(--ro)}
+.tbl .act button svg{width:14px;height:14px}
+/* 环节时间：标题+到点开关/参考标记一行；按环节开始/结束同一行；按节点保持两列表格 */
+.time-box{margin-top:4px;padding:12px 14px 14px;background:var(--c0);border:1px solid var(--dv);border-radius:var(--r2);overflow-x:auto}
+.time-box-hd{display:flex;align-items:center;gap:12px;margin-bottom:10px;min-width:0}
+.time-box-hd-l{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
+.time-box-title{font:600 13px/1 var(--f);color:var(--c9);flex:none}
+.time-box-mark{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:3px;font:500 12px/20px var(--f);flex:none;white-space:nowrap}
+.time-box-mark.on{background:var(--pr50);color:var(--pr)}
+.time-box-mark.off{background:var(--c1);color:var(--c5)}
+.time-seg{display:inline-flex;border:1px solid var(--c2);border-radius:var(--r1);overflow:hidden;flex-shrink:0;margin-left:auto;background:var(--sf)}
+.time-seg button{height:28px;padding:0 12px;border:0;background:transparent;color:var(--c6);font:500 12px/1 var(--f);cursor:pointer;font-family:inherit;white-space:nowrap}
+.time-seg button+button{border-left:1px solid var(--c2)}
+.time-seg button:hover{background:var(--c0);color:var(--c8)}
+.time-seg button.on{background:var(--pr50);color:var(--pr);font-weight:600}
+.time-line-row{display:flex;align-items:center;gap:8px;min-width:0}
+.time-line-row + .time-line-row{margin-top:6px}
+.time-line-row .time-col-name{width:36px;flex:none}
+.time-box .form-row{margin-bottom:0}
+.time-box .tbl{width:100%;table-layout:auto;background:var(--sf);border-radius:var(--r1)}
+.time-box .tbl th{position:static;background:var(--sf);white-space:nowrap;vertical-align:middle}
+.time-box .tbl td{vertical-align:middle;background:var(--sf);overflow:visible}
+.time-box .tbl tr:last-child td{border-bottom:none}
+.time-box .tbl tr:hover td{background:var(--c0)}
+.time-col-name{font:600 12px/1 var(--f);color:var(--c5)}
+.time-node{display:block;font:500 13px/1.3 var(--f);color:var(--c8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.time-rule{min-width:0}
+.time-rule-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:max-content;max-width:100%}
+.time-rule-ctrls{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;flex:none}
+.time-rule-unit{font:400 12px/1 var(--f);color:var(--c6);flex:none;white-space:nowrap}
+.time-rule-next{font:400 11px/1 var(--f);color:var(--c5);white-space:nowrap;flex:none}
+.time-box .time-rule .form-input{height:34px;min-height:34px;padding:0 8px;font-size:12px;flex:none;max-width:none}
+.time-box .tbl td .time-rule .form-input,.time-lines .time-rule .form-input{min-width:0;max-width:none;height:34px}
+.time-box .time-rule .time-rule-kind{width:88px}
+.time-box .time-rule .time-rule-anchor,.time-box .time-rule .time-rule-bound{width:80px}
+.time-box .time-rule .time-rule-dir{width:52px}
+.time-box .time-rule .time-rule-n{width:52px;padding:0 6px}
+.time-box .time-rule .time-rule-clock{width:96px}
+.time-rule.err .form-input{border-color:var(--ro)}
+.time-rule.err .time-rule-next{color:var(--ro);white-space:normal}
+.time-rule.err .time-rule-row{flex-wrap:wrap}
+.time-box .tbl col.time-node-col{width:96px}
+.time-box .tbl col.time-kind-col{width:44px}
+.time-box .tbl td.time-kind{font:500 12px/1 var(--f);color:var(--c5);padding-right:4px;white-space:nowrap}
+.time-node-block{padding:8px 0;border-bottom:1px solid var(--dv)}
+.time-node-block:last-child{border-bottom:none}
+.time-node-block .time-node{margin-bottom:6px}
+
+/* ═══ 九宫格看板（对齐 demo-yearly-tr：绩效纵×能力横） ═══ */
+.wiz-box9-board{padding:14px;background:var(--c0);border:1px solid var(--dv);border-radius:var(--r2)}
+.wiz-box9-grid{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));grid-template-rows:22px repeat(3,minmax(128px,1fr));gap:6px;min-height:420px}
+.wiz-box9-x,.wiz-box9-y{font:600 11px/1 var(--f);color:var(--c6);display:flex;align-items:center;justify-content:center;gap:2px}
+.wiz-box9-y{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.08em}
+.wiz-box9-lvl.high{color:var(--em)}
+.wiz-box9-lvl.mid{color:var(--ac)}
+.wiz-box9-lvl.low{color:var(--ro)}
+.wiz-box9-cell{border-radius:var(--r2);padding:8px;min-height:0;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;overflow:visible}
+.wiz-box9-cell[data-cell="高-高"],
+.wiz-box9-cell[data-cell="高-中"],
+.wiz-box9-cell[data-cell="中-高"]{background:var(--em50);border:1px solid #A7F3D0}
+.wiz-box9-cell[data-cell="中-中"],
+.wiz-box9-cell[data-cell="高-低"],
+.wiz-box9-cell[data-cell="低-高"]{background:var(--pr50);border:1px solid var(--pr200)}
+.wiz-box9-cell[data-cell="中-低"],
+.wiz-box9-cell[data-cell="低-中"],
+.wiz-box9-cell[data-cell="低-低"]{background:var(--ro50);border:1px solid #FECDD3}
+.wiz-box9-name-row{display:flex;align-items:center;gap:6px;min-width:0}
+.wiz-box9-seq{flex:0 0 auto;width:20px;height:20px;border-radius:var(--r1);display:inline-flex;align-items:center;justify-content:center;font:600 11px/1 var(--f);color:var(--c6);background:rgba(255,255,255,.9);border:1px solid rgba(0,0,0,.06);user-select:none;pointer-events:none}
+.wiz-box9-name{height:30px;padding:0 8px;border:1px solid rgba(255,255,255,.7);border-radius:var(--r1);font:600 13px/1 var(--f);color:var(--c8);background:rgba(255,255,255,.85);outline:none;width:100%;min-width:0;flex:1}
+.wiz-box9-name:focus{border-color:var(--pr);background:#FFF}
+.wiz-box9-binds{display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.wiz-box9-bind{display:grid;grid-template-columns:36px 1fr;align-items:start;gap:4px}
+.wiz-box9-bind-lb{font:500 10px/1 var(--f);color:var(--c5);padding-top:9px}
+.wiz-box9-bind select{height:28px;padding:0 22px 0 6px;border:1px solid rgba(255,255,255,.7);border-radius:var(--r1);font:400 12px/1 var(--f);color:var(--c8);background:rgba(255,255,255,.85);outline:none;width:100%;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23A1A1AA' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;background-color:rgba(255,255,255,.85)}
+.wiz-box9-bind select:focus{border-color:var(--pr);background-color:#FFF}
+.wiz-box9-bind .leave-ms{min-width:0;width:100%;flex:none}
+.wiz-box9-bind .leave-ms-trigger{min-height:28px;padding:3px 22px 3px 6px;border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.85);font-size:11px;gap:3px}
+.wiz-box9-bind .leave-ms.open .leave-ms-trigger{border-color:var(--pr);background:#FFF}
+.wiz-box9-bind .leave-ms-tag{height:18px;padding:0 5px;font:500 10px/18px var(--f);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wiz-box9-bind .leave-ms-menu{z-index:40;max-height:180px}
+.wiz-box9-bind .leave-ms-opt{font-size:11px;padding:5px 8px}
+@media (max-width:640px){
+  .wiz-box9-grid{grid-template-columns:1fr;grid-template-rows:none;min-height:0}
+  .wiz-box9-y{writing-mode:horizontal-tb;letter-spacing:0;justify-content:flex-start;padding:4px 0 0}
+  .wiz-box9-x{display:none}
+  .wiz-box9-x.corner{display:none}
+}
+
+/* ═══ TOGGLE ═══ */
+.tog{display:flex;align-items:center;gap:8px;cursor:pointer}
+.tog-track{width:36px;height:20px;background:var(--c3);border-radius:10px;position:relative;transition:background .15s}
+.tog.on .tog-track{background:var(--pr)}
+.tog-knob{width:16px;height:16px;background:#FFF;border-radius:50%;position:absolute;top:2px;left:2px;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tog.on .tog-knob{transform:translateX(16px)}
+.tog-lb{font:400 13px/1 var(--f);color:var(--c7)}
+
+/* ═══ STAGE TOGGLES ═══ */
+.stage-list{display:flex;flex-direction:column;gap:8px}
+.stage-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--dv);border-radius:var(--r1);transition:all .12s}
+.stage-item:hover{border-color:var(--c3);background:var(--c0)}
+.stage-item.off{opacity:.5}
+.stage-name{font:500 13px/1 var(--f);color:var(--c8)}
+.stage-desc{font:400 11px/1 var(--f);color:var(--c4);margin-top:2px}
+.stage-pending{font:500 10px/1 var(--f);padding:2px 6px;border-radius:3px;background:var(--c1);color:var(--c5)}
+
+/* ═══ RULE BUILDER ═══ */
+.rule-block{border:1px solid var(--dv);border-radius:var(--r1);background:var(--c0);overflow:hidden}
+.rule-block-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--dv)}
+.rule-block-t{font:600 12px/1 var(--f);color:var(--c6)}
+.rule-block-hd .btn-t{color:var(--ro)}
+.rule-block-hd .btn-t:hover{color:var(--ro);background:var(--ro50)}
+.rule-block-bd{padding:10px 12px}
+.rule-block-ft{display:flex;align-items:center;gap:8px;margin-top:2px}
+.rule-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rule-row:last-child{margin-bottom:0}
+.rule-row select,.rule-row input{height:32px;padding:0 8px;border:1px solid var(--c2);border-radius:var(--r1);font:400 12px/1 var(--f);color:var(--c7);background:var(--sf);outline:none}
+.rule-row select:focus,.rule-row input:focus{border-color:var(--pr)}
+.rule-and{width:24px;flex-shrink:0;font:500 12px/32px var(--f);color:var(--c6);text-align:center}
+.rule-or{display:flex;align-items:center;gap:8px;margin:6px 0;font:500 12px/1 var(--f);color:var(--c5)}
+.rule-or::before,.rule-or::after{content:'';flex:1;height:1px;background:var(--dv)}
+.rule-or span{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:20px;padding:0 8px;border:1px solid var(--c2);border-radius:3px;background:var(--sf);font:500 12px/20px var(--f);color:var(--c6)}
+
+/* ═══ AUTO REMOVE RULES ═══ */
+.ar-panel{transition:opacity .15s}
+.ar-panel.is-off{opacity:.5;pointer-events:none}
+.ar-list{display:flex;flex-direction:column;gap:8px}
+.ar-rule{padding:8px 10px;border:1px solid var(--dv);border-radius:var(--r1);background:var(--c0)}
+.ar-rule-hd{display:flex;align-items:center;gap:8px;cursor:pointer;font:500 13px/1 var(--f);color:var(--c8);user-select:none}
+.ar-rule-hd input{accent-color:var(--pr)}
+.ar-rule-cfg{margin-top:8px;padding-left:24px;display:flex;flex-direction:column;gap:8px}
+.ar-days{display:flex;align-items:center;gap:6px;font:400 12px/1 var(--f);color:var(--c6);flex-wrap:wrap}
+.ar-days input{width:64px;height:28px;padding:0 8px;border:1px solid var(--c2);border-radius:var(--r1);font:400 12px/1 var(--f);color:var(--c9);background:var(--sf);outline:none;text-align:center}
+.ar-days input:focus{border-color:var(--pr)}
+.ar-leave{display:flex;align-items:flex-start;gap:8px}
+.ar-leave-lb{font:400 12px/28px var(--f);color:var(--c6);flex-shrink:0}
+.leave-ms{position:relative;flex:1;min-width:180px}
+.leave-ms-trigger{width:100%;min-height:28px;padding:3px 28px 3px 8px;border:1px solid var(--c2);border-radius:var(--r1);background:var(--sf);cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px;text-align:left;font:400 12px/1 var(--f);color:var(--c7);position:relative;font-family:inherit}
+.leave-ms-trigger:hover{border-color:var(--c3)}
+.leave-ms.open .leave-ms-trigger{border-color:var(--pr)}
+.leave-ms-trigger::after{content:'';position:absolute;right:10px;top:50%;margin-top:-2px;border:4px solid transparent;border-top-color:var(--c4)}
+.leave-ms-ph{color:var(--c4)}
+.leave-ms-tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:3px;background:var(--pr50);color:var(--pr);font:500 11px/20px var(--f)}
+.leave-ms-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--sf);border:1px solid var(--c2);border-radius:var(--r1);box-shadow:var(--shadow-card-hover);padding:6px 0;max-height:220px;overflow-y:auto}
+.leave-ms.open .leave-ms-menu{display:block}
+.leave-ms-opt{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font:400 12px/1 var(--f);color:var(--c7)}
+.leave-ms-opt:hover{background:var(--c0)}
+.leave-ms-opt input{accent-color:var(--pr)}
+
+/* ═══ GROUP PANEL ═══ */
+.grp-panel{display:flex;gap:16px}
+.grp-list{width:200px;flex-shrink:0;display:flex;flex-direction:column;gap:4px}
+.grp-item{padding:10px 12px;border:1px solid var(--dv);border-radius:var(--r1);cursor:pointer;transition:all .12s}
+.grp-item:hover{border-color:var(--c3);background:var(--c0)}
+.grp-item.on{border-color:var(--pr);background:var(--pr50)}
+.grp-item-n{font:500 13px/1 var(--f);color:var(--c8)}
+.grp-item-s{font:400 11px/1 var(--f);color:var(--c4);margin-top:3px}
+.grp-config{flex:1;min-width:0}
+
+/* ═══ STAGE CONFIG ═══ */
+.stage-cfg{background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-card);margin-bottom:16px;overflow:hidden}
+.stage-cfg-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--dv);cursor:pointer;transition:background .12s}
+.stage-cfg-hd:hover{background:var(--c0)}
+.stage-cfg-hd-l{display:flex;align-items:center;gap:10px}
+.stage-cfg-hd-t{font:600 14px/1.3 var(--f);color:var(--c9)}
+.stage-cfg-hd-s{font:400 12px/1 var(--f);color:var(--c5)}
+.stage-cfg-hd svg{width:14px;height:14px;color:var(--c4);transition:transform .2s}
+.stage-cfg.open .stage-cfg-hd svg{transform:rotate(180deg)}
+.stage-cfg-bd{padding:16px 20px;display:none}
+.stage-cfg.open .stage-cfg-bd{display:block}
+
+/* ═══ WEIGHT TABLE ═══ */
+.wt-sum{display:flex;align-items:center;gap:8px;margin-top:8px;font:500 12px/1 var(--f);color:var(--c5)}
+.wt-sum .ok{color:var(--em)}
+.wt-sum .err{color:var(--ro)}
+
+/* ═══ ANIMATION ═══ */
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fi{animation:fi .2s ease forwards}
+</style>
+</head>
+<body>
+
+<!-- Navigation will be injected by navigation.js -->
+
+<div class="wiz">
+  <aside class="wiz-sb">
+    <div class="wiz-sb-hd">
+      <span class="wiz-sb-t">配置目录</span>
+      <div class="wiz-sb-icons">
+        <button title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <button title="展开/折叠"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+      </div>
+    </div>
+    <div class="wiz-sb-bd" id="sidebar"></div>
+    <div class="wiz-sb-ft">
+      <div class="wiz-sb-ft-t">配置完成度</div>
+      <div class="wiz-sb-ft-bar"><div class="wiz-sb-ft-fill" id="progressFill" style="width:50%"></div></div>
+      <div class="wiz-sb-ft-pct" id="progressPct">50%</div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-s" style="flex:1;justify-content:center" onclick="cancelEdit()">取消</button>
+        <button class="btn btn-p" style="flex:1;justify-content:center" onclick="saveScheme()">保存</button>
+      </div>
+    </div>
+  </aside>
+  <div class="wiz-ct" id="content"></div>
+</div>
+
+<!-- 设置弹窗 -->
+<div id="settingsModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);align-items:center;justify-content:center">
+  <div style="background:var(--sf);border-radius:var(--r4);box-shadow:0 20px 60px -10px rgba(0,0,0,.2);width:520px;max-height:80vh;overflow:hidden;display:flex;flex-direction:column">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--dv);display:flex;align-items:center;justify-content:space-between">
+      <span style="font:600 15px/1 var(--f);color:var(--c9)">考核阶段配置</span>
+      <button onclick="closeSettings()" style="width:28px;height:28px;border-radius:var(--r1);border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--c5);transition:all .12s"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div style="padding:16px 20px;overflow-y:auto;flex:1" id="settingsBody"></div>
+    <div style="padding:12px 20px;border-top:1px solid var(--dv);display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn btn-s" onclick="closeSettings()">取消</button>
+      <button class="btn btn-p" onclick="closeSettings()">确定</button>
+    </div>
+  </div>
+</div>
+
+<script src="navigation.js?v=20261010-logo"></script>
+<script>
+const I={
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  chevDown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+};
+
+// ═══ 数据 ═══
+const GRADES=[
+  {name:'远超预期',code:'A',min:95,max:100,order:1,color:'#DC2626',bg:'#FEF2F2'},
+  {name:'超出预期',code:'A-',min:85,max:94,order:2,color:'#F97316',bg:'#FFF7ED'},
+  {name:'符合预期+',code:'B+',min:78,max:84,order:3,color:'#F59E0B',bg:'#FFFBEB'},
+  {name:'符合预期',code:'B',min:65,max:77,order:4,color:'#10B981',bg:'#ECFDF5'},
+  {name:'符合预期-',code:'B-',min:55,max:64,order:5,color:'#6366F1',bg:'#EEF2FF'},
+  {name:'低于预期',code:'C',min:40,max:54,order:6,color:'#71717A',bg:'#F4F4F5'},
+  {name:'远低预期',code:'D',min:0,max:39,order:7,color:'#A1A1AA',bg:'#FAFAFA'},
+];
+
+const STAGES=[
+  {id:'goal',name:'目标制定',desc:'员工/上级填写绩效目标',enabled:true,status:'done',flow:'通用目标制定流程',autoStart:{enabled:false,direction:'前',days:7},autoEnd:{enabled:false,direction:'后',days:7}},
+  {id:'interview',name:'绩效面谈',desc:'上级与员工面谈',enabled:true,status:'warn',flow:'绩效面谈流程',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14}},
+  {id:'eval',name:'绩效考核',desc:'考核人评分',enabled:true,status:'active',flow:'通用绩效考核流程',autoStart:{enabled:true,direction:'后',days:3},autoEnd:{enabled:true,direction:'后',days:30},scoreCalculation:{enabled:false,mode:''}},
+  {id:'ratify',name:'结果审定',desc:'审定人调整等级',enabled:true,status:'pending',flow:'汇报线逐级审定',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14}},
+  {id:'inventory',name:'绩效盘点',desc:'能力评价与九宫格校准',enabled:true,status:'pending',flow:'年度绩效盘点流程',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14},forcedDistRule:'标准七级强制分布',forcedDistGroups:[{groupId:'g1',ruleId:'标准七级强制分布',controlMode:'强控'},{groupId:'g2',ruleId:'宽松七级强制分布',controlMode:'弱控'}],capForcedDistRule:'标准三档能力强制分布',capForcedDistGroups:[{groupId:'g1',ruleId:'标准三档能力强制分布',controlMode:'强控'},{groupId:'g2',ruleId:'宽松三档能力强制分布',controlMode:'弱控'}],nineBox:null},
+  {id:'confirm',name:'结果确认',desc:'员工确认绩效结果',enabled:true,status:'pending',flow:'员工确认流程',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14}},
+];
+
+const LEAVE_TYPES=['年假','病假','事假','婚假','产假','陪产假','育儿假','工伤假','无薪假'];
+const RULE_FIELDS=['部门','职位','职级','划分区域','人员类型','人员状态','选择人员','排除人员'];
+const GROUPS=[
+  {id:'g1',name:'默认考核组',peopleCount:86,rules:[
+    {conditions:[{field:'部门',op:'属于',val:'产品部'},{field:'职位',op:'等于',val:'产品经理'}]},
+    {conditions:[{field:'部门',op:'属于',val:'技术部'},{field:'职位',op:'等于',val:'工程师'}]}
+  ],evalRule:'通用评价规则',isDefault:true,autoRemove:{enabled:true,resignation:{enabled:true,days:7},leaveStart:{enabled:true,leaveTypes:['产假','育儿假'],days:7},leaveEnd:{enabled:true,leaveTypes:['产假','育儿假'],days:7},conditions:['resignation','leaveStart','leaveEnd']}},
+  {id:'g2',name:'仓储特殊组',peopleCount:24,rules:[
+    {conditions:[{field:'部门',op:'等于',val:'仓储部'},{field:'职级',op:'属于',val:'L5,L6'}]}
+  ],evalRule:'仓储评价规则',isDefault:false,autoRemove:{enabled:false,resignation:{enabled:false,days:7},leaveStart:{enabled:false,leaveTypes:[],days:7},leaveEnd:{enabled:false,leaveTypes:[],days:7},conditions:[]}},
+];
+
+const FLOW_MODELS={
+  goal:['通用目标制定流程','简化目标制定流程'],
+  eval:['通用绩效考核流程','简化绩效考核流程'],
+  ratify:['汇报线逐级审定','组织架构逐级审定'],
+  inventory:['年度绩效盘点流程','绩效&盘点逐级审定流程'],
+  confirm:['员工确认流程'],
+  interview:['绩效面谈流程'],
+};
+
+const ADMIN_LIST=[
+  {id:'EMP0088',name:'Kim（HRBP经理）'},
+  {id:'EMP0012',name:'张经理（COE负责人）'},
+  {id:'EMP0025',name:'李HR（HRBP）'},
+  {id:'EMP0036',name:'王管理（部门总监）'},
+  {id:'EMP0047',name:'赵HR（SSC专员）'},
+  {id:'EMP0058',name:'陈主管（财务部）'},
+  {id:'EMP0069',name:'周经理（技术部）'},
+];
+
+// ═══ 状态 ═══
+let activeSection='basic', activeGroup='g1';
+
+function deepClone(value){return JSON.parse(JSON.stringify(value));}
+function stageConfigSnapshot(stage){
+  const copy={};
+  Object.keys(stage||{}).forEach(function(key){
+    if(key!=='configMode'&&key!=='groupConfigs'&&key!=='activeGroupId') copy[key]=deepClone(stage[key]);
+  });
+  return copy;
+}
+function ensureStageMode(stage){
+  if(stage.configMode!=='byGroup') stage.configMode='unified';
+  if(!stage.groupConfigs||typeof stage.groupConfigs!=='object'||Array.isArray(stage.groupConfigs)) stage.groupConfigs={};
+  const groups=form&&Array.isArray(form.groups)?form.groups:[];
+  if(!groups.some(function(g){return g.id===stage.activeGroupId;})) stage.activeGroupId=groups[0]?groups[0].id:'';
+  return stage;
+}
+function ensureStageGroupConfigs(stage,reset){
+  ensureStageMode(stage);
+  if(reset) stage.groupConfigs={};
+  (form.groups||[]).forEach(function(group){
+    if(!stage.groupConfigs[group.id]) stage.groupConfigs[group.id]=stageConfigSnapshot(stage);
+  });
+  return stage.groupConfigs;
+}
+function getBaseStage(stageId){
+  return form.stages.find(function(stage){return stage.id===stageId;});
+}
+function getStageConfig(stageOrId){
+  const stage=typeof stageOrId==='string'?getBaseStage(stageOrId):stageOrId;
+  if(!stage) return null;
+  ensureStageMode(stage);
+  if(stage.configMode!=='byGroup') return stage;
+  ensureStageGroupConfigs(stage,false);
+  return stage.groupConfigs[stage.activeGroupId]||stage;
+}
+function setStageConfigMode(stageId,mode){
+  const stage=getBaseStage(stageId);
+  if(!stage) return;
+  ensureStageMode(stage);
+  if(mode==='byGroup'){
+    if(stage.configMode!=='byGroup') ensureStageGroupConfigs(stage,true);
+    stage.configMode='byGroup';
+    render();
+    return;
+  }
+  if(stage.configMode!=='byGroup') return;
+  const current=getStageConfig(stage);
+  const message='切回统一配置后将使用当前考核组配置覆盖统一配置，其他考核组差异将不再生效';
+  if(!window.confirm(message)) return;
+  const snapshot=stageConfigSnapshot(current);
+  Object.keys(stage).forEach(function(key){
+    if(key!=='id'&&key!=='name'&&key!=='desc'&&key!=='status'&&key!=='configMode'&&key!=='groupConfigs'&&key!=='activeGroupId') delete stage[key];
+  });
+  Object.keys(snapshot).forEach(function(key){stage[key]=deepClone(snapshot[key]);});
+  stage.configMode='unified';
+  stage.groupConfigs={};
+  render();
+}
+function selectStageGroup(stageId,groupId){
+  const stage=getBaseStage(stageId);
+  if(!stage||(form.groups||[]).every(function(group){return group.id!==groupId;})) return;
+  stage.activeGroupId=groupId;
+  ensureStageGroupConfigs(stage,false);
+  render();
+}
+/** 方案未配考核组时的演示用示意组 */
+const DEMO_DIST_GROUPS=[
+  {id:'demo-g1',name:'默认考核组'},
+  {id:'demo-g2',name:'仓储特殊组'},
+  {id:'demo-g3',name:'销售考核组'},
+];
+let form={
+  name:'',code:'PERF-2026-'+String(Math.floor(Math.random()*900)+100),enabled:true,downward:true,desc:'',
+  dept:'',
+  cycleType:'月度',
+  gradeRule:'标准七级',
+  capabilityRule:'标准三档能力',
+  version:1,
+  forcedDistRule:'标准七级强制分布',
+  ratifySubmitMode:'',
+  grades:JSON.parse(JSON.stringify(GRADES)),
+  stages:JSON.parse(JSON.stringify(STAGES)),
+  groups:JSON.parse(JSON.stringify(GROUPS)),
+  autoCreate:{enabled:true,model:'scheme',rule:'offset',fixedDay:28,monthly:{direction:'前',days:7},quarterly:{direction:'前',days:7},semiannual:{direction:'前',days:14},annual:{direction:'前',days:30}},
+  autoRemind:{enabled:true,tz:'GMT+8',dayOn:true,times:['09:00'],endOn:true,endTimes:['09:00','11:00','13:00','15:00','17:00','19:00','21:00']},
+  dynamicAssessment:'locked',
+  admins:['EMP0088'],
+};
+
+// 等级规则库（引用自基础设置）
+const GRADE_RULES=[
+  {name:'标准七级',grades:[
+    {name:'远超预期',code:'A',min:95,max:100,color:'#DC2626',bg:'#FEF2F2'},
+    {name:'超出预期',code:'A-',min:85,max:94,color:'#F97316',bg:'#FFF7ED'},
+    {name:'符合预期+',code:'B+',min:78,max:84,color:'#F59E0B',bg:'#FFFBEB'},
+    {name:'符合预期',code:'B',min:65,max:77,color:'#10B981',bg:'#ECFDF5'},
+    {name:'符合预期-',code:'B-',min:55,max:64,color:'#6366F1',bg:'#EEF2FF'},
+    {name:'低于预期',code:'C',min:40,max:54,color:'#71717A',bg:'#F4F4F5'},
+    {name:'远低预期',code:'D',min:0,max:39,color:'#A1A1AA',bg:'#FAFAFA'},
+  ]},
+  {name:'简化五级',grades:[
+    {name:'远超预期',code:'A',min:90,max:100,color:'#DC2626',bg:'#FEF2F2'},
+    {name:'符合预期+',code:'B+',min:80,max:89,color:'#F59E0B',bg:'#FFFBEB'},
+    {name:'符合预期',code:'B',min:70,max:79,color:'#10B981',bg:'#ECFDF5'},
+    {name:'符合预期-',code:'B-',min:60,max:69,color:'#6366F1',bg:'#EEF2FF'},
+    {name:'低于预期',code:'C',min:0,max:59,color:'#71717A',bg:'#F4F4F5'},
+  ]},
+  {name:'简化三级',grades:[
+    {name:'优秀',code:'A',min:80,max:100,color:'#DC2626',bg:'#FEF2F2'},
+    {name:'合格',code:'B',min:60,max:79,color:'#10B981',bg:'#ECFDF5'},
+    {name:'待改进',code:'C',min:0,max:59,color:'#71717A',bg:'#F4F4F5'},
+  ]},
+];
+
+// 盘点能力规则库（仅规则选择 + 档位展示，不含强制分布比例）
+const CAPABILITY_RULES=[
+  {name:'标准三档能力',levels:[
+    {name:'高',code:'H',color:'#059669',bg:'#ECFDF5'},
+    {name:'中',code:'M',color:'#D97706',bg:'#FFFBEB'},
+    {name:'低',code:'L',color:'#DC2626',bg:'#FEF2F2'},
+  ]},
+];
+
+const FORCED_DIST_RULES=[
+  {name:'标准七级强制分布',desc:'A 5% / A- 10% / B+ 15% / B 40% / B- 15% / C 10% / D 5%',
+   grades:[{code:'A',name:'远超预期',op:'不超过',pct:5},{code:'A-',name:'超出预期',op:'不超过',pct:10},{code:'B+',name:'符合预期+',op:'不超过',pct:15},{code:'B',name:'符合预期',op:'不低于',pct:40},{code:'B-',name:'符合预期-',op:'不超过',pct:15},{code:'C',name:'低于预期',op:'不超过',pct:10},{code:'D',name:'远低预期',op:'不超过',pct:5}]},
+  {name:'宽松七级强制分布',desc:'A 8% / A- 12% / B+ 18% / B 35% / B- 15% / C 8% / D 4%',
+   grades:[{code:'A',name:'远超预期',op:'不超过',pct:8},{code:'A-',name:'超出预期',op:'不超过',pct:12},{code:'B+',name:'符合预期+',op:'不超过',pct:18},{code:'B',name:'符合预期',op:'不低于',pct:35},{code:'B-',name:'符合预期-',op:'不超过',pct:15},{code:'C',name:'低于预期',op:'不超过',pct:8},{code:'D',name:'远低预期',op:'不超过',pct:4}]},
+];
+
+// 盘点能力强制分布（比例口径对齐 demo-yearly-tr CAP_FORCE，展示用区间，不演算）
+const CAP_FORCED_DIST_RULES=[
+  {name:'标准三档能力强制分布',desc:'高 15–25% / 中 50–70% / 低 15–25%',
+   levels:[{code:'H',name:'高',op:'介于',min:15,max:25},{code:'M',name:'中',op:'介于',min:50,max:70},{code:'L',name:'低',op:'介于',min:15,max:25}]},
+  {name:'宽松三档能力强制分布',desc:'高 10–30% / 中 40–70% / 低 10–30%',
+   levels:[{code:'H',name:'高',op:'介于',min:10,max:30},{code:'M',name:'中',op:'介于',min:40,max:70},{code:'L',name:'低',op:'介于',min:10,max:30}]},
+];
+
+// 九宫格默认命名：与 demo-yearly-tr.html BOX_NAMES 保持一致（bandKey=绩效轴高/中/低-能力）
+const BOX_NAMES={'高-低':'老黄牛','高-中':'穿山甲','高-高':'领头羊','中-低':'空心竹','中-中':'工蜜蜂','中-高':'白龙马','低-低':'寄居蟹','低-中':'老爷车','低-高':'水上漂'};
+const BOX_KEYS_ORDER=['高-高','高-中','中-高','高-低','中-中','低-高','中-低','低-中','低-低'];
+const CAP_AXIS=['高','中','低']; // 能力侧仍为高/中/低
+// 看板轴：对齐 demo-yearly-tr（纵=绩效上高→下低；横=能力左低→右高）
+const PERF_ROWS=['高','中','低'];
+const CAP_COLS=['低','中','高'];
+
+const RATIFY_SUBMIT_MODES=['全部提交','单个提交','按部门提交','按层级提交','按区域提交'];
+
+// 模板预设：每个模板定义启用的阶段
+const TEMPLATES={
+  '月度':{label:'月度绩效',stages:['goal','eval','ratify','confirm']},
+  '半年度':{label:'半年度绩效',stages:['interview']},
+  // 年度默认：面谈 → 盘点 → 确认（审定默认关；审定与盘点互斥，可单独开启审定）
+  '年度':{label:'年度绩效',stages:['interview','inventory','confirm']},
+};
+
+let curTemplate='年度';
+
+function applyTemplate(tplKey){
+  const tpl=TEMPLATES[tplKey];
+  if(!tpl)return;
+  curTemplate=tplKey;
+  form.stages.forEach(s=>{
+    s.enabled=tpl.stages.includes(s.id);
+  });
+  // 若当前停留在已关闭的环节，退回环节总览
+  const cur=form.stages.find(s=>s.id===activeSection);
+  if(cur&&!cur.enabled) activeSection='stages';
+  renderSettingsModal();
+}
+
+/** 结果审定 ↔ 绩效盘点：不可同时启用 */
+function enforceRatifyInventoryMutex(turnedOnId){
+  if(turnedOnId!=='ratify'&&turnedOnId!=='inventory') return;
+  const otherId=turnedOnId==='ratify'?'inventory':'ratify';
+  const other=form.stages.find(s=>s.id===otherId);
+  if(!other||!other.enabled) return;
+  other.enabled=false;
+  if(activeSection===otherId) activeSection='stages';
+  const tip=turnedOnId==='inventory'
+    ?'已开启绩效盘点，结果审定已关闭（二者不可同时启用）'
+    :'已开启结果审定，绩效盘点已关闭（二者不可同时启用）';
+  if(typeof GHR_NAV!=='undefined'&&GHR_NAV.showToast) GHR_NAV.showToast(tip);
+}
+
+function toggleStage(i){
+  const stage=form.stages[i];
+  const turningOn=!stage.enabled;
+  stage.enabled=turningOn;
+  if(turningOn) enforceRatifyInventoryMutex(stage.id);
+  if(!stage.enabled&&activeSection===stage.id) activeSection='stages';
+  renderSettingsModal();
+}
+
+function getSelectedRule(){
+  return GRADE_RULES.find(r=>r.name===form.gradeRule)||GRADE_RULES[0];
+}
+function getSelectedCapabilityRule(){
+  return CAPABILITY_RULES.find(r=>r.name===form.capabilityRule)||CAPABILITY_RULES[0];
+}
+function isInventoryEnabled(){
+  const s=form.stages.find(x=>x.id==='inventory');
+  return !!(s&&s.enabled);
+}
+
+function openSettings(){
+  const modal=document.getElementById('settingsModal');
+  modal.style.display='flex';
+  renderSettingsModal();
+}
+
+function closeSettings(){
+  document.getElementById('settingsModal').style.display='none';
+  render(); // 刷新主界面
+}
+
+function renderSettingsModal(){
+  const body=document.getElementById('settingsBody');
+  if(!body)return;
+  const tpl=TEMPLATES[curTemplate];
+  const tplKeys=Object.keys(TEMPLATES);
+  body.innerHTML=`
+    <div style="margin-bottom:14px">
+      <div style="font:500 12px/1 var(--f);color:var(--c7);margin-bottom:8px">选择模板</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${tplKeys.map(k=>`<button onclick="applyTemplate('${k}')" style="padding:6px 14px;border-radius:var(--r1);font:500 12px/1 var(--f);cursor:pointer;transition:all .12s;font-family:inherit;border:1px solid ${curTemplate===k?'var(--pr)':'var(--c2)'};background:${curTemplate===k?'var(--pr50)':'var(--sf)'};color:${curTemplate===k?'var(--pr)':'var(--c6)'}">${TEMPLATES[k].label}</button>`).join('')}
+      </div>
+    </div>
+    <div style="margin-bottom:12px;padding:8px 12px;background:var(--c0);border-radius:var(--r1);font:400 12px/1.4 var(--f);color:var(--c5)">
+      当前：<span style="font-weight:600;color:var(--c8)">${tpl?tpl.label+'模板':'自定义配置'}</span>
+      ${tpl?' · '+tpl.stages.length+'个考核环节':''}
+    </div>
+    <div class="stage-list">
+      ${form.stages.map((s,i)=>`
+        <div class="stage-item ${s.enabled?'':'off'}">
+          <div><div class="stage-name">${s.name}</div><div class="stage-desc">${s.desc}</div></div>
+          ${s.pending?`<span class="stage-pending">待定</span>`:
+            `<div class="tog ${s.enabled?'on':''}" onclick="toggleStage(${i})"><div class="tog-track"><div class="tog-knob"></div></div></div>`}
+        </div>`).join('')}
+    </div>`;
+}
+
+// 给设置按钮绑定事件
+document.querySelector('.wiz-sb-icons button[title="设置"]').onclick=openSettings;
+
+// ═══ 渲染 ═══
+function render(){renderSidebar();renderContent();updateProgress()}
+
+// ═══ 导航顺序 ═══
+function getNavList(){
+  const list=['basic','groups'];
+  form.stages.filter(s=>s.enabled).forEach(s=>list.push(s.id));
+  return list;
+}
+function renderNavButtons(){
+  const nav=getNavList();
+  const idx=nav.indexOf(activeSection);
+  const prev=idx>0?nav[idx-1]:null;
+  const next=idx<nav.length-1?nav[idx+1]:null;
+  return `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px solid var(--dv)">
+    <div>${prev?`<button class="btn btn-s" onclick="selSection('${prev}')">上一步</button>`:'<span></span>'}</div>
+    <div>${next?`<button class="btn btn-p" onclick="goNextSection('${next}')">下一步</button>`:'<span></span>'}</div>
+  </div>`;
+}
+
+function renderSidebar(){
+  const sections=[
+    {id:'basic',t:'基本信息',icon:'check',type:'done'},
+    {id:'groups',t:'考核组',icon:'clock',type:'pending'},
+    {id:'stages',t:'考核环节',icon:'settings',type:'parent',children:
+      form.stages.filter(s=>s.enabled).map(s=>({id:s.id,t:s.name,icon:s.status==='done'?'check':s.status==='warn'?'warn':'clock',type:s.status}))
+    },
+  ];
+  document.getElementById('sidebar').innerHTML=sections.map(s=>{
+    if(s.children){
+      return `<div class="sb-group">
+        <div class="sb-item ${activeSection===s.id?'on':''}" onclick="selSection('${s.id}')">
+          <div class="sb-icon ${s.type==='done'?'done':'pending'}">${I[s.icon]}</div>${s.t}
+        </div>
+        <div class="sb-sub">${s.children.map(c=>`
+          <div class="sb-item ${activeSection===c.id?'on':''}" onclick="selSection('${c.id}')">
+            <div class="sb-icon ${c.type}">${I[c.icon]}</div>${c.t}
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }
+    return `<div class="sb-item ${activeSection===s.id?'on':''}" onclick="selSection('${s.id}')">
+      <div class="sb-icon ${s.type}">${I[s.icon]}</div>${s.t}
+    </div>`;
+  }).join('');
+}
+
+function updateProgress(){
+  const total=form.stages.filter(s=>s.enabled).length+3;
+  const done=form.stages.filter(s=>s.status==='done').length+(form.name?1:0)+(form.autoCreate.enabled?1:0)+(form.groups.length>0?1:0);
+  const pct=Math.min(100,Math.round(done/total*100));
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressPct').textContent=pct+'%';
+}
+
+function renderContent(){
+  const ct=document.getElementById('content');
+  if(activeSection==='basic') renderBasicInfo(ct);
+  else if(activeSection==='groups') renderGroups(ct);
+  else if(activeSection==='stages') renderStagesOverview(ct);
+  else renderStageDetail(ct);
+}
+
+// ═══ 基本信息 ═══
+function renderBasicInfo(ct){
+  var selAdmins=(form.admins||[]).map(function(id){return ADMIN_LIST.find(function(a){return a.id===id;});}).filter(Boolean);
+  ct.innerHTML=`<div class="fi">
+    <div class="form-sec open">
+      <div class="form-sec-hd" onclick="toggleSec(this)"><div class="form-sec-hd-l"><span class="form-sec-t">基本信息</span></div>${I.chevDown}</div>
+      <div class="form-sec-bd">
+        <div class="form-row" style="grid-template-columns:1fr">
+          <div class="form-grp"><label class="form-lb">名称 <span class="req">*</span></label><input class="form-input" value="${form.name}" placeholder="请输入" oninput="form.name=this.value"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-grp"><label class="form-lb">周期类型 <span class="req">*</span></label>
+            <select class="form-input" onchange="onCycleTypeChange(this.value)">
+              <option value="月度" ${form.cycleType==='月度'?'selected':''}>月度</option>
+              <option value="季度" ${form.cycleType==='季度'?'selected':''}>季度</option>
+              <option value="半年度" ${form.cycleType==='半年度'?'selected':''}>半年度</option>
+              <option value="年度" ${form.cycleType==='年度'?'selected':''}>年度</option>
+            </select>
+          </div>
+          <div class="form-grp">
+            <label class="form-lb">活动管理员</label>
+            <div style="border:1px solid var(--c2);border-radius:var(--r1);overflow:hidden">
+              <input id="frmAdminsSearch" class="form-input" placeholder="🔍 搜索工号/姓名…" style="width:100%;border:none;border-bottom:1px solid var(--dv);border-radius:0" oninput="filterAdminList(this.value)" onfocus="this.parentElement.style.borderColor='var(--pr)'" onblur="this.parentElement.style.borderColor='var(--c2)'">
+              <div id="frmAdminsList" style="max-height:150px;overflow-y:auto;display:none">
+                ${ADMIN_LIST.map(a=>`
+                  <label style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7);border-bottom:1px solid var(--dv);transition:background .1s;${selAdmins.some(function(x){return x&&x.id===a.id;})?'background:var(--pr50)':''}" onmouseover="this.style.background='var(--c0)'" onmouseout="this.style.background='${selAdmins.some(function(x){return x&&x.id===a.id;})?'var(--pr50)':''}'">
+                    <span style="display:flex;align-items:center;gap:8px"><input type="checkbox" value="${a.id}" ${selAdmins.some(function(x){return x&&x.id===a.id;})?'checked':''} onchange="toggleFormAdmin(this)" style="accent-color:var(--pr)">${a.name}</span>
+                    <span style="font:400 11px/1 var(--m);color:var(--c4)">${a.id}</span>
+                  </label>`).join('')}
+              </div>
+            </div>
+            <div id="frmAdminsTags" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:0">
+              ${selAdmins.map(function(a){return a?`<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:var(--pr50);border:1px solid var(--pr200);border-radius:var(--r1);font:400 12px/1 var(--f);color:var(--pr)">${a.name}<span onclick="event.stopPropagation();removeFormAdmin('${a.id}')" style="cursor:pointer;color:var(--c4);font-size:14px;line-height:1" title="移除">×</span></span>`:'';}).join('')}
+            </div>
+            <div id="frmAdminsCount" style="font:400 11px/1 var(--f);color:var(--c5);margin-top:4px">已选 ${selAdmins.length} 人</div>
+          </div>
+        </div>
+        <div class="form-row" style="grid-template-columns:1fr">
+          <div class="form-grp"><label class="form-lb">描述</label><textarea class="form-input" placeholder="请输入" maxlength="100" oninput="form.desc=this.value">${form.desc}</textarea><div class="form-hint">${form.desc.length}/100</div></div>
+        </div>
+        <div style="margin-top:8px;padding-top:16px;border-top:1px solid var(--dv)">
+          <div class="ac-switch-row">
+            <div class="ac-switch-left">
+              <span style="font:600 13px/1 var(--f);color:var(--c9)">自动创建活动与环节</span>
+              <div class="tog ${form.autoCreate.enabled?'on':''}" onclick="toggleAutoCreate()"><div class="tog-track"><div class="tog-knob"></div></div></div>
+            </div>
+            ${form.autoCreate.enabled?`<span id="autoCreatePreview" class="ac-preview">${formatAutoCreatePreview(getAutoCreateDate())}</span>`:''}
+          </div>
+          <div id="autoCreatePanel" style="display:${form.autoCreate.enabled?'block':'none'}">
+            ${renderAutoCreateRuleRow()}
+            ${renderDynamicAssessment()}
+          </div>
+        </div>
+        ${renderAutoRemindBlock()}
+        <div style="margin-top:8px;padding-top:16px;border-top:1px solid var(--dv)">
+          <div style="font:600 13px/1 var(--f);color:var(--c9);margin-bottom:12px">绩效/能力等级</div>
+          <div class="form-row">
+            <div class="form-grp">
+              <label class="form-lb">绩效等级 <span class="req">*</span></label>
+              <select class="form-input" onchange="onGradeRuleChange(this.value)">
+                ${GRADE_RULES.map(r=>`<option ${form.gradeRule===r.name?'selected':''}>${r.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:4px">
+            <label class="form-lb" style="margin-bottom:8px;display:block">包含等级</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              ${getSelectedRule().grades.map(g=>`
+                <div style="display:flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid ${g.color}30;border-radius:var(--r1);background:${g.bg}">
+                  <span style="font:500 12px/1 var(--f);color:${g.color}">${g.name}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          ${isInventoryEnabled()?`
+          <div class="form-row" style="margin-top:16px">
+            <div class="form-grp">
+              <label class="form-lb">能力等级 <span class="req">*</span></label>
+              <select class="form-input" onchange="form.capabilityRule=this.value;render()">
+                ${CAPABILITY_RULES.map(r=>`<option ${form.capabilityRule===r.name?'selected':''}>${r.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:4px">
+            <label class="form-lb" style="margin-bottom:8px;display:block">包含能力</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              ${getSelectedCapabilityRule().levels.map(lv=>`
+                <div style="display:flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid ${lv.color}30;border-radius:var(--r1);background:${lv.bg}">
+                  <span style="font:500 12px/1 var(--f);color:${lv.color}">${lv.name}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          `:''}
+        </div>
+      </div>
+    </div>
+    ${renderNavButtons()}
+  </div>`;
+  setTimeout(function(){ updateAutoCreatePreview(); }, 0);
+}
+
+// ═══ 考核组人员范围：规则内条件 AND，规则之间 OR ═══
+function emptyCondition(){return {field:'部门',op:'等于',val:''};}
+function emptyRule(){return {conditions:[emptyCondition()]};}
+function normalizeGroupRules(grp){
+  if(!grp.rules) grp.rules=[];
+  if(grp.rules.length&&grp.rules[0]&&!grp.rules[0].conditions&&grp.rules[0].field){
+    grp.rules=[{conditions:grp.rules.map(function(r){return {field:r.field||'部门',op:r.op||'等于',val:r.val||''};})}];
+  }
+  grp.rules.forEach(function(rule){
+    if(!rule.conditions||!rule.conditions.length) rule.conditions=[emptyCondition()];
+  });
+  return grp.rules;
+}
+function addScopeRule(gi){
+  normalizeGroupRules(form.groups[gi]).push(emptyRule());
+  render();
+}
+function addScopeCondition(gi,ri){
+  normalizeGroupRules(form.groups[gi])[ri].conditions.push(emptyCondition());
+  render();
+}
+function removeScopeRule(gi,ri){
+  normalizeGroupRules(form.groups[gi]).splice(ri,1);
+  render();
+}
+function removeScopeCondition(gi,ri,ci){
+  var rules=normalizeGroupRules(form.groups[gi]);
+  rules[ri].conditions.splice(ci,1);
+  if(!rules[ri].conditions.length) rules.splice(ri,1);
+  render();
+}
+function setScopeField(gi,ri,ci,field){
+  var c=form.groups[gi].rules[ri].conditions[ci];
+  c.field=field;c.val='';
+  render();
+}
+function setScopeVal(gi,ri,ci,val){
+  form.groups[gi].rules[ri].conditions[ci].val=val;
+}
+function renderFieldSelect(gi,ri,ci,field){
+  return '<select onchange="setScopeField('+gi+','+ri+','+ci+',this.value)">'+
+    RULE_FIELDS.map(function(f){return '<option'+(field===f?' selected':'')+'>'+f+'</option>';}).join('')+
+  '</select>';
+}
+function renderScopeConditionRow(gi,ri,ci,c,condCount){
+  var isManual=c.field==='选择人员';
+  var isExclude=c.field==='排除人员';
+  var ph=isManual?'搜索并选择人员…':isExclude?'搜索并排除人员…':'请输入';
+  var minW=isManual||isExclude?'200':'120';
+  return '<div class="rule-row">'+
+    '<span class="rule-and">'+(ci===0?'':'且')+'</span>'+
+    renderFieldSelect(gi,ri,ci,c.field)+
+    '<input value="'+escHtml(c.val)+'" style="flex:1;min-width:'+minW+'px" placeholder="'+ph+'" oninput="setScopeVal('+gi+','+ri+','+ci+',this.value)">'+
+    (condCount>=2?'<button class="btn btn-s btn-sm" style="color:var(--ro)" title="删除条件" onclick="removeScopeCondition('+gi+','+ri+','+ci+')">'+I.trash+'</button>':'')+
+  '</div>';
+}
+function renderScopeRules(gi,grp){
+  var rules=normalizeGroupRules(grp);
+  var html=rules.map(function(rule,ri){
+    var n=rule.conditions.length;
+    var block='<div class="rule-block">'+
+      '<div class="rule-block-hd"><span class="rule-block-t">规则'+(ri+1)+'</span>'+
+        '<button class="btn btn-t btn-sm" onclick="removeScopeRule('+gi+','+ri+')">删除规则</button></div>'+
+      '<div class="rule-block-bd">'+
+      rule.conditions.map(function(c,ci){return renderScopeConditionRow(gi,ri,ci,c,n);}).join('')+
+      '<div class="rule-block-ft">'+
+        '<span class="rule-and"></span>'+
+        '<button class="btn btn-s btn-sm" onclick="addScopeCondition('+gi+','+ri+')">'+I.plus+' 添加条件</button>'+
+      '</div></div></div>';
+    if(ri<rules.length-1) block+='<div class="rule-or"><span>或</span></div>';
+    return block;
+  }).join('');
+  return html;
+}
+
+// ═══ 考核组 ═══
+function renderGroups(ct){
+  ct.innerHTML=`<div class="fi">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <span style="font:600 15px/1 var(--f);color:var(--c9)">考核组配置</span>
+      <button class="btn btn-p" onclick="addGroup()">${I.plus} 新增考核组</button>
+    </div>
+    ${form.groups.map((grp,gi)=>`
+    <div class="form-sec open" style="margin-bottom:12px;overflow:visible">
+      <div class="form-sec-hd" onclick="toggleSec(this)">
+        <div class="form-sec-hd-l">
+          <span class="form-sec-t">${grp.name}</span>
+          ${grp.isDefault?'<span style="font:500 10px/1 var(--f);padding:2px 8px;border-radius:3px;background:var(--pr50);color:var(--pr);margin-left:8px">默认</span>':''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${!grp.isDefault?`<button class="btn btn-s btn-sm" onclick="event.stopPropagation();form.groups.splice(${gi},1);render()" style="color:var(--ro)">删除</button>`:''}
+          ${I.chevDown}
+        </div>
+      </div>
+      <div class="form-sec-bd">
+        <div style="padding-bottom:12px;border-bottom:1px solid var(--dv);margin-bottom:12px">
+          <div style="font:600 12px/1 var(--f);color:var(--c6);margin-bottom:10px">一、考核组名称</div>
+          <div class="form-row"><div class="form-grp"><label class="form-lb">名称 <span class="req">*</span></label><input class="form-input" value="${grp.name}" oninput="form.groups[${gi}].name=this.value;renderSidebar()"></div></div>
+        </div>
+        <div style="padding-bottom:12px;border-bottom:1px solid var(--dv);margin-bottom:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <span style="font:600 12px/1 var(--f);color:var(--c6)">二、添加人员规则</span>
+            <button class="btn btn-s btn-sm" onclick="addScopeRule(${gi})">${I.plus} 添加规则</button>
+          </div>
+          ${renderScopeRules(gi,grp)}
+        </div>
+        ${renderAutoRemovePanel(grp,gi)}
+      </div>
+    </div>`).join('')}
+    ${renderNavButtons()}
+  </div>`;
+}
+
+function addGroup(){
+  let seq=1,id='';
+  do{id='g'+seq++;}while(form.groups.some(function(group){return group.id===id;}));
+  form.groups.push({id,name:'新考核组',peopleCount:0,rules:[emptyRule()],evalRule:'通用评价规则',autoRemove:emptyAutoRemove()});
+  form.stages.forEach(function(stage){
+    ensureStageMode(stage);
+    if(stage.configMode==='byGroup') stage.groupConfigs[id]=stageConfigSnapshot(stage);
+  });
+  render();
+}
+
+// ═══ 考核环节概览 ═══
+function renderStagesOverview(ct){
+  ct.innerHTML=`<div class="fi">
+    <div class="form-sec open">
+      <div class="form-sec-hd"><div class="form-sec-hd-l"><span class="form-sec-t">考核环节配置</span></div></div>
+      <div class="form-sec-bd">
+        <div class="stage-list">${form.stages.filter(s=>s.enabled).map(s=>`
+          <div class="stage-item" onclick="selSection('${s.id}')" style="cursor:pointer">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="sb-icon ${s.status}">${I[s.status==='done'?'check':s.status==='warn'?'warn':'clock']}</div>
+              <div><div class="stage-name">${s.name}</div><div class="stage-desc">${s.desc} · ${s.flow||'未配置流程'}</div></div>
+            </div>
+            <span style="font:400 12px/1 var(--f);color:var(--c4)">${I.chevDown}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// 强制结束四条都是整句，要和右侧等级下拉排在同一行，平铺会拆掉这一行，所以用下拉。
+const FORCE_END_OPTIONS=[
+  {id:'next',label:'结束流程，进入下一环节'},
+  {id:'skip',label:'结束流程，跳过后续所有环节'},
+  {id:'grade',label:'结束流程，跳过后续所有环节，并默认结果等级'},
+  {id:'adjust',label:'结束流程，跳过后续所有环节，结果等级默认当前调整等级'},
+];
+
+function forceEndPerfNames(){
+  return getSelectedRule().grades.map(function(g){return g.name;});
+}
+function forceEndCapNames(){
+  const rule=getSelectedCapabilityRule();
+  return (rule.levels||[]).map(function(l){return l.name;}).filter(Boolean);
+}
+
+/** 绩效环节一个绩效等级下拉；盘点第 3 种同时有绩效档和能力档。没有等级时不提供第 3 种。 */
+function forceEndGradeOptions(stage){
+  if(!stage||stage.id==='confirm') return [];
+  if(stage.id==='inventory'){
+    const perf=forceEndPerfNames();
+    const cap=forceEndCapNames();
+    return perf.length||cap.length?perf:[];
+  }
+  return forceEndPerfNames();
+}
+
+function ensureForceEnd(stage){
+  const isInv=!!(stage&&stage.id==='inventory');
+  const perfNames=forceEndPerfNames();
+  const capNames=isInv?forceEndCapNames():[];
+  const options=isInv?[]:forceEndGradeOptions(stage);
+  const hasGrade=isInv?(perfNames.length||capNames.length):options.length;
+  const perfDefault=perfNames.indexOf('符合预期-')>=0?'符合预期-':(perfNames[0]||'');
+  if(!stage.forceEnd||typeof stage.forceEnd!=='object'){
+    stage.forceEnd={
+      mode:hasGrade?'grade':'skip',
+      grade:isInv?(capNames[0]||''):(options.indexOf('符合预期-')>=0?'符合预期-':(options[0]||'')),
+      perfGrade:isInv?perfDefault:''
+    };
+  }
+  const fe=stage.forceEnd;
+  if(fe.mode!=='next'&&fe.mode!=='skip'&&fe.mode!=='grade'&&fe.mode!=='adjust') fe.mode=hasGrade?'grade':'skip';
+  if(!hasGrade&&fe.mode==='grade') fe.mode='skip';
+  if(isInv){
+    if(capNames.indexOf(fe.grade)<0) fe.grade=capNames[0]||'';
+    if(perfNames.indexOf(fe.perfGrade)<0) fe.perfGrade=perfDefault;
+  }else if(fe.mode==='grade'&&options.indexOf(fe.grade)<0){
+    fe.grade=options.indexOf('符合预期-')>=0?'符合预期-':(options[0]||'');
+  }
+  return fe;
+}
+
+function setForceEndMode(stageId, mode){
+  const s=getStageConfig(stageId);
+  if(!s) return;
+  const fe=ensureForceEnd(s);
+  fe.mode=mode==='skip'||mode==='grade'||mode==='adjust'?mode:'next';
+  render();
+}
+
+function setForceEndGrade(stageId, grade){
+  const s=getStageConfig(stageId);
+  if(!s) return;
+  ensureForceEnd(s).grade=grade;
+}
+function setForceEndPerfGrade(stageId, grade){
+  const s=getStageConfig(stageId);
+  if(!s) return;
+  ensureForceEnd(s).perfGrade=grade;
+}
+
+function renderForceEndGrades(stage, fe){
+  if(stage.id==='inventory'){
+    const perfOptions=forceEndPerfNames();
+    const capOptions=forceEndCapNames();
+    const perfSel=perfOptions.length?`<span class="form-lb">绩效等级</span><select class="form-input" id="forceEndPerfGrade" style="width:160px" onchange="setForceEndPerfGrade('${stage.id}',this.value)">${perfOptions.map(function(name){return `<option${name===fe.perfGrade?' selected':''}>${name}</option>`;}).join('')}</select>`:'';
+    const capSel=capOptions.length?`<span class="form-lb">能力等级</span><select class="form-input" id="forceEndGrade" style="width:160px" onchange="setForceEndGrade('${stage.id}',this.value)">${capOptions.map(function(name){return `<option${name===fe.grade?' selected':''}>${name}</option>`;}).join('')}</select>`:'';
+    return perfSel+capSel;
+  }
+  const options=forceEndGradeOptions(stage);
+  if(!options.length) return '';
+  return `<select class="form-input" id="forceEndGrade" style="width:160px" onchange="setForceEndGrade('${stage.id}',this.value)">${options.map(function(name){return `<option${name===fe.grade?' selected':''}>${name}</option>`;}).join('')}</select>`;
+}
+
+function renderForceEndRule(stage){
+  const fe=ensureForceEnd(stage);
+  const hasGrade=stage.id==='inventory'?(forceEndPerfNames().length||forceEndCapNames().length):!!forceEndGradeOptions(stage).length;
+  const modes=hasGrade?FORCE_END_OPTIONS:FORCE_END_OPTIONS.filter(function(m){return m.id!=='grade';});
+  const showGrade=hasGrade&&fe.mode==='grade';
+  return `<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--dv)">
+    <div class="form-sec-hd force-end-hd"><div class="form-sec-hd-l"><span class="form-sec-t">强制结束规则</span></div></div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <select class="form-input" id="forceEndMode" style="width:480px" onchange="setForceEndMode('${stage.id}',this.value)">
+        ${modes.map(function(m){return `<option value="${m.id}"${fe.mode===m.id?' selected':''}>${m.label}</option>`;}).join('')}
+      </select>
+      ${showGrade?renderForceEndGrades(stage, fe):''}
+    </div>
+  </div>`;
+}
+
+// ═══ 环节详情 ═══
+function renderStageDetail(ct){
+  const stage=form.stages.find(s=>s.id===activeSection);
+  if(!stage){renderStagesOverview(ct);return}
+  ensureStageMode(stage);
+  const s=getStageConfig(stage);
+  let cfg='';
+  if(s.id==='goal') cfg=renderGoalCfg(s);
+  else if(s.id==='eval') cfg=renderEvalCfg(s);
+  else if(s.id==='ratify') cfg=renderRatifyCfg(s);
+  else if(s.id==='inventory') cfg=renderInventoryCfg(s);
+  else if(s.id==='confirm') cfg=renderConfirmCfg(s);
+  else if(s.id==='interview') cfg=renderInterviewCfg(s);
+  else cfg=`<div class="form-hint">该环节待业务方确认后配置。</div>`;
+
+  const groups=form.groups||[];
+  const groupTabs=stage.configMode==='byGroup'?`<div class="stage-group-tabs" role="tablist" aria-label="${stage.name}考核组">
+    ${groups.length?groups.map(function(group){
+      const count=Number.isFinite(group.peopleCount)?`<small>${group.peopleCount}人</small>`:'';
+      return `<button type="button" class="stage-group-tab ${stage.activeGroupId===group.id?'on':''}" onclick="event.stopPropagation();selectStageGroup('${stage.id}','${group.id}')">${escHtml(group.name)}${count}</button>`;
+    }).join(''):'<span class="form-hint">请先在「考核组」步骤新增考核组</span>'}
+  </div>`:'';
+  ct.innerHTML=`<div class="fi">
+    <div class="form-sec open">
+      <div class="form-sec-hd"><div class="form-sec-hd-l"><span class="form-sec-t">${stage.name}</span><span style="font:400 12px/1 var(--f);color:var(--c5);margin-left:8px">${stage.desc}</span></div>
+        <div class="stage-mode-seg" role="group" aria-label="配置粒度" onclick="event.stopPropagation()">
+          <button type="button" class="${stage.configMode==='unified'?'on':''}" onclick="setStageConfigMode('${stage.id}','unified')">统一配置</button>
+          <button type="button" class="${stage.configMode==='byGroup'?'on':''}" onclick="setStageConfigMode('${stage.id}','byGroup')">按考核组配置</button>
+        </div>
+      </div>
+      ${groupTabs}
+      <div class="form-sec-bd">${cfg}</div>
+    </div>
+    ${renderNavButtons()}
+  </div>`;
+}
+
+function renderGoalCfg(s){
+  const models=FLOW_MODELS[s.id]||[];
+  return `<div class="form-row">
+    <div class="form-grp"><label class="form-lb">流程模型</label><select class="form-input" onchange="setStageFlow('${s.id}',this.value)">${models.map(m=>`<option ${s.flow===m?'selected':''}>${m}</option>`).join('')}</select></div>
+  </div>
+  ${renderStageNodeTimes(s)}
+  ${renderForceEndRule(s)}`;
+}
+
+function renderEvalCfg(s){
+  const models=FLOW_MODELS[s.id]||[];
+  const FLOW_NODES={
+    '通用绩效考核流程':[{name:'员工自评',type:'处理',weight:20},{name:'直接上级评分',type:'处理',weight:50},{name:'隔级上级评分',type:'审批',weight:0}],
+    '简化绩效考核流程':[{name:'员工自评',type:'处理',weight:30},{name:'直接上级评分',type:'处理',weight:70}],
+  };
+  const flowNodes=FLOW_NODES[s.flow]||FLOW_NODES['通用绩效考核流程'];
+  if(!s.evalRule) s.evalRule='通用评价规则';
+  if(!s.nodeWeights||typeof s.nodeWeights!=='object') s.nodeWeights={};
+  const nodes=flowNodes.map(function(node){
+    return Object.assign({},node,{weight:s.nodeWeights[node.name]==null?node.weight:s.nodeWeights[node.name]});
+  });
+  const EVAL_RULES=['通用评价规则','仓储评价规则','销售评价规则','研发评价规则'];
+  const calc=ensureEvalScoreCalculation(s);
+  return `<div class="form-row">
+    <div class="form-grp"><label class="form-lb">流程模型</label><select class="form-input" onchange="setStageFlow('eval',this.value)">${models.map(m=>`<option ${s.flow===m?'selected':''}>${m}</option>`).join('')}</select></div>
+    <div class="form-grp"><label class="form-lb">评价规则 <span class="req">*</span></label>
+      <select class="form-input" onchange="setEvalRule(this.value)">${EVAL_RULES.map(r=>`<option ${s.evalRule===r?'selected':''}>${r}</option>`).join('')}</select>
+      <div class="form-hint">引用自基础设置 → 评价规则</div>
+    </div>
+  </div>
+  ${renderStageNodeTimes(s)}
+  <div style="margin-top:16px;padding:14px 16px;background:var(--c0);border:1px solid var(--dv);border-radius:var(--r2)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+      <div>
+        <div style="font:600 13px/1.3 var(--f);color:var(--c9)">是否系统计算考核总分与初评等级</div>
+        <div style="font:400 11px/1.5 var(--f);color:var(--c4);margin-top:4px">默认关闭；开启后选择系统计算范围</div>
+      </div>
+      <div class="tog ${calc.enabled?'on':''}" onclick="toggleEvalScoreCalculation()"><div class="tog-track"><div class="tog-knob"></div></div></div>
+    </div>
+    ${calc.enabled?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--dv)">
+      <div class="radio-group" style="gap:24px">
+        <label class="radio ${calc.mode==='totalScore'?'on':''}" onclick="setEvalScoreCalculationMode('totalScore')"><span class="radio-dot"></span><span>仅计算考核总分</span></label>
+        <label class="radio ${calc.mode==='totalScoreAndGrade'?'on':''}" onclick="setEvalScoreCalculationMode('totalScoreAndGrade')"><span class="radio-dot"></span><span>计算总分与初评等级</span></label>
+      </div>
+      <div class="form-hint" style="margin-top:8px">选择任一计算方式后，需配置参与计算的处理节点权重。</div>
+    </div>`:''}
+  </div>
+  ${calc.enabled&&calc.mode?`<div style="margin-top:16px"><label class="form-lb" style="margin-bottom:8px;display:block">节点权重分配 <span style="font:400 11px/1 var(--f);color:var(--c4)">（节点由流程模型「${s.flow}」决定，仅处理节点可配置权重）</span></label>
+    <table class="tbl"><thead><tr><th>节点名称</th><th>节点类型</th><th>权重(%)</th></tr></thead>
+    <tbody>${nodes.map(n=>`<tr><td>${n.name}</td><td><span style="font:500 11px/1 var(--f);padding:2px 6px;border-radius:3px;${n.type==='处理'?'background:var(--pr50);color:var(--pr)':'background:var(--c1);color:var(--c5)'}">${n.type}</span></td><td>${n.type==='处理'?`<input class="form-input" type="number" value="${n.weight}" style="width:60px" onchange="setEvalNodeWeight('${n.name}',this.value)"> %`:'<span style="font:400 12px/1 var(--f);color:var(--c4)">—</span>'}</td></tr>`).join('')}</tbody></table>
+    <div class="wt-sum"><span>总权重：</span><span class="${nodes.filter(n=>n.type==='处理').reduce((s,n)=>s+n.weight,0)===100?'ok':'err'}">${nodes.filter(n=>n.type==='处理').reduce((s,n)=>s+n.weight,0)}%</span><span style="color:var(--c4)">（处理节点需等于 100%）</span></div>
+  </div>`:''}
+  ${renderForceEndRule(s)}`;
+}
+
+function ensureEvalScoreCalculation(s){
+  if(!s.scoreCalculation||typeof s.scoreCalculation!=='object') s.scoreCalculation={enabled:false,mode:''};
+  s.scoreCalculation.enabled=!!s.scoreCalculation.enabled;
+  if(s.scoreCalculation.mode!=='totalScore'&&s.scoreCalculation.mode!=='totalScoreAndGrade') s.scoreCalculation.mode='';
+  return s.scoreCalculation;
+}
+function toggleEvalScoreCalculation(){
+  const s=getStageConfig('eval');
+  if(!s)return;
+  const calc=ensureEvalScoreCalculation(s);
+  calc.enabled=!calc.enabled;
+  render();
+}
+function setEvalScoreCalculationMode(mode){
+  const s=getStageConfig('eval');
+  if(!s)return;
+  const calc=ensureEvalScoreCalculation(s);
+  calc.mode=mode==='totalScoreAndGrade'?'totalScoreAndGrade':'totalScore';
+  render();
+}
+function setEvalRule(value){
+  const s=getStageConfig('eval');
+  if(s) s.evalRule=value;
+}
+function setEvalNodeWeight(nodeName,value){
+  const s=getStageConfig('eval');
+  if(!s) return;
+  if(!s.nodeWeights||typeof s.nodeWeights!=='object') s.nodeWeights={};
+  s.nodeWeights[nodeName]=Math.max(0,Math.min(100,parseInt(value,10)||0));
+}
+
+function renderRatifyCfg(s){
+  const models=FLOW_MODELS[s.id]||[];
+  if(!s.forcedDistRule) s.forcedDistRule=form.forcedDistRule||FORCED_DIST_RULES[0].name;
+  if(!s.forcedDistControl) s.forcedDistControl='强控';
+  if(!s.ratifySubmitMode) s.ratifySubmitMode=form.ratifySubmitMode||'';
+  return `<div class="form-row">
+    <div class="form-grp"><label class="form-lb">流程模型</label><select class="form-input" onchange="setStageFlow('ratify',this.value)">${models.map(m=>`<option ${s.flow===m?'selected':''}>${m}</option>`).join('')}</select></div>
+  </div>
+  ${renderStageNodeTimes(s)}
+  ${renderForceEndRule(s)}
+  <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--dv)">
+    <div style="font:600 13px/1 var(--f);color:var(--c9);margin-bottom:12px">强制分布规则</div>
+    <div class="form-row tri">
+      <div class="form-grp">
+        <label class="form-lb">关联强制分布规则 <span class="req">*</span></label>
+        <select class="form-input" onchange="setRatifyForcedDistRule(this.value)">
+          ${FORCED_DIST_RULES.map(r=>`<option ${s.forcedDistRule===r.name?'selected':''}>${r.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-grp">
+        <label class="form-lb">控制模式 <span class="req">*</span></label>
+        <select class="form-input" onchange="setRatifyControlMode(this.value)"><option ${s.forcedDistControl==='强控'?'selected':''}>强控</option><option ${s.forcedDistControl==='弱控'?'selected':''}>弱控</option></select>
+      </div>
+      <div class="form-grp">
+        <label class="form-lb" for="ratifySubmitMode">提交方式 <span class="req">*</span></label>
+        <select class="form-input" id="ratifySubmitMode" required onchange="setRatifySubmitMode(this.value)">
+          <option value="" ${s.ratifySubmitMode?'':'selected'} disabled>请选择</option>
+          ${RATIFY_SUBMIT_MODES.map(mode=>`<option value="${mode}" ${s.ratifySubmitMode===mode?'selected':''}>${mode}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding:14px 16px;background:var(--c0);border-radius:var(--r2);border:1px solid var(--dv)">
+      <div style="font:600 12px/1 var(--f);color:var(--c8);margin-bottom:10px">当前规则：${s.forcedDistRule}</div>
+      ${(()=>{
+        const rule=FORCED_DIST_RULES.find(r=>r.name===s.forcedDistRule);
+        if(!rule||!rule.grades) return '';
+        return `<table class="tbl" style="margin:0"><thead><tr><th>等级名称</th><th>计算规则</th><th>比例上限(%)</th></tr></thead><tbody>${rule.grades.map(g=>`<tr>
+          <td style="font:500 13px/1 var(--f);color:var(--c9)">${g.name}</td>
+          <td style="font:400 13px/1 var(--f);color:var(--c6)">${g.op}</td>
+          <td style="font-family:var(--m);font-size:13px;font-weight:600;color:var(--c9)">${g.pct}%</td>
+        </tr>`).join('')}</tbody></table>`;
+      })()}
+    </div>
+  </div>`;
+}
+
+/** 绩效轴高/中/低 → 当前等级规则下的具体等级名组（对齐 demo-yearly-tr gradesForBand） */
+function gradesForPerfBand(band, gradeNames){
+  const n=gradeNames.length;
+  if(!n) return [];
+  if(n===1) return gradeNames.slice();
+  const highCount=Math.max(1, Math.floor(n/3));
+  const lowCount=Math.max(1, Math.floor(n/3));
+  if(band==='高') return gradeNames.slice(0, highCount);
+  if(band==='低') return gradeNames.slice(n-lowCount);
+  return gradeNames.slice(highCount, n-lowCount);
+}
+
+/** 按格子坐标（绩效轴×能力）挑默认具体等级：同轴内能力高取更好档、低取更差档 */
+function defaultPerfGradeForCell(band, capability, gradeNames){
+  const opts=gradesForPerfBand(band, gradeNames);
+  if(!opts.length) return '';
+  if(opts.length===1) return opts[0];
+  if(capability==='高') return opts[0];
+  if(capability==='低') return opts[opts.length-1];
+  return opts[Math.floor(opts.length/2)]||opts[0];
+}
+
+function bandOfPerfGrade(perfGrade, gradeNames){
+  const g=Array.isArray(perfGrade)?perfGrade[0]:perfGrade;
+  if(gradesForPerfBand('高', gradeNames).includes(g)) return '高';
+  if(gradesForPerfBand('低', gradeNames).includes(g)) return '低';
+  return '中';
+}
+
+function nineBoxNameFor(perfGrade, capability, gradeNames){
+  const band=bandOfPerfGrade(perfGrade, gradeNames);
+  return BOX_NAMES[band+'-'+capability]||'';
+}
+
+/** 绩效绑定归一为等级名数组；兼容旧单值 string */
+function normalizePerfGradeList(raw, gradeNames, fallbackSingle){
+  let list;
+  if(Array.isArray(raw)) list=raw.slice();
+  else if(typeof raw==='string'&&raw) list=[raw];
+  else list=[];
+  const seen={};
+  list=list.filter(g=>{
+    if(!gradeNames.includes(g)||seen[g]) return false;
+    seen[g]=true;
+    return true;
+  });
+  if(!list.length&&fallbackSingle&&gradeNames.includes(fallbackSingle)) list=[fallbackSingle];
+  return list;
+}
+
+function nineBoxCellKey(perfGrades, capability){
+  return [...perfGrades].slice().sort().join('|')+'-'+capability;
+}
+
+function getGradeNames(){
+  return getSelectedRule().grades.map(g=>g.name);
+}
+
+function defaultNineBoxCells(){
+  const gradeNames=getGradeNames();
+  return BOX_KEYS_ORDER.map(bandKey=>{
+    const [band,capability]=bandKey.split('-');
+    const perfGrade=defaultPerfGradeForCell(band, capability, gradeNames);
+    const perfGrades=perfGrade?[perfGrade]:[];
+    return {
+      key:nineBoxCellKey(perfGrades, capability),
+      name:BOX_NAMES[bandKey],
+      perfGrade:perfGrades,
+      capability,
+      bandKey
+    };
+  });
+}
+
+function onGradeRuleChange(value){
+  form.gradeRule=value;
+  const base=getBaseStage('inventory');
+  if(base){
+    base.nineBox=defaultNineBoxCells();
+    Object.keys(base.groupConfigs||{}).forEach(function(groupId){base.groupConfigs[groupId].nineBox=defaultNineBoxCells();});
+  }
+  render();
+}
+
+/** 盘点强制分布用的考核组列表（方案为空时用示意组） */
+function getDistSchemeGroups(){
+  if(Array.isArray(form.groups)&&form.groups.length){
+    const inventory=getBaseStage('inventory');
+    if(inventory&&inventory.configMode==='byGroup'){
+      const selected=form.groups.find(function(group){return group.id===inventory.activeGroupId;});
+      return selected?[{id:selected.id,name:selected.name||selected.id}]:[];
+    }
+    return form.groups.map(g=>({id:g.id,name:g.name||g.id}));
+  }
+  return DEMO_DIST_GROUPS.slice();
+}
+
+/** 按当前考核组 normalize 各组规则绑定（含控制模式） */
+function normalizeForcedDistGroups(list,ruleNames,fallbackRuleId){
+  const groups=getDistSchemeGroups();
+  const prev=Array.isArray(list)?list:[];
+  const byId={};
+  prev.forEach(row=>{
+    if(row&&row.groupId) byId[row.groupId]=row;
+  });
+  const def=ruleNames.includes(fallbackRuleId)?fallbackRuleId:(ruleNames[0]||'');
+  return groups.map(g=>{
+    const old=byId[g.id]||{};
+    let ruleId=old.ruleId;
+    if(!ruleNames.includes(ruleId)) ruleId=def;
+    const controlMode=(old.controlMode==='弱控'||old.controlMode==='weak')?'弱控':'强控';
+    return {groupId:g.id,ruleId,controlMode};
+  });
+}
+
+function ensureInventoryCfg(s){
+  delete s.calcInitialCapability;
+  // 兼容旧双下拉字段 → 审定同款骨架字段
+  if(!s.forcedDistRule&&(s.perfForcedDistRule||s.forcedDistPerfRule)){
+    s.forcedDistRule=s.perfForcedDistRule||s.forcedDistPerfRule;
+  }
+  if(!s.capForcedDistRule&&s.forcedDistCapRule) s.capForcedDistRule=s.forcedDistCapRule;
+  if(!s.nineBox&&s.box9) s.nineBox=s.box9;
+  delete s.perfForcedDistRule;
+  delete s.forcedDistPerfRule;
+  delete s.forcedDistCapRule;
+  // 旧顶层控制模式 → 写入各组（仅当组项尚无 controlMode）
+  const legacyPerfMode=(s.forcedDistControl==='弱控')?'弱控':'强控';
+  const legacyCapMode=(s.capForcedDistControl==='弱控')?'弱控':'强控';
+  if(Array.isArray(s.forcedDistGroups)){
+    s.forcedDistGroups.forEach(r=>{if(r&&!r.controlMode) r.controlMode=legacyPerfMode;});
+  }
+  if(Array.isArray(s.capForcedDistGroups)){
+    s.capForcedDistGroups.forEach(r=>{if(r&&!r.controlMode) r.controlMode=legacyCapMode;});
+  }
+  delete s.inventoryCtrlScope;
+  delete s.capCtrlScope;
+  delete s.inventorySubmitMode;
+  delete s.capForcedDistSubmit;
+  delete s.forcedDistControl;
+  delete s.capForcedDistControl;
+  if(!s.forcedDistRule||!FORCED_DIST_RULES.some(r=>r.name===s.forcedDistRule)){
+    s.forcedDistRule=FORCED_DIST_RULES[0].name;
+  }
+  if(!s.capForcedDistRule||!CAP_FORCED_DIST_RULES.some(r=>r.name===s.capForcedDistRule)){
+    s.capForcedDistRule=CAP_FORCED_DIST_RULES[0].name;
+  }
+  const perfRuleNames=FORCED_DIST_RULES.map(r=>r.name);
+  const capRuleNames=CAP_FORCED_DIST_RULES.map(r=>r.name);
+  s.forcedDistGroups=normalizeForcedDistGroups(s.forcedDistGroups,perfRuleNames,s.forcedDistRule);
+  s.capForcedDistGroups=normalizeForcedDistGroups(s.capForcedDistGroups,capRuleNames,s.capForcedDistRule);
+  const gradeNames=getGradeNames();
+  if(!Array.isArray(s.nineBox)||s.nineBox.length!==9){
+    s.nineBox=defaultNineBoxCells();
+  }else{
+    s.nineBox=s.nineBox.map((cell,i)=>{
+      const fallback=defaultNineBoxCells()[i];
+      // 兼容旧字段 perf（高/中/低档）→ perfGrade；单值 string → 数组
+      let raw=cell.perfGrade;
+      if((raw==null||raw==='')&&cell.perf){
+        if(gradeNames.includes(cell.perf)) raw=cell.perf;
+        else if(CAP_AXIS.includes(cell.perf)) raw=defaultPerfGradeForCell(cell.perf, cell.capability||fallback.capability, gradeNames);
+      }
+      const perfGrade=normalizePerfGradeList(raw, gradeNames, fallback.perfGrade[0]);
+      const capability=CAP_AXIS.includes(cell.capability)?cell.capability:fallback.capability;
+      const key=nineBoxCellKey(perfGrade, capability);
+      const bandKey=fallback.bandKey;
+      const defaultName=nineBoxNameFor(perfGrade, capability, gradeNames)||BOX_NAMES[bandKey]||fallback.name;
+      const name=(typeof cell.name==='string'&&cell.name.trim())?cell.name.trim():defaultName;
+      return {key,name,perfGrade,capability,bandKey};
+    });
+  }
+  return s;
+}
+
+function setInvGroupDistRule(side,groupId,ruleId){
+  const s=getStageConfig('inventory');
+  if(!s)return;
+  ensureInventoryCfg(s);
+  const list=side==='cap'?s.capForcedDistGroups:s.forcedDistGroups;
+  const row=list.find(r=>r.groupId===groupId);
+  if(row) row.ruleId=ruleId;
+  else list.push({groupId,ruleId,controlMode:'强控'});
+  render();
+}
+
+function setInvGroupDistControl(side,groupId,controlMode){
+  const s=getStageConfig('inventory');
+  if(!s)return;
+  ensureInventoryCfg(s);
+  const mode=controlMode==='弱控'?'弱控':'强控';
+  const list=side==='cap'?s.capForcedDistGroups:s.forcedDistGroups;
+  const row=list.find(r=>r.groupId===groupId);
+  if(row) row.controlMode=mode;
+  else list.push({groupId,ruleId:(side==='cap'?CAP_FORCED_DIST_RULES:FORCED_DIST_RULES)[0].name,controlMode:mode});
+  render();
+}
+
+/** 规则名缩略（下拉 option 展示） */
+function fdRuleShortLabel(name){
+  const n=String(name||'');
+  return n.replace(/强制分布$/,'')||n;
+}
+
+/** 窄 select（绩效/能力按组表共用；详情见右侧列） */
+function renderFdRulePick(rules,selectedName,onchangeAttr){
+  const cur=(rules.find(r=>r.name===selectedName)||rules[0]||{name:''}).name;
+  const opts=rules.map(r=>`<option value="${escHtml(r.name)}" ${r.name===cur?'selected':''}>${escHtml(fdRuleShortLabel(r.name))}</option>`).join('');
+  return `<div class="fd-rule-pick">
+    <select class="form-input fd-rule-sel" title="${escHtml(cur)}" onchange="${onchangeAttr}">${opts}</select>
+  </div>`;
+}
+
+/** 规则详情：紧凑多行纯文本（等级：名称 · 规则 上限%；能力：名称 · 介于 min–max%） */
+function renderFdRuleDetail(rule,isCap){
+  if(!rule) return '<span class="form-hint">—</span>';
+  const lines=(isCap?(rule.levels||[]):(rule.grades||[])).map(it=>{
+    if(isCap) return `${escHtml(it.name)} · ${escHtml(it.op)} ${it.min}–${it.max}%`;
+    return `${escHtml(it.name)} · ${escHtml(it.op)} ${it.pct}%`;
+  });
+  if(!lines.length) return '<span class="form-hint">—</span>';
+  return `<div class="fd-rule-detail">${lines.join('\n')}</div>`;
+}
+
+/** 强制分布：始终平铺考核组（考核组 | 强制分布规则 | 控制模式 | 规则详情） */
+function renderGroupForcedDistPanel(side,s){
+  const isCap=side==='cap';
+  const rules=isCap?CAP_FORCED_DIST_RULES:FORCED_DIST_RULES;
+  const bindings=isCap?s.capForcedDistGroups:s.forcedDistGroups;
+  const groups=getDistSchemeGroups();
+  const usingDemo=!form.groups||!form.groups.length;
+  const rows=groups.map(g=>{
+    const bind=bindings.find(b=>b.groupId===g.id)||{};
+    const ruleId=bind.ruleId||(rules[0]&&rules[0].name)||'';
+    const rule=rules.find(r=>r.name===ruleId)||rules[0];
+    const mode=bind.controlMode==='弱控'?'弱控':'强控';
+    const gidEsc=String(g.id).replace(/'/g,"\\'");
+    return `<tr>
+      <td style="font:500 13px/1 var(--f);color:var(--c9);width:16%">${escHtml(g.name)}</td>
+      <td style="width:148px">${renderFdRulePick(rules,ruleId,`setInvGroupDistRule('${side}','${gidEsc}',this.value)`)}</td>
+      <td style="width:100px">
+        <select class="form-input" style="min-width:0" onchange="setInvGroupDistControl('${side}','${gidEsc}',this.value)">
+          <option value="强控" ${mode==='强控'?'selected':''}>强控</option>
+          <option value="弱控" ${mode==='弱控'?'selected':''}>弱控</option>
+        </select>
+      </td>
+      <td>${renderFdRuleDetail(rule,isCap)}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="fd-group-panel">
+    ${usingDemo?'<div class="form-hint" style="margin-bottom:6px">暂无考核组，以下为示意</div>':''}
+    <table class="tbl" style="margin:0"><thead><tr><th style="width:16%">考核组</th><th style="width:148px">强制分布规则</th><th style="width:100px">控制模式</th><th>规则详情</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+
+function setNineBoxCell(i,field,value){
+  const s=getStageConfig('inventory');
+  if(!s)return;
+  ensureInventoryCfg(s);
+  const cell=s.nineBox[i];
+  if(!cell)return;
+  if(field==='name'){
+    cell.name=value;
+    return; // 输入中不重绘，避免失焦
+  }
+  const gradeNames=getGradeNames();
+  if(field==='capability'&&CAP_AXIS.includes(value)){
+    cell.capability=value;
+    // 同能力下等级不可重复：从其他格剥走冲突等级
+    cell.perfGrade.forEach(g=>{
+      s.nineBox.forEach((other,j)=>{
+        if(j===i||other.capability!==value) return;
+        if(other.perfGrade.includes(g)){
+          other.perfGrade=other.perfGrade.filter(x=>x!==g);
+          if(!other.perfGrade.length){
+            const [band]=other.bandKey.split('-');
+            const fb=defaultPerfGradeForCell(band, other.capability, gradeNames);
+            other.perfGrade=fb?[fb]:[];
+          }
+          other.key=nineBoxCellKey(other.perfGrade, other.capability);
+          if(!other.name||Object.values(BOX_NAMES).includes(other.name)){
+            other.name=nineBoxNameFor(other.perfGrade, other.capability, gradeNames)||BOX_NAMES[other.bandKey]||other.name;
+          }
+        }
+      });
+    });
+    cell.key=nineBoxCellKey(cell.perfGrade, cell.capability);
+    if(!cell.name||Object.values(BOX_NAMES).includes(cell.name)){
+      cell.name=nineBoxNameFor(cell.perfGrade, cell.capability, gradeNames)||BOX_NAMES[cell.bandKey]||cell.name;
+    }
+    render();
+    return;
+  }
+}
+
+function renderNineBoxPerfMsTriggerInner(grades){
+  if(!grades||!grades.length) return '<span class="leave-ms-ph">请选择等级</span>';
+  return grades.map(function(g){return '<span class="leave-ms-tag" title="'+escHtml(g)+'">'+escHtml(g)+'</span>';}).join('');
+}
+
+function renderNineBoxPerfMs(i,grades,gradeOpts){
+  return '<div class="leave-ms" data-ninebox-i="'+i+'">'+
+    '<button type="button" class="leave-ms-trigger" title="绑定绩效等级" onclick="event.stopPropagation();toggleNineBoxPerfMs(event,'+i+')">'+renderNineBoxPerfMsTriggerInner(grades)+'</button>'+
+    '<div class="leave-ms-menu" id="nineBoxPerfMs-'+i+'">'+
+      gradeOpts.map(function(g){
+        var on=grades.indexOf(g)>=0;
+        return '<label class="leave-ms-opt" onclick="event.stopPropagation()"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleNineBoxPerfGrade('+i+',\''+g.replace(/'/g,"\\'")+'\',this.checked)">'+escHtml(g)+'</label>';
+      }).join('')+
+    '</div></div>';
+}
+
+function toggleNineBoxPerfMs(ev,i){
+  if(ev) ev.stopPropagation();
+  var wrap=document.querySelector('.leave-ms[data-ninebox-i="'+i+'"]');
+  var wasOpen=wrap&&wrap.classList.contains('open');
+  closeAllLeaveMs();
+  if(wrap&&!wasOpen) wrap.classList.add('open');
+}
+
+function toggleNineBoxPerfGrade(i,grade,checked){
+  const s=getStageConfig('inventory');
+  if(!s)return;
+  ensureInventoryCfg(s);
+  const cell=s.nineBox[i];
+  if(!cell)return;
+  const gradeNames=getGradeNames();
+  if(!gradeNames.includes(grade)) return;
+  let list=cell.perfGrade.slice();
+  if(checked){
+    if(list.indexOf(grade)<0) list.push(grade);
+    // 同能力下其他格若已绑该等级则移除
+    s.nineBox.forEach((other,j)=>{
+      if(j===i||other.capability!==cell.capability) return;
+      if(other.perfGrade.includes(grade)){
+        other.perfGrade=other.perfGrade.filter(x=>x!==grade);
+        if(!other.perfGrade.length){
+          const [band]=other.bandKey.split('-');
+          const fb=defaultPerfGradeForCell(band, other.capability, gradeNames);
+          other.perfGrade=fb?[fb]:[];
+        }
+        other.key=nineBoxCellKey(other.perfGrade, other.capability);
+        if(!other.name||Object.values(BOX_NAMES).includes(other.name)){
+          other.name=nineBoxNameFor(other.perfGrade, other.capability, gradeNames)||BOX_NAMES[other.bandKey]||other.name;
+        }
+      }
+    });
+  }else{
+    list=list.filter(x=>x!==grade);
+    if(!list.length){
+      // 至少保留一个：回滚勾选状态
+      document.querySelectorAll('#nineBoxPerfMs-'+i+' .leave-ms-opt').forEach(function(lb){
+        var c=lb.querySelector('input');
+        if(c&&lb.textContent.trim()===grade) c.checked=true;
+      });
+      return;
+    }
+  }
+  cell.perfGrade=normalizePerfGradeList(list, gradeNames, list[0]);
+  cell.key=nineBoxCellKey(cell.perfGrade, cell.capability);
+  if(!cell.name||Object.values(BOX_NAMES).includes(cell.name)){
+    cell.name=nineBoxNameFor(cell.perfGrade, cell.capability, gradeNames)||BOX_NAMES[cell.bandKey]||cell.name;
+  }
+  // 勾选时只刷新 trigger，避免菜单关闭；取消勾选同理；冲突清理后需整板重绘
+  const needFull=checked; // 可能改了其他格
+  if(needFull){
+    render();
+    // 重绘后保持本格菜单打开
+    requestAnimationFrame(function(){
+      var wrap=document.querySelector('.leave-ms[data-ninebox-i="'+i+'"]');
+      if(wrap) wrap.classList.add('open');
+    });
+  }else{
+    var trigger=document.querySelector('.leave-ms[data-ninebox-i="'+i+'"] .leave-ms-trigger');
+    if(trigger) trigger.innerHTML=renderNineBoxPerfMsTriggerInner(cell.perfGrade);
+  }
+}
+
+function renderInventoryCfg(s){
+  const models=FLOW_MODELS[s.id]||[];
+  ensureInventoryCfg(s);
+  return `<div class="form-row">
+    <div class="form-grp"><label class="form-lb">绑定流程模型</label>
+      <select class="form-input" onchange="setStageFlow('inventory',this.value)">
+        ${models.map(m=>`<option ${s.flow===m?'selected':''}>${m}</option>`).join('')}
+      </select>
+      <div class="form-hint">绑定后按该流程驱动能力评价与九宫格校准</div>
+    </div>
+  </div>
+  ${renderStageNodeTimes(s)}
+  ${renderForceEndRule(s)}
+  <div class="fd-block">
+    <div class="fd-block-t">强制分布规则</div>
+
+    <div class="fd-side">
+      <div class="fd-side-lb">绩效</div>
+      ${renderGroupForcedDistPanel('perf',s)}
+    </div>
+
+    <div class="fd-side">
+      <div class="fd-side-lb">能力</div>
+      ${renderGroupForcedDistPanel('cap',s)}
+    </div>
+  </div>
+  <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--dv)">
+    <div style="font:600 13px/1 var(--f);color:var(--c9);margin-bottom:12px">九宫格规则</div>
+    ${renderNineBoxBoard(s)}
+  </div>`;
+}
+
+function box9LvlHtml(v){
+  const tone=v==='高'?'high':v==='中'?'mid':'low';
+  return `<span class="wiz-box9-lvl ${tone}">${v}</span>`;
+}
+
+function renderNineBoxBoard(s){
+  const gradeOpts=getGradeNames();
+  let html='<div class="wiz-box9-board"><div class="wiz-box9-grid" role="grid" aria-label="九宫格规则">';
+  html+='<div class="wiz-box9-x corner"></div>';
+  CAP_COLS.forEach(c=>{html+=`<div class="wiz-box9-x">能力 · ${box9LvlHtml(c)}</div>`;});
+  PERF_ROWS.forEach(p=>{
+    html+=`<div class="wiz-box9-y">绩效 · ${box9LvlHtml(p)}</div>`;
+    CAP_COLS.forEach(c=>{
+      const bandKey=p+'-'+c;
+      const i=s.nineBox.findIndex(cell=>cell.bandKey===bandKey);
+      const cell=i>=0?s.nineBox[i]:null;
+      if(!cell){
+        html+=`<div class="wiz-box9-cell" data-cell="${bandKey}"></div>`;
+        return;
+      }
+      const seq=BOX_KEYS_ORDER.indexOf(bandKey)+1;
+      html+=`<div class="wiz-box9-cell" data-cell="${bandKey}" role="gridcell">
+        <div class="wiz-box9-name-row">
+          <span class="wiz-box9-seq" title="系统默认序号 ${seq}" aria-label="系统默认序号 ${seq}">${seq}</span>
+          <input class="wiz-box9-name" value="${cell.name.replace(/"/g,'&quot;')}" oninput="setNineBoxCell(${i},'name',this.value)" placeholder="格子名称" title="格子名称">
+        </div>
+        <div class="wiz-box9-binds">
+          <div class="wiz-box9-bind"><span class="wiz-box9-bind-lb">绩效</span>
+            ${renderNineBoxPerfMs(i, cell.perfGrade, gradeOpts)}
+          </div>
+          <div class="wiz-box9-bind"><span class="wiz-box9-bind-lb">能力</span>
+            <select onchange="setNineBoxCell(${i},'capability',this.value)" title="绑定能力">${CAP_AXIS.map(v=>`<option ${cell.capability===v?'selected':''}>${v}</option>`).join('')}</select>
+          </div>
+        </div>
+      </div>`;
+    });
+  });
+  html+='</div></div>';
+  return html;
+}
+
+function renderConfirmCfg(s){
+  const models=FLOW_MODELS[s.id]||[];
+  return `<div class="form-row">
+    <div class="form-grp"><label class="form-lb">流程模型</label><select class="form-input" onchange="setStageFlow('confirm',this.value)">${models.map(m=>`<option ${s.flow===m?'selected':''}>${m}</option>`).join('')}</select></div>
+  </div>
+  ${renderStageNodeTimes(s)}
+  <div style="margin-top:12px;padding:10px 12px;background:var(--pr50);border:1px solid var(--pr100);border-radius:var(--r1)">
+    <div style="font:500 12px/1.4 var(--f);color:var(--pr)">流程包含分支：员工确认「同意」→ 流程结束；员工确认「不同意」→ 通知 HRBP 知悉 → 流程结束</div>
+  </div>
+`;
+}
+
+function renderInterviewCfg(s){
+  const models=FLOW_MODELS[s.id]||[];
+  return `<div class="form-row">
+    <div class="form-grp"><label class="form-lb">流程模型</label><select class="form-input" onchange="setStageFlow('interview',this.value)">${models.map(m=>`<option ${s.flow===m?'selected':''}>${m}</option>`).join('')}</select></div>
+  </div>
+  ${renderStageNodeTimes(s)}
+  ${renderForceEndRule(s)}
+`;
+}
+
+function toggleTimeout(stageId,value){
+  const el=document.getElementById('timeout-'+stageId);
+  if(el) el.style.display=value==='超时自动结束'?'block':'none';
+}
+
+// ═══ 自动创建活动与环节 ═══
+function ensureAutoCreate(){
+  if(!form.autoCreate) form.autoCreate={enabled:false,model:'scheme'};
+  var ac=form.autoCreate;
+  if(ac.rule!=='fixedDay') ac.rule='offset';
+  var d=parseInt(ac.fixedDay,10);
+  if(!d||d<1) d=28;
+  if(d>28) d=28;
+  ac.fixedDay=d;
+  return ac;
+}
+function getAutoCreateCycleKey(){
+  var ct=form.cycleType||'月度';
+  if(ct==='季度') return 'quarterly';
+  if(ct==='半年度') return 'semiannual';
+  if(ct==='年度') return 'annual';
+  return 'monthly';
+}
+function getAutoCreateOffset(){
+  var ac=ensureAutoCreate();
+  var key=getAutoCreateCycleKey();
+  if(!ac[key]) ac[key]={direction:'前',days:getCycleDayDefault()};
+  if(ac[key].direction!=='前'&&ac[key].direction!=='后') ac[key].direction='前';
+  return ac[key];
+}
+function getAutoCreatePeriodLabel(){
+  var ct=form.cycleType||'月度';
+  if(ct==='季度') return '下季考核活动';
+  if(ct==='半年度') return '下半年度考核活动';
+  if(ct==='年度') return '下年度考核活动';
+  return '下月考核活动';
+}
+function getAutoCreateNextCycleStart(){
+  var ct=form.cycleType||'月度';
+  if(ct==='月度'){
+    var now=new Date();
+    return new Date(now.getFullYear(),now.getMonth()+1,1);
+  }
+  if(ct==='季度') return new Date('2026-10-01');
+  if(ct==='半年度') return new Date('2026-07-01');
+  return new Date('2027-01-01');
+}
+function getAutoCreateDate(){
+  var ac=ensureAutoCreate();
+  var start=getAutoCreateNextCycleStart();
+  if(ac.rule==='fixedDay') return new Date(start.getFullYear(),start.getMonth()-1,ac.fixedDay);
+  var off=getAutoCreateOffset();
+  var days=parseInt(off.days,10)||getCycleDayDefault();
+  var sign=off.direction==='后'?1:-1;
+  return new Date(start.getTime()+sign*days*86400000);
+}
+function formatAutoCreatePreview(date){
+  var pad=function(n){return String(n).padStart(2,'0');};
+  return '下次活动将于 '+date.getFullYear()+'/'+pad(date.getMonth()+1)+'/'+pad(date.getDate())+' 创建';
+}
+function renderAutoCreateRuleRow(){
+  var ac=ensureAutoCreate();
+  var off=getAutoCreateOffset();
+  var max=getCycleDayLimit();
+  var ruleSel='<select class="form-input" style="width:100px" onchange="setAutoCreateRule(this.value)">'+
+    '<option value="offset"'+(ac.rule==='offset'?' selected':'')+'>相对天数</option>'+
+    '<option value="fixedDay"'+(ac.rule==='fixedDay'?' selected':'')+'>固定日期</option>'+
+  '</select>';
+  var body=ac.rule==='fixedDay'
+    ?('<span style="font:400 13px/1 var(--f);color:var(--c7)">周期开始前的</span>'+
+      '<input class="form-input" type="number" value="'+ac.fixedDay+'" min="1" max="28" style="width:60px" oninput="setAutoCreateFixedDay(this.value,this)">'+
+      '<span style="font:400 13px/1 var(--f);color:var(--c7)">号</span>')
+    :('<span style="font:400 13px/1 var(--f);color:var(--c7)">周期开始</span>'+
+      '<select class="form-input" style="width:80px" onchange="setAutoCreateOffset(\'direction\',this.value)">'+
+        '<option value="前"'+(off.direction==='前'?' selected':'')+'>前</option>'+
+        '<option value="后"'+(off.direction==='后'?' selected':'')+'>后</option>'+
+      '</select>'+
+      '<input class="form-input" type="number" value="'+off.days+'" min="1" max="'+max+'" style="width:60px" oninput="setAutoCreateOffsetDays(this.value,this)">'+
+      '<span style="font:400 13px/1 var(--f);color:var(--c7)">天</span>');
+  return '<div class="form-row" style="grid-template-columns:1fr;margin-bottom:12px"><div class="form-grp">'+
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap">'+
+      ruleSel+body+
+    '</div></div></div>';
+}
+function renderDynamicAssessment(){
+  return '<div style="margin-top:12px">'+
+    '<span style="font:500 12px/1 var(--f);color:var(--c6);display:block;margin-bottom:6px">动态考核关系</span>'+
+    '<div style="display:flex;gap:20px">'+
+      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7)" onclick="form.dynamicAssessment=\'locked\';render()"><div style="width:16px;height:16px;border-radius:50%;border:2px solid '+(form.dynamicAssessment==='locked'?'var(--pr)':'var(--c3)')+';display:flex;align-items:center;justify-content:center">'+(form.dynamicAssessment==='locked'?'<div style="width:8px;height:8px;border-radius:50%;background:var(--pr)"></div>':'')+'</div>开启时锁定考核关系</label>'+
+      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7)" onclick="form.dynamicAssessment=\'dynamic\';render()"><div style="width:16px;height:16px;border-radius:50%;border:2px solid '+(form.dynamicAssessment==='dynamic'?'var(--pr)':'var(--c3)')+';display:flex;align-items:center;justify-content:center">'+(form.dynamicAssessment==='dynamic'?'<div style="width:8px;height:8px;border-radius:50%;background:var(--pr)"></div>':'')+'</div>每次开启时动态匹配</label>'+
+    '</div></div>';
+}
+function setAutoCreateRule(val){
+  ensureAutoCreate().rule=val==='fixedDay'?'fixedDay':'offset';
+  render();
+}
+function setAutoCreateFixedDay(val,el){
+  var d=parseInt(val,10);
+  if(!d||d<1) d=1;
+  if(d>28) d=28;
+  ensureAutoCreate().fixedDay=d;
+  if(el&&String(el.value)!==String(d)&&val!=='') el.value=d;
+  updateAutoCreatePreview();
+}
+function setAutoCreateOffset(field,value){
+  getAutoCreateOffset()[field]=value;
+  updateAutoCreatePreview();
+}
+function setAutoCreateOffsetDays(val,el){
+  var max=getCycleDayLimit();
+  var d=parseInt(val,10)||getCycleDayDefault();
+  if(d<1) d=1;
+  if(d>max) d=max;
+  getAutoCreateOffset().days=d;
+  if(el&&String(el.value)!==String(d)&&val!=='') el.value=d;
+  updateAutoCreatePreview();
+}
+function toggleAutoCreate(){
+  ensureAutoCreate().enabled=!form.autoCreate.enabled;
+  render();
+}
+
+var SCHEME_REMIND_KEY='hrone-perf-scheme-autoRemind';
+var REMIND_TZ_OPTIONS=['GMT-8','GMT-5','GMT-3','GMT+0','GMT+1','GMT+2','GMT+3','GMT+8','GMT+9'];
+var REMIND_END_DEFAULT=['09:00','11:00','13:00','15:00','17:00','19:00','21:00'];
+function normRemindClock(val,fallback){
+  var m=String(val||'').match(/^(\d{2}:\d{2})/);
+  return m?m[1]:fallback;
+}
+function normRemindTz(val){
+  var raw=String(val||'').replace(/\s+/g,'').toUpperCase();
+  var m=raw.match(/^GMT([+-])0*(\d{1,2})(?::?(\d{2}))?$/);
+  if(!m) return 'GMT+8';
+  var label='GMT'+m[1]+String(parseInt(m[2],10));
+  return REMIND_TZ_OPTIONS.indexOf(label)>=0?label:'GMT+8';
+}
+function normalizeRemindClocks(list){
+  var seen={};
+  var out=[];
+  (list||[]).forEach(function(t){
+    var c=normRemindClock(t,'');
+    if(!c||seen[c]) return;
+    seen[c]=1;
+    out.push(c);
+  });
+  out.sort();
+  return out;
+}
+function normalizeRemindDayTimes(saved){
+  if(saved&&Array.isArray(saved.times)) return normalizeRemindClocks(saved.times);
+  var single=saved&&(saved.time||(saved.domestic&&saved.domestic.time));
+  if(single){
+    var c=normRemindClock(saved.time||saved.domestic.time,'');
+    return c?[c]:['09:00'];
+  }
+  return ['09:00'];
+}
+function normalizeRemindEndTimes(saved){
+  if(saved&&Array.isArray(saved.endTimes)) return normalizeRemindClocks(saved.endTimes);
+  return REMIND_END_DEFAULT.slice();
+}
+function ensureAutoRemind(){
+  var ar=form.autoRemind;
+  if(!ar||typeof ar!=='object') ar={};
+  if(typeof ar.enabled!=='boolean') ar.enabled=true;
+  if(!ar.time&&!Array.isArray(ar.times)&&ar.domestic&&ar.domestic.time) ar.time=ar.domestic.time;
+  var hadDay=typeof ar.dayOn==='boolean';
+  var hadEnd=typeof ar.endOn==='boolean';
+  var hadTimes=Array.isArray(ar.times);
+  var hadEnds=Array.isArray(ar.endTimes);
+  ar.tz=normRemindTz(ar.tz);
+  ar.times=normalizeRemindDayTimes(ar);
+  ar.endTimes=normalizeRemindEndTimes(ar);
+  if(!hadDay) ar.dayOn=hadTimes?ar.times.length>0:true;
+  if(!hadEnd) ar.endOn=hadEnds?ar.endTimes.length>0:true;
+  delete ar.time;
+  delete ar.domestic;
+  delete ar.overseas;
+  delete ar.strategy;
+  delete ar.points;
+  delete ar.mode;
+  delete ar.endFrom;
+  delete ar.endTo;
+  form.autoRemind=ar;
+  return ar;
+}
+function persistAutoRemind(){
+  var ar=ensureAutoRemind();
+  try{
+    localStorage.setItem(SCHEME_REMIND_KEY,JSON.stringify({
+      enabled:!!ar.enabled,tz:ar.tz,dayOn:!!ar.dayOn,times:ar.times,endOn:!!ar.endOn,endTimes:ar.endTimes
+    }));
+  }catch(e){}
+}
+function loadAutoRemind(){
+  try{
+    var raw=localStorage.getItem(SCHEME_REMIND_KEY);
+    if(raw){
+      var saved=JSON.parse(raw);
+      if(saved&&typeof saved==='object') form.autoRemind=saved;
+    }
+  }catch(e){}
+  ensureAutoRemind();
+  persistAutoRemind();
+}
+function renderRemindTimeChips(list,setName,removeName){
+  return list.map(function(t,i){
+    return '<span class="remind-chip"><input type="time" value="'+t+'" onchange="'+setName+'('+i+',this.value)"><button type="button" onclick="'+removeName+'('+i+')" aria-label="删除" title="删除">×</button></span>';
+  }).join('');
+}
+function renderRemindRule(on,label,list,setName,removeName,addId,addFn,key){
+  var chips=on
+    ? '<div class="remind-chips">'+renderRemindTimeChips(list,setName,removeName)+
+        '<input id="'+addId+'" class="form-input" type="time" value="" style="width:120px">'+
+        '<button type="button" class="btn btn-s remind-add" onclick="'+addFn+'()">添加时间</button>'+
+      '</div>'
+    : '';
+  return '<div class="remind-rule">'+
+    '<label class="remind-rule-hd"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleRemindRule(\''+key+'\',this.checked)">'+label+'</label>'+
+    chips+'</div>';
+}
+function renderAutoRemindBlock(){
+  var ar=ensureAutoRemind();
+  var tzOpts=REMIND_TZ_OPTIONS.map(function(z){
+    return '<option value="'+z+'"'+(ar.tz===z?' selected':'')+'>'+z+'</option>';
+  }).join('');
+  var tz=ar.enabled
+    ? '<span class="remind-tz"><span class="remind-note">时区</span><select class="form-input" onchange="setRemindTz(this.value)">'+tzOpts+'</select></span>'
+    : '';
+  var panel=ar.enabled
+    ? '<div id="autoRemindPanel">'+
+        renderRemindRule(ar.dayOn,'每天',ar.times,'setRemindDayTime','removeRemindDayTime','remindDayAdd','addRemindDayTime','day')+
+        renderRemindRule(ar.endOn,'结束当天',ar.endTimes,'setRemindEndTime','removeRemindEndTime','remindEndAdd','addRemindEndTime','end')+
+      '</div>'
+    : '';
+  return '<div id="autoRemindRoot" style="margin-top:8px;padding-top:16px;border-top:1px solid var(--dv)">'+
+    '<div class="remind-head'+(ar.enabled?' remind-head-on':'')+'">'+
+      '<span style="font:600 13px/1 var(--f);color:var(--c9)">自动催办</span>'+
+      '<div class="tog '+(ar.enabled?'on':'')+'" onclick="toggleAutoRemind()"><div class="tog-track"><div class="tog-knob"></div></div></div>'+
+      tz+
+    '</div>'+panel+'</div>';
+}
+function paintAutoRemind(){
+  persistAutoRemind();
+  var root=document.getElementById('autoRemindRoot');
+  if(!root){ render(); return; }
+  root.outerHTML=renderAutoRemindBlock();
+}
+function toggleAutoRemind(){
+  ensureAutoRemind().enabled=!form.autoRemind.enabled;
+  persistAutoRemind();
+  render();
+}
+function toggleRemindRule(which,checked){
+  var ar=ensureAutoRemind();
+  if(which==='day') ar.dayOn=!!checked;
+  else ar.endOn=!!checked;
+  paintAutoRemind();
+}
+function setRemindTz(val){
+  ensureAutoRemind().tz=normRemindTz(val);
+  persistAutoRemind();
+}
+function setRemindClockList(listName,index,val){
+  var ar=ensureAutoRemind();
+  var list=ar[listName];
+  var clock=normRemindClock(val,'');
+  var prev=list[index];
+  if(!clock||clock===prev) return;
+  if(list.indexOf(clock)>=0){
+    paintAutoRemind();
+    return;
+  }
+  list[index]=clock;
+  paintAutoRemind();
+}
+function removeRemindClock(listName,index){
+  var ar=ensureAutoRemind();
+  var list=ar[listName];
+  if(index<0||index>=list.length) return;
+  list.splice(index,1);
+  paintAutoRemind();
+}
+function addRemindClock(listName,inputId){
+  var input=document.getElementById(inputId);
+  var clock=normRemindClock(input&&input.value,'');
+  if(!clock) return;
+  var ar=ensureAutoRemind();
+  if(ar[listName].indexOf(clock)>=0) return;
+  ar[listName].push(clock);
+  paintAutoRemind();
+}
+function setRemindDayTime(index,val){ setRemindClockList('times',index,val); }
+function removeRemindDayTime(index){ removeRemindClock('times',index); }
+function addRemindDayTime(){ addRemindClock('times','remindDayAdd'); }
+function setRemindEndTime(index,val){ setRemindClockList('endTimes',index,val); }
+function removeRemindEndTime(index){ removeRemindClock('endTimes',index); }
+function addRemindEndTime(){ addRemindClock('endTimes','remindEndAdd'); }
+
+function refreshAutoCreatePanel(){
+  var panel=document.getElementById('autoCreatePanel');
+  if(!panel) return;
+  panel.style.display=form.autoCreate&&form.autoCreate.enabled?'block':'none';
+  panel.innerHTML=renderAutoCreateRuleRow()+renderDynamicAssessment();
+}
+
+function onCycleTypeChange(val){
+  form.cycleType=val;
+  clampAllStageTimingDays();
+  reseedNodeTimes();
+  render();
+}
+
+function toggleFormAdmin(cb){
+  if(!form.admins) form.admins=[];
+  if(cb.checked){ if(!form.admins.includes(cb.value)) form.admins.push(cb.value); }
+  else form.admins=form.admins.filter(function(a){return a!==cb.value;});
+  updateAdminCount();
+  var row=cb.closest('label');
+  if(row) row.style.background=cb.checked?'var(--pr50)':'';
+  renderAdminTags();
+}
+
+function removeFormAdmin(id){
+  form.admins=(form.admins||[]).filter(function(a){return a!==id;});
+  renderAdminTags();
+  updateAdminCount();
+}
+
+function renderAdminTags(){
+  var selAdmins=(form.admins||[]).map(function(id){return ADMIN_LIST.find(function(a){return a.id===id;});}).filter(Boolean);
+  var container=document.getElementById('frmAdminsTags');
+  if(!container) return;
+  container.innerHTML=selAdmins.map(function(a){return a?'<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:var(--pr50);border:1px solid var(--pr200);border-radius:var(--r1);font:400 12px/1 var(--f);color:var(--pr)">'+a.name+'<span onclick="event.stopPropagation();removeFormAdmin(\''+a.id+'\')" style="cursor:pointer;color:var(--c4);font-size:14px;line-height:1" title="移除">×</span></span>':'';}).join('');
+  // Also update checkboxes in dropdown
+  var cbs=document.querySelectorAll('#frmAdminsList input[type="checkbox"]');
+  cbs.forEach(function(cb){ cb.checked=form.admins.includes(cb.value); });
+}
+
+function filterAdminList(q){
+  var s=q.toLowerCase();
+  var list=document.getElementById('frmAdminsList');
+  if(list){ list.style.display='block'; }
+  var items=document.querySelectorAll('#frmAdminsList label');
+  items.forEach(function(item){
+    var text=(item.textContent||'').toLowerCase();
+    item.style.display=!s||text.indexOf(s)>=0?'flex':'none';
+  });
+}
+
+function updateAdminCount(){
+  var el=document.getElementById('frmAdminsCount');
+  if(el) el.textContent='已选 '+(form.admins||[]).length+' 人';
+}
+
+function getMonthlyPreview(day){
+  const now=new Date();
+  const previews=[];
+  for(let i=1;i<=3;i++){
+    const targetMonth=new Date(now.getFullYear(),now.getMonth()+i,1);
+    const lastDayOfPrev=new Date(targetMonth.getFullYear(),targetMonth.getMonth(),0).getDate();
+    const d=Math.min(day,lastDayOfPrev);
+    const createDate=new Date(targetMonth.getFullYear(),targetMonth.getMonth()-1,d);
+    previews.push({
+      period:`${targetMonth.getFullYear()}-${String(targetMonth.getMonth()+1).padStart(2,'0')}`,
+      create:`${createDate.getFullYear()}-${String(createDate.getMonth()+1).padStart(2,'0')}-${String(createDate.getDate()).padStart(2,'0')}`
+    });
+  }
+  return previews;
+}
+
+function updateAutoCreatePreview(){
+  var el=document.getElementById('autoCreatePreview');
+  if(!el) return;
+  el.textContent=formatAutoCreatePreview(getAutoCreateDate());
+}
+
+function renderAutoCreate(ct){
+  const t=form.autoCreate.timing;
+  const isMonthly=form.cycleType==='月度';
+  ct.innerHTML=`<div class="fi">
+    <div class="form-sec open">
+      <div class="form-sec-hd" onclick="toggleSec(this)"><div class="form-sec-hd-l"><span class="form-sec-t">自动创建活动</span></div>${I.chevDown}</div>
+      <div class="form-sec-bd">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <span style="font:500 13px/1 var(--f);color:var(--c7)">启用自动创建</span>
+          <div class="tog ${form.autoCreate.enabled?'on':''}" onclick="toggleAutoCreate()"><div class="tog-track"><div class="tog-knob"></div></div></div>
+        </div>
+        <div id="autoCreatePanel" style="opacity:${form.autoCreate.enabled?'1':'0.5'};pointer-events:${form.autoCreate.enabled?'auto':'none'};transition:opacity .15s">
+          ${isMonthly?`
+          <div style="margin-bottom:12px;padding:10px 14px;background:var(--c0);border-radius:var(--r1);font:400 12px/1 var(--f);color:var(--c6)">周期类型为「月度」时，按月自动创建下月考核活动</div>
+          <div class="form-row">
+            <div class="form-grp">
+              <label class="form-lb">创建规则</label>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font:400 13px/1 var(--f);color:var(--c7)">每月</span>
+                <select class="form-input" style="width:80px" onchange="form.autoCreate.timing.monthlyDay=parseInt(this.value);updateAutoCreatePreview()">
+                  ${Array.from({length:28},(_,i)=>i+1).map(d=>`<option value="${d}" ${t.monthlyDay===d?'selected':''}>${d}</option>`).join('')}
+                </select>
+                <span style="font:400 13px/1 var(--f);color:var(--c7)">号，自动创建下月考核活动</span>
+              </div>
+            </div>
+          </div>
+          <div id="autoCreatePreview" style="margin-top:8px;padding:10px 14px;background:var(--pr50);border:1px solid var(--pr100);border-radius:var(--r1);font:400 12px/1.4 var(--f);color:var(--pr700)">${(()=>{const previews=getMonthlyPreview(t.monthlyDay||25);return `<div style="font:500 12px/1 var(--f);color:var(--pr700);margin-bottom:4px">📅 预览（未来 3 期）：</div>${previews.map(p=>`<div style="font:400 12px/1.4 var(--f);color:var(--pr700);margin-left:8px">· ${p.period} 月活动 → ${p.create} 创建</div>`).join('')}`;})()}</div>
+          `:`
+          <div class="form-row">
+            <div class="form-grp">
+              <label class="form-lb">创建时间</label>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font:400 13px/1 var(--f);color:var(--c7)">周期开始</span>
+                <select class="form-input" style="width:80px" onchange="form.autoCreate.timing.direction=this.value;updateAutoCreatePreview()">
+                  <option ${t.direction==='前'?'selected':''}>前</option>
+                  <option ${t.direction==='后'?'selected':''}>后</option>
+                </select>
+                <input class="form-input" type="number" value="${t.days}" min="1" max="30" style="width:60px" oninput="form.autoCreate.timing.days=parseInt(this.value)||7;updateAutoCreatePreview()">
+                <span style="font:400 13px/1 var(--f);color:var(--c7)">天</span>
+              </div>
+            </div>
+          </div>
+          <div id="autoCreatePreview" style="margin-top:8px;padding:10px 14px;background:var(--pr50);border:1px solid var(--pr100);border-radius:var(--r1);font:400 12px/1.3 var(--f);color:var(--pr700)">${(()=>{const nextCycle=new Date('2026-10-01');const ms=nextCycle.getTime()+(t.direction==='前'?-1:1)*(t.days||7)*86400000;const preview=new Date(ms);const pad=n=>String(n).padStart(2,'0');return `📅 预览：下一周期开始于 2026-10-01，活动将于 ${preview.getFullYear()}-${pad(preview.getMonth()+1)}-${pad(preview.getDate())} 自动创建`;})()}</div>
+          `}
+          <div style="margin-top:8px;font:400 11px/1 var(--f);color:var(--c4)">说明：开启后系统将在指定时间自动创建考核活动</div>
+        </div>
+      </div>
+    </div>
+    ${renderNavButtons()}
+  </div>`;
+  updateAutoCreatePreview();
+}
+
+// ═══ 自动移除人员规则 ═══
+function escHtml(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function clampAutoRemoveDays(v){
+  var n=parseInt(v,10);
+  if(isNaN(n)) return 7;
+  if(n<1) return 1;
+  if(n>365) return 365;
+  return n;
+}
+function filterLeaveTypes(list){
+  if(!Array.isArray(list)) return [];
+  return LEAVE_TYPES.filter(function(t){return list.indexOf(t)>=0;});
+}
+function emptyAutoRemove(){
+  return {enabled:false,resignation:{enabled:false,days:7},leaveStart:{enabled:false,leaveTypes:[],days:7},leaveEnd:{enabled:false,leaveTypes:[],days:7},conditions:[]};
+}
+function syncAutoRemoveConditions(ar){
+  ar.conditions=[];
+  if(ar.resignation&&ar.resignation.enabled) ar.conditions.push('resignation');
+  if(ar.leaveStart&&ar.leaveStart.enabled) ar.conditions.push('leaveStart');
+  if(ar.leaveEnd&&ar.leaveEnd.enabled) ar.conditions.push('leaveEnd');
+  return ar;
+}
+function ensureAutoRemove(grp){
+  var ar=grp.autoRemove;
+  if(!ar||typeof ar!=='object') ar={enabled:false};
+  var hasStructured=!!(ar.resignation||ar.leaveStart||ar.leaveEnd);
+  grp.autoRemove=syncAutoRemoveConditions({
+    enabled:!!ar.enabled,
+    resignation:{
+      enabled:hasStructured?!!(ar.resignation&&ar.resignation.enabled):!!(ar.conditions&&ar.conditions.indexOf('resignation')>=0),
+      days:clampAutoRemoveDays(ar.resignation&&ar.resignation.days)
+    },
+    leaveStart:{
+      enabled:!!(ar.leaveStart&&ar.leaveStart.enabled),
+      leaveTypes:filterLeaveTypes(ar.leaveStart&&ar.leaveStart.leaveTypes),
+      days:clampAutoRemoveDays(ar.leaveStart&&ar.leaveStart.days)
+    },
+    leaveEnd:{
+      enabled:!!(ar.leaveEnd&&ar.leaveEnd.enabled),
+      leaveTypes:filterLeaveTypes(ar.leaveEnd&&ar.leaveEnd.leaveTypes),
+      days:clampAutoRemoveDays(ar.leaveEnd&&ar.leaveEnd.days)
+    }
+  });
+  return grp.autoRemove;
+}
+function renderLeaveMsTriggerInner(types){
+  if(!types||!types.length) return '<span class="leave-ms-ph">请选择假种</span>';
+  return types.map(function(t){return '<span class="leave-ms-tag">'+escHtml(t)+'</span>';}).join('');
+}
+function renderLeaveMs(gi,key,types){
+  return '<div class="leave-ms" data-gi="'+gi+'" data-rule="'+key+'">'+
+    '<button type="button" class="leave-ms-trigger" onclick="event.stopPropagation();toggleLeaveMs(event,'+gi+',\''+key+'\')">'+renderLeaveMsTriggerInner(types)+'</button>'+
+    '<div class="leave-ms-menu" id="leaveMs-'+gi+'-'+key+'">'+
+      LEAVE_TYPES.map(function(t){
+        var on=types.indexOf(t)>=0;
+        return '<label class="leave-ms-opt" onclick="event.stopPropagation()"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleLeaveType('+gi+',\''+key+'\',\''+t+'\',this.checked)">'+escHtml(t)+'</label>';
+      }).join('')+
+    '</div></div>';
+}
+function renderDaysRow(gi,key,prefix,days){
+  return '<div class="ar-days"><span>'+prefix+'</span>'+
+    '<input type="number" min="1" max="365" value="'+escHtml(days)+'" oninput="setAutoRemoveDays('+gi+',\''+key+'\',this)" onblur="normalizeAutoRemoveDaysInput('+gi+',\''+key+'\',this)">'+
+    '<span>天内有效</span></div>';
+}
+function renderAutoRemoveRule(gi,key,label,ar){
+  var rule=ar[key];
+  var cfg='';
+  if(rule.enabled){
+    var parts=[];
+    if(key==='leaveStart'||key==='leaveEnd'){
+      parts.push('<div class="ar-leave"><span class="ar-leave-lb">假种</span>'+renderLeaveMs(gi,key,rule.leaveTypes)+'</div>');
+    }
+    parts.push(renderDaysRow(gi,key,key==='leaveEnd'?'周期结束前':'周期开始后',rule.days));
+    cfg='<div class="ar-rule-cfg">'+parts.join('')+'</div>';
+  }
+  return '<div class="ar-rule"><label class="ar-rule-hd"><input type="checkbox" '+(rule.enabled?'checked':'')+' onchange="toggleAutoRemoveRule('+gi+',\''+key+'\',this.checked)">'+label+'</label>'+cfg+'</div>';
+}
+function renderAutoRemovePanel(grp,gi){
+  var ar=ensureAutoRemove(grp);
+  return '<div>'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'+
+      '<span style="font:600 12px/1 var(--f);color:var(--c6)">三、移除人员规则</span>'+
+      '<div class="tog '+(ar.enabled?'on':'')+'" onclick="toggleAutoRemove('+gi+')"><div class="tog-track"><div class="tog-knob"></div></div></div>'+
+    '</div>'+
+    '<div id="autoRemovePanel-'+gi+'" class="ar-panel'+(ar.enabled?'':' is-off')+'">'+
+      '<div class="ar-list">'+
+        renderAutoRemoveRule(gi,'resignation','员工离职',ar)+
+        renderAutoRemoveRule(gi,'leaveStart','开始休假',ar)+
+        renderAutoRemoveRule(gi,'leaveEnd','结束休假',ar)+
+      '</div></div></div>';
+}
+function toggleAutoRemove(gi){
+  var grp=form.groups[gi];
+  var ar=ensureAutoRemove(grp);
+  ar.enabled=!ar.enabled;
+  render();
+}
+function toggleAutoRemoveRule(gi,key,checked){
+  var grp=form.groups[gi];
+  var ar=ensureAutoRemove(grp);
+  ar[key].enabled=!!checked;
+  syncAutoRemoveConditions(ar);
+  render();
+}
+function setAutoRemoveDays(gi,key,el){
+  var raw=el.value;
+  if(raw===''||raw==='-') return;
+  var n=parseInt(raw,10);
+  if(isNaN(n)) return;
+  if(n<1){n=1;el.value=n;}
+  if(n>365){n=365;el.value=n;}
+  ensureAutoRemove(form.groups[gi])[key].days=n;
+}
+function normalizeAutoRemoveDaysInput(gi,key,el){
+  var n=clampAutoRemoveDays(el.value);
+  ensureAutoRemove(form.groups[gi])[key].days=n;
+  el.value=n;
+}
+function toggleLeaveType(gi,key,type,checked){
+  var ar=ensureAutoRemove(form.groups[gi]);
+  var list=ar[key].leaveTypes.slice();
+  if(checked){ if(list.indexOf(type)<0) list.push(type); }
+  else list=list.filter(function(t){return t!==type;});
+  ar[key].leaveTypes=filterLeaveTypes(list);
+  var trigger=document.querySelector('.leave-ms[data-gi="'+gi+'"][data-rule="'+key+'"] .leave-ms-trigger');
+  if(trigger) trigger.innerHTML=renderLeaveMsTriggerInner(ar[key].leaveTypes);
+}
+function closeAllLeaveMs(){
+  document.querySelectorAll('.leave-ms.open').forEach(function(el){el.classList.remove('open');});
+}
+function toggleLeaveMs(ev,gi,key){
+  if(ev) ev.stopPropagation();
+  var wrap=document.querySelector('.leave-ms[data-gi="'+gi+'"][data-rule="'+key+'"]');
+  var wasOpen=wrap&&wrap.classList.contains('open');
+  closeAllLeaveMs();
+  if(wrap&&!wasOpen) wrap.classList.add('open');
+}
+
+// ═══ 环节自动开启/结束（与自动创建活动同一套周期相对控件） ═══
+function getCycleDayLimit(){
+  var ct=form.cycleType||'月度';
+  if(ct==='月度') return 15;
+  if(ct==='季度') return 90;
+  if(ct==='半年度') return 180;
+  return 365;
+}
+function getCycleDayDefault(){
+  var ct=form.cycleType||'月度';
+  if(ct==='半年度') return 14;
+  if(ct==='年度') return 30;
+  return 7;
+}
+function normalizeStageTiming(a){
+  if(!a) return {enabled:false,direction:'前',days:getCycleDayDefault()};
+  if(a.direction!=='前'&&a.direction!=='后'){
+    if(typeof a.offsetDays==='number') a.direction=a.offsetDays<0?'前':'后';
+    else a.direction='前';
+  }
+  var max=getCycleDayLimit();
+  var def=getCycleDayDefault();
+  var d=parseInt(a.days,10);
+  if((!d||d<1)&&typeof a.offsetDays==='number') d=Math.abs(a.offsetDays)||def;
+  if(!d||d<1) d=def;
+  if(d>max) d=max;
+  a.days=d;
+  delete a.mode; delete a.ref; delete a.offsetDays; delete a.fixedRule; delete a.fixedOffset;
+  return a;
+}
+function ensureStageAuto(stage,type){
+  var key=type==='start'?'autoStart':'autoEnd';
+  if(!stage[key]) stage[key]={enabled:false,direction:type==='start'?'前':'后',days:getCycleDayDefault()};
+  return normalizeStageTiming(stage[key]);
+}
+function clampAllStageTimingDays(){
+  (form.stages||[]).forEach(function(s){
+    if(s.autoStart) normalizeStageTiming(s.autoStart);
+    if(s.autoEnd) normalizeStageTiming(s.autoEnd);
+  });
+}
+function calcStageDate(a){
+  var refDate=new Date('2026-07-01');
+  var days=parseInt(a&&a.days,10)||getCycleDayDefault();
+  var sign=(a&&a.direction==='后')?1:-1;
+  return new Date(refDate.getTime()+sign*days*86400000);
+}
+function formatStageTimingDesc(a){
+  a=normalizeStageTiming(a||{});
+  return '周期开始'+a.direction+' '+a.days+' 天';
+}
+function checkStageConflict(stage,type){
+  if(type!=='start') return null;
+  var stages=form.stages.map(function(s){return getStageConfig(s);}).filter(function(s){return s&&s.enabled;});
+  var idx=-1;
+  for(var i=0;i<stages.length;i++){ if(stages[i].id===stage.id){ idx=i; break; } }
+  if(idx<=0) return null;
+  var prevStage=stages[idx-1];
+  if(!prevStage.autoEnd||!prevStage.autoEnd.enabled) return null;
+  var startDate=calcStageDate(ensureStageAuto(stage,'start'));
+  var prevEndDate=calcStageDate(ensureStageAuto(prevStage,'end'));
+  if(startDate<prevEndDate){
+    return {prevStageName:prevStage.name,prevEndDate:prevEndDate,startDate:startDate};
+  }
+  return null;
+}
+function formatStageConflict(conflict,pad){
+  if(!conflict) return '';
+  return '⚠ 上一环节「'+conflict.prevStageName+'」自动结束于 '+conflict.prevEndDate.getFullYear()+'-'+pad(conflict.prevEndDate.getMonth()+1)+'-'+pad(conflict.prevEndDate.getDate())+'<br>'+
+    '&nbsp;&nbsp;&nbsp;&nbsp;当前环节开启时间早于上一环节结束时间，请检查';
+}
+/** 结束时间面板：自动创建开启时可编辑；关闭时只作参考 */
+function renderStageEndTimingSection(stage){
+  var a=ensureStageAuto(stage,'start');
+  var e=ensureStageAuto(stage,'end');
+  if(e.enabled){
+    return '<div id="timeRulePanel-end-'+stage.id+'" style="margin-top:12px;padding:14px 16px;background:var(--c0);border:1px solid var(--dv);border-radius:var(--r2)">'+renderStageTimingPanel('end',stage,false)+'</div>';
+  }
+  if(!a.enabled){
+    return '<div id="timeRulePanel-end-'+stage.id+'" style="margin-top:12px;padding:14px 16px;background:var(--c0);border:1px solid var(--dv);border-radius:var(--r2);opacity:.9">'+renderStageTimingPanel('end',stage,true)+'</div>';
+  }
+  return '';
+}
+function renderStageTimingPanel(type,stage,hintOnly){
+  var a=ensureStageAuto(stage,type);
+  var label=type==='start'?'开启':'结束';
+  var max=getCycleDayLimit();
+  var previewId='timeRulePreview-'+type+'-'+stage.id;
+  var pad=function(n){return String(n).padStart(2,'0');};
+  var resultDate=calcStageDate(a);
+  var conflict=hintOnly?null:checkStageConflict(stage,type);
+  var desc=formatStageTimingDesc(a);
+  var title=hintOnly?('参考'+label+'时间'):('自动'+label+'时间');
+  var titleColor=hintOnly?'var(--c5)':'var(--c6)';
+  var labelColor=hintOnly?'var(--c5)':'var(--c7)';
+  var ctrl='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+
+      '<span style="font:400 13px/1 var(--f);color:'+labelColor+'">周期开始</span>'+
+      '<select class="form-input" style="width:80px" onchange="setStageTimingField(\''+stage.id+'\',\''+type+'\',\'direction\',this.value)">'+
+        '<option value="前" '+(a.direction==='前'?'selected':'')+'>前</option>'+
+        '<option value="后" '+(a.direction==='后'?'selected':'')+'>后</option>'+
+      '</select>'+
+      '<input class="form-input" type="number" value="'+a.days+'" min="1" max="'+max+'" style="width:60px" oninput="setStageTimingDays(\''+stage.id+'\',\''+type+'\',this.value,this)">'+
+      '<span style="font:400 13px/1 var(--f);color:'+labelColor+'">天</span>'+
+    '</div>';
+  var previewBg=hintOnly?'var(--c1)':'var(--pr50)';
+  var previewBd=hintOnly?'var(--dv)':'var(--pr100)';
+  var previewFg=hintOnly?'var(--c5)':'var(--pr700)';
+  var previewTxt=hintOnly
+    ?('📅 参考：建议'+label+'日期 '+resultDate.getFullYear()+'-'+pad(resultDate.getMonth()+1)+'-'+pad(resultDate.getDate())+'（'+desc+'）')
+    :('📅 预览：预计自动'+label+'日期 '+resultDate.getFullYear()+'-'+pad(resultDate.getMonth()+1)+'-'+pad(resultDate.getDate())+'（'+desc+'）');
+  var hint=hintOnly
+    ?'<div class="form-hint" style="margin-bottom:10px">参考提示：自动创建关闭时，此结束时间仅作计划参考。若需到点结束，请开启「自动创建活动」。</div>'
+    :'';
+  return '<div style="font:500 12px/1 var(--f);color:'+titleColor+';margin-bottom:10px">'+title+'</div>'+
+    hint+
+    ctrl+
+    '<div id="'+previewId+'" style="margin-top:10px;padding:8px 12px;background:'+previewBg+';border:1px solid '+previewBd+';border-radius:var(--r1);font:400 12px/1.3 var(--f);color:'+previewFg+'">'+
+      previewTxt+
+    '</div>'+
+    (hintOnly?'':'<div id="timeRuleConflict-'+type+'-'+stage.id+'" style="margin-top:8px;padding:8px 12px;background:var(--ro50);border:1px solid var(--ro100);border-radius:var(--r1);font:400 12px/1.3 var(--f);color:var(--ro);display:'+(conflict?'block':'none')+'">'+
+      formatStageConflict(conflict,pad)+
+    '</div>');
+}
+function setStageTimingField(stageId,type,field,value){
+  var stage=getStageConfig(stageId);
+  if(!stage) return;
+  var a=ensureStageAuto(stage,type);
+  a[field]=value;
+  updateStageTimingPreview(type,stageId);
+}
+function setStageTimingDays(stageId,type,raw,inputEl){
+  var stage=getStageConfig(stageId);
+  if(!stage) return;
+  var a=ensureStageAuto(stage,type);
+  var max=getCycleDayLimit();
+  var def=getCycleDayDefault();
+  var d=parseInt(raw,10);
+  if(!d||d<1) d=def;
+  if(d>max) d=max;
+  a.days=d;
+  if(inputEl) inputEl.value=d;
+  updateStageTimingPreview(type,stageId);
+}
+function updateStageTimingPreview(type,stageId){
+  var el=document.getElementById('timeRulePreview-'+type+'-'+stageId);
+  if(!el) return;
+  var stage=getStageConfig(stageId);
+  if(!stage) return;
+  var a=ensureStageAuto(stage,type);
+  var pad=function(n){return String(n).padStart(2,'0');};
+  var label=type==='start'?'开启':'结束';
+  var resultDate=calcStageDate(a);
+  var desc=formatStageTimingDesc(a);
+  var isHint=type==='end'&&!a.enabled;
+  el.innerHTML=isHint
+    ?('📅 参考：建议'+label+'日期 '+resultDate.getFullYear()+'-'+pad(resultDate.getMonth()+1)+'-'+pad(resultDate.getDate())+'（'+desc+'）')
+    :('📅 预览：预计自动'+label+'日期 '+resultDate.getFullYear()+'-'+pad(resultDate.getMonth()+1)+'-'+pad(resultDate.getDate())+'（'+desc+'）');
+  if(isHint) return;
+  var conflict=checkStageConflict(stage,type);
+  var conflictEl=document.getElementById('timeRuleConflict-'+type+'-'+stageId);
+  if(conflictEl){
+    conflictEl.style.display=conflict?'block':'none';
+    conflictEl.innerHTML=formatStageConflict(conflict,pad);
+  }
+}
+function updateStageAuto(stageId,type,enabled){
+  var stage=getStageConfig(stageId);
+  if(!stage) return;
+  var a=ensureStageAuto(stage,type);
+  a.enabled=enabled;
+}
+
+// 每个节点只有一组开始/结束。自动或手动不另做一套时间字段，只改变这组时间怎么用。
+var FLOW_NODE_NAMES={
+  '通用目标制定流程':['员工填写目标','间接上级审批','直接上级审批'],
+  '简化目标制定流程':['员工填写目标','直接上级审批'],
+  '通用绩效考核流程':['员工自评','直接上级评分','隔级上级评分'],
+  '简化绩效考核流程':['员工自评','直接上级评分'],
+  '汇报线逐级审定':['直接上级评级','间接上级评级','HRBP审批'],
+  '组织架构逐级审定':['直接上级评级','逐级上级评级','HRBP审批'],
+  '年度绩效盘点流程':['能力评价','九宫格校准'],
+  '绩效&盘点逐级审定流程':['能力评价','九宫格校准','逐级审定'],
+  '员工确认流程':['员工确认'],
+  '绩效面谈流程':['员工填写面谈记录','上级审批']
+};
+function cycleTimePad(n){return String(n).padStart(2,'0');}
+function getStageTimeDayLimit(){
+  var ct=form.cycleType||'月度';
+  if(ct==='月度') return 31;
+  if(ct==='季度') return 90;
+  if(ct==='半年度') return 180;
+  return 365;
+}
+function getDemoCycleRange(){
+  var ct=form.cycleType||'月度';
+  var now=new Date();
+  var y=now.getFullYear(), m=now.getMonth();
+  if(ct==='月度') return {start:new Date(y,m,1), end:new Date(y,m+1,0)};
+  if(ct==='季度'){
+    var q=Math.floor(m/3)*3;
+    return {start:new Date(y,q,1), end:new Date(y,q+3,0)};
+  }
+  if(ct==='半年度'){
+    var h=m<6?0:6;
+    return {start:new Date(y,h,1), end:new Date(y,h+6,0)};
+  }
+  return {start:new Date(y,0,1), end:new Date(y,11,31)};
+}
+function isCycleTime(v){
+  return !!(v&&typeof v==='object'&&!Array.isArray(v)&&(v.rule||v.anchor||v.dir||v.time||typeof v.n==='number'));
+}
+function stageIndexOf(stage){
+  var i=(form.stages||[]).findIndex(function(item){return item&&item.id===stage.id;});
+  return i<0?0:i;
+}
+function defaultCycleTime(si,ni,isEnd){
+  var n=1+si*5+ni*2+(isEnd?2:0);
+  var max=getStageTimeDayLimit();
+  if(n>max) n=max;
+  if(n<1) n=1;
+  return {rule:'offset',anchor:'cycleStart',dir:'after',n:n,time:isEnd?'18:00':'09:00'};
+}
+function isoToCycleTime(iso, fallback){
+  var m=String(iso||'').replace(' ','T').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  if(!m) return Object.assign({}, fallback||defaultCycleTime(0,0,false));
+  var d=new Date(+m[1],+m[2]-1,+m[3]);
+  var fbTime=(fallback&&fallback.time)||'09:00';
+  var time=cycleTimePad(m[4]||fbTime.slice(0,2))+':'+cycleTimePad(m[5]||fbTime.slice(3,5));
+  var range=getDemoCycleRange();
+  var days=Math.round((d-new Date(range.start.getFullYear(),range.start.getMonth(),range.start.getDate()))/86400000);
+  if(days>=0) return {rule:'offset',anchor:'cycleStart',dir:'after',n:Math.max(1,days||1),time:time};
+  return {rule:'offset',anchor:'cycleStart',dir:'before',n:Math.max(1,-days),time:time};
+}
+function normalizeCycleTime(v, fallback){
+  var t;
+  if(isCycleTime(v)) t={rule:v.rule,anchor:v.anchor,dir:v.dir,n:v.n,time:v.time};
+  else if(typeof v==='string'&&v) t=isoToCycleTime(v, fallback);
+  else t=Object.assign({}, fallback||defaultCycleTime(0,0,false));
+  t.rule=t.rule==='fixedDay'?'fixedDay':'offset';
+  t.anchor=t.anchor==='cycleEnd'?'cycleEnd':'cycleStart';
+  t.dir=(t.dir==='after'||t.dir==='后')?'after':'before';
+  var max=t.rule==='fixedDay'?28:getStageTimeDayLimit();
+  var n=parseInt(t.n,10);
+  if(!n||n<1) n=(fallback&&fallback.n)||1;
+  if(n>max) n=max;
+  t.n=n;
+  t.time=normRemindClock(t.time,(fallback&&fallback.time)||'09:00');
+  return t;
+}
+function resolveCycleTime(t){
+  t=normalizeCycleTime(t, defaultCycleTime(0,0,false));
+  var range=getDemoCycleRange();
+  var parts=(t.time||'09:00').split(':');
+  var hh=parseInt(parts[0],10)||0, mm=parseInt(parts[1],10)||0;
+  var d;
+  if(t.rule==='fixedDay'){
+    if(t.dir==='before') d=new Date(range.start.getFullYear(), range.start.getMonth()-1, t.n, hh, mm, 0);
+    else d=new Date(range.end.getFullYear(), range.end.getMonth()+1, t.n, hh, mm, 0);
+  }else{
+    var base=t.anchor==='cycleEnd'?range.end:range.start;
+    var sign=t.dir==='after'?1:-1;
+    d=new Date(base.getFullYear(), base.getMonth(), base.getDate()+sign*t.n, hh, mm, 0);
+  }
+  return d;
+}
+function formatCycleTimeNext(t){
+  var d=resolveCycleTime(t);
+  return '最近 '+d.getFullYear()+'/'+cycleTimePad(d.getMonth()+1)+'/'+cycleTimePad(d.getDate())+' '+cycleTimePad(d.getHours())+':'+cycleTimePad(d.getMinutes());
+}
+function cycleTimeInvalid(start,end){
+  return resolveCycleTime(end)-resolveCycleTime(start)<=0;
+}
+function cycleTimeSel(cls, onchange, options, value){
+  return '<select class="form-input '+cls+'" onchange="'+onchange+'">'+
+    options.map(function(o){return '<option value="'+o.v+'"'+(o.v===value?' selected':'')+'>'+o.l+'</option>';}).join('')+
+  '</select>';
+}
+function renderCycleTimeControl(stageId, kind, index, which, t, invalid){
+  var call='setCycleTimeField(\''+stageId+'\',\''+kind+'\','+index+',\''+which+'\',';
+  var row;
+  if(t.rule==='fixedDay'){
+    row=cycleTimeSel('time-rule-kind', call+'\'rule\',this.value)', [{v:'offset',l:'相对天数'},{v:'fixedDay',l:'固定日期'}], t.rule)+
+      cycleTimeSel('time-rule-bound', call+'\'dir\',this.value)', [{v:'before',l:'周期前'},{v:'after',l:'周期后'}], t.dir)+
+      '<span class="time-rule-unit">的</span>'+
+      '<input class="form-input time-rule-n" type="number" min="1" max="28" value="'+t.n+'" oninput="'+call+'\'n\',this.value)">'+
+      '<span class="time-rule-unit">号</span>'+
+      '<input class="form-input time-rule-clock" type="time" value="'+t.time+'" onchange="'+call+'\'time\',this.value)">';
+  }else{
+    row=cycleTimeSel('time-rule-kind', call+'\'rule\',this.value)', [{v:'offset',l:'相对天数'},{v:'fixedDay',l:'固定日期'}], t.rule)+
+      cycleTimeSel('time-rule-anchor', call+'\'anchor\',this.value)', [{v:'cycleStart',l:'周期开始'},{v:'cycleEnd',l:'周期结束'}], t.anchor)+
+      cycleTimeSel('time-rule-dir', call+'\'dir\',this.value)', [{v:'before',l:'前'},{v:'after',l:'后'}], t.dir)+
+      '<input class="form-input time-rule-n" type="number" min="1" max="'+getStageTimeDayLimit()+'" value="'+t.n+'" oninput="'+call+'\'n\',this.value)">'+
+      '<span class="time-rule-unit">天</span>'+
+      '<input class="form-input time-rule-clock" type="time" value="'+t.time+'" onchange="'+call+'\'time\',this.value)">';
+  }
+  var hint=formatCycleTimeNext(t)+(invalid?' · 结束须晚于开始':'');
+  return '<div class="time-rule'+(invalid?' err':'')+'" id="timeRule-'+stageId+'-'+kind+'-'+index+'-'+which+'">'+
+    '<div class="time-rule-row">'+
+      '<div class="time-rule-ctrls">'+row+'</div>'+
+      '<span class="time-rule-next" id="timeNext-'+stageId+'-'+kind+'-'+index+'-'+which+'">'+hint+'</span>'+
+    '</div>'+
+  '</div>';
+}
+function getCycleTimeHolder(stage, kind, index){
+  if(kind==='window') return ensureStageWindow(stage);
+  return (ensureStageNodes(stage)||[])[index];
+}
+function setCycleTimeField(stageId, kind, index, which, field, value){
+  var stage=getStageConfig(stageId);
+  if(!stage||(which!=='start'&&which!=='end')) return;
+  var holder=getCycleTimeHolder(stage, kind, index);
+  if(!holder) return;
+  var si=stageIndexOf(stage);
+  var fallback=defaultCycleTime(si, kind==='node'?index:0, which==='end');
+  var t=normalizeCycleTime(holder[which], fallback);
+  holder[which]=t;
+  holder.seeded=false;
+  if(field==='rule'){
+    t.rule=value==='fixedDay'?'fixedDay':'offset';
+    if(t.rule==='fixedDay'){
+      if(t.n>28) t.n=28;
+      t.dir='before';
+    }
+    render();
+    return;
+  }
+  if(field==='anchor') t.anchor=value==='cycleEnd'?'cycleEnd':'cycleStart';
+  if(field==='dir') t.dir=value==='after'?'after':'before';
+  if(field==='n'){
+    var max=t.rule==='fixedDay'?28:getStageTimeDayLimit();
+    var d=parseInt(value,10)||1;
+    if(d<1) d=1;
+    if(d>max) d=max;
+    t.n=d;
+  }
+  if(field==='time') t.time=normRemindClock(value, t.time||fallback.time);
+  paintCycleTimePair(stageId, kind, index);
+}
+function paintCycleTimePair(stageId, kind, index){
+  var stage=getStageConfig(stageId);
+  if(!stage) return;
+  var start, end;
+  if(kind==='window'){
+    var w=ensureStageWindow(stage);
+    start=w.start; end=w.end;
+  }else{
+    var n=(ensureStageNodes(stage)||[])[index];
+    if(!n) return;
+    start=n.start; end=n.end;
+  }
+  var bad=cycleTimeInvalid(start, end);
+  ['start','end'].forEach(function(which){
+    var wrap=document.getElementById('timeRule-'+stageId+'-'+kind+'-'+index+'-'+which);
+    var next=document.getElementById('timeNext-'+stageId+'-'+kind+'-'+index+'-'+which);
+    var t=which==='start'?start:end;
+    if(wrap){ if(bad) wrap.classList.add('err'); else wrap.classList.remove('err'); }
+    if(next) next.textContent=formatCycleTimeNext(t)+(bad?' · 结束须晚于开始':'');
+  });
+}
+function ensureStageNodes(stage){
+  var names=FLOW_NODE_NAMES[stage.flow]||[stage.name];
+  var prev=Array.isArray(stage.nodes)?stage.nodes:[];
+  var byName={};
+  prev.forEach(function(n){ if(n&&n.name) byName[n.name]=n; });
+  var si=stageIndexOf(stage);
+  stage.nodes=names.map(function(name,index){
+    var old=byName[name]||{};
+    return {
+      name:name,
+      start:normalizeCycleTime(old.start, defaultCycleTime(si,index,false)),
+      end:normalizeCycleTime(old.end, defaultCycleTime(si,index,true)),
+      seeded:old.seeded===false?false:true
+    };
+  });
+  return stage.nodes;
+}
+function reseedNodeTimes(){
+  (form.stages||[]).forEach(function(stage){
+    collectStageTimeConfigs(stage).forEach(function(item){
+      var cfg=item.cfg||stage;
+      var si=stageIndexOf(stage);
+      (cfg.nodes||[]).forEach(function(n,ni){
+        if(n.seeded===false) return;
+        n.start=defaultCycleTime(si,ni,false);
+        n.end=defaultCycleTime(si,ni,true);
+        n.seeded=true;
+      });
+      if(cfg.stageWindow&&cfg.stageWindow.seeded!==false){
+        cfg.stageWindow.start=defaultCycleTime(si,0,false);
+        cfg.stageWindow.end=defaultCycleTime(si,0,true);
+        cfg.stageWindow.seeded=true;
+      }
+    });
+  });
+}
+function setStageFlow(stageId,flow){
+  var stage=getStageConfig(stageId);
+  if(!stage||stage.flow===flow) return;
+  stage.flow=flow;
+  stage.nodes=[];
+  render();
+}
+function stageTimeId(stage){
+  var id=stage&&stage.id;
+  if(id==='assess') return 'eval';
+  return id||'';
+}
+function stageAllowsNodeTime(stage){
+  var id=stageTimeId(stage);
+  return id==='goal'||id==='eval'||id==='interview';
+}
+function ensureStageTimeGrain(stage){
+  if(!stage) return 'stage';
+  if(!stageAllowsNodeTime(stage)){
+    if(stage.timeGrain!=='stage') stage.timeGrain='stage';
+    return 'stage';
+  }
+  if(stage.timeGrain!=='stage') stage.timeGrain='node';
+  return stage.timeGrain;
+}
+function ensureStageWindow(stage){
+  var si=stageIndexOf(stage);
+  if(!stage.stageWindow||typeof stage.stageWindow!=='object') stage.stageWindow={seeded:true};
+  stage.stageWindow.start=normalizeCycleTime(stage.stageWindow.start, defaultCycleTime(si,0,false));
+  stage.stageWindow.end=normalizeCycleTime(stage.stageWindow.end, defaultCycleTime(si,0,true));
+  return stage.stageWindow;
+}
+function setStageTimeGrain(stageId,grain){
+  var stage=getStageConfig(stageId);
+  if(!stage) return;
+  if(!stageAllowsNodeTime(stage)&&grain!=='stage') return;
+  stage.timeGrain=grain==='stage'||!stageAllowsNodeTime(stage)?'stage':'node';
+  render();
+}
+function isSchemeAutoCreateOn(){
+  return !!(form.autoCreate&&form.autoCreate.enabled);
+}
+function collectStageTimeConfigs(stage){
+  if(!stage) return [];
+  if(stage.configMode==='byGroup'){
+    ensureStageGroupConfigs(stage,false);
+    return (form.groups||[]).map(function(group){
+      return {group:group, cfg:stage.groupConfigs[group.id], stage:stage};
+    });
+  }
+  return [{group:null, cfg:stage, stage:stage}];
+}
+function migrateLegacyAutoCreate(){
+  if(!form.autoCreate) form.autoCreate={enabled:false};
+  if(form.autoCreate.model==='scheme') return;
+  var configs=[];
+  (form.stages||[]).forEach(function(stage){
+    if(!stage||stage.enabled===false) return;
+    collectStageTimeConfigs(stage).forEach(function(item){
+      if(item.cfg) configs.push(item.cfg);
+    });
+  });
+  form.autoCreate.enabled=configs.length>0&&configs.every(function(cfg){
+    return cfg.autoStart&&cfg.autoStart.enabled&&cfg.autoEnd&&cfg.autoEnd.enabled;
+  });
+  form.autoCreate.model='scheme';
+}
+function stageTimesComplete(cfg){
+  if(!cfg) return true;
+  var grain=ensureStageTimeGrain(cfg);
+  if(grain==='stage'){
+    var w=ensureStageWindow(cfg);
+    return isCycleTime(w.start)&&isCycleTime(w.end);
+  }
+  var nodes=ensureStageNodes(cfg);
+  return nodes.length>0&&nodes.every(function(n){return n&&isCycleTime(n.start)&&isCycleTime(n.end);});
+}
+function validateStageTimes(){
+  if(!isSchemeAutoCreateOn()) return true;
+  var i,j,stage,items,item;
+  for(i=0;i<(form.stages||[]).length;i++){
+    stage=form.stages[i];
+    if(!stage||!stage.enabled) continue;
+    items=collectStageTimeConfigs(stage);
+    for(j=0;j<items.length;j++){
+      item=items[j];
+      if(!item.cfg) continue;
+      if(!stageTimesComplete(item.cfg)){
+        alert(item.group
+          ?('自动创建已开启，请为「'+stage.name+'」考核组「'+item.group.name+'」配齐开始和结束时间')
+          :('自动创建已开启，请为「'+stage.name+'」配齐开始和结束时间'));
+        activeSection=stage.id;
+        if(item.group) stage.activeGroupId=item.group.id;
+        render();
+        return false;
+      }
+    }
+  }
+  return true;
+}
+function renderStageNodeTimes(stage){
+  var nodes=ensureStageNodes(stage);
+  var grain=ensureStageTimeGrain(stage);
+  var win=ensureStageWindow(stage);
+  var autoOn=isSchemeAutoCreateOn();
+  var canNode=stageAllowsNodeTime(stage);
+  if(!canNode) grain='stage';
+  var body;
+  function timeLine(label, kind, index, which, t, bad){
+    return '<div class="time-line-row"><span class="time-col-name">'+label+'</span>'+
+      renderCycleTimeControl(stage.id,kind,index,which,t,bad)+'</div>';
+  }
+  if(grain==='stage'){
+    var winBad=cycleTimeInvalid(win.start, win.end);
+    body=timeLine('开始','window',0,'start',win.start,winBad)+timeLine('结束','window',0,'end',win.end,winBad);
+  }else{
+    body=nodes.map(function(n,i){
+      var bad=cycleTimeInvalid(n.start, n.end);
+      return '<div class="time-node-block">'+
+        '<div class="time-node" title="'+escHtml(n.name)+'">'+escHtml(n.name)+'</div>'+
+        timeLine('开始','node',i,'start',n.start,bad)+
+        timeLine('结束','node',i,'end',n.end,bad)+
+      '</div>';
+    }).join('');
+  }
+  return '<div class="time-box">'+
+    '<div class="time-box-hd">'+
+      '<div class="time-box-hd-l">'+
+        '<span class="time-box-title">环节时间</span>'+
+        '<span class="time-box-mark '+(autoOn?'on':'off')+'">'+(autoOn?'自动':'手动')+'</span>'+
+      '</div>'+
+      (canNode
+        ?('<div class="time-seg" role="group" aria-label="时间设置粒度">'+
+            '<button type="button" class="'+(grain==='stage'?'on':'')+'" onclick="setStageTimeGrain(\''+stage.id+'\',\'stage\')">按环节</button>'+
+            '<button type="button" class="'+(grain==='node'?'on':'')+'" onclick="setStageTimeGrain(\''+stage.id+'\',\'node\')">按节点</button>'+
+          '</div>')
+        :'<span class="time-box-mark off">按环节</span>')+
+    '</div>'+
+    body+'</div>';
+}
+
+// ═══ 导航 ═══
+function selSection(id){activeSection=id==='assess'?'eval':id;render()}
+function setRatifySubmitMode(value){
+  const s=getStageConfig('ratify');
+  if(s) s.ratifySubmitMode=value;
+  const base=getBaseStage('ratify');
+  if(base&&base.configMode!=='byGroup') form.ratifySubmitMode=value;
+}
+function setRatifyForcedDistRule(value){
+  const s=getStageConfig('ratify');
+  if(s) s.forcedDistRule=value;
+  const base=getBaseStage('ratify');
+  if(base&&base.configMode!=='byGroup') form.forcedDistRule=value;
+  render();
+}
+function setRatifyControlMode(value){
+  const s=getStageConfig('ratify');
+  if(s) s.forcedDistControl=value==='弱控'?'弱控':'强控';
+}
+function validateRatifySubmitMode(){
+  const ratifyStage=form.stages.find(s=>s.id==='ratify');
+  const ratifyCfg=ratifyStage&&getStageConfig(ratifyStage);
+  if(ratifyStage&&ratifyStage.enabled&&ratifyCfg&&!ratifyCfg.ratifySubmitMode&&!form.ratifySubmitMode){
+    alert('请选择提交方式');
+    activeSection='ratify';
+    render();
+    return false;
+  }
+  return true;
+}
+function goNextSection(id){
+  if(activeSection==='ratify'&&!validateRatifySubmitMode())return;
+  selSection(id);
+}
+function validateScheme(){
+  if(!form.name){alert('请填写方案名称');activeSection='basic';render();return false}
+  if(!validateRatifySubmitMode()) return false;
+  return validateStageTimes();
+}
+function toggleSec(el){el.closest('.form-sec').classList.toggle('open')}
+function submit(){if(!validateScheme())return;alert('方案已提交：'+form.name)}
+
+function cancelEdit(){
+  if(confirm('确定要取消编辑吗？未保存的更改将丢失。')){
+    window.location.href='perf-scheme-list.html';
+  }
+}
+
+function saveScheme(){
+  if(!validateScheme())return;
+  alert('方案「'+form.name+'」保存成功');
+  window.location.href='perf-scheme-list.html';
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t&&t.closest&&t.closest('.leave-ms')) return;
+  closeAllLeaveMs();
+});
+
+// Initialize navigation first to create the content container
+GHR_NAV.init('perf', '绩效方案');
+applyTemplate(curTemplate); // 默认年度：面谈→盘点→确认（审定默认关，列表可见可单独开启）
+migrateLegacyAutoCreate();
+form.stages.forEach(function(s){ ensureStageNodes(s); });
+(function(){
+  var hash=(location.hash||'').replace(/^#/,'');
+  if(hash==='assess') hash='eval';
+  if(hash==='basic'||hash==='groups'||hash==='stages'){ activeSection=hash; return; }
+  var st=(form.stages||[]).find(function(s){return s.id===hash;});
+  if(st){
+    st.enabled=true;
+    enforceRatifyInventoryMutex(st.id);
+    activeSection=hash;
+  }
+})();
+loadAutoRemind();
+render();
+</script>
+</body>
+</html>

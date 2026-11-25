@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>流程设计 · 结果审定-汇报线逐级审定通用流程 · 任务组原型</title>
+<style>
+:root{--pr:#2563EB;--pr-h:#1D4ED8;--pr50:#F0F5FF;--pr100:#E0EAFF;--pr200:#C7D7FE;--pr900:#1E3A8A;--em:#10B981;--warn:#F59E0B;--danger:#F43F5E;--purple:#8B5CF6;--c9:#18181B;--c8:#27272A;--c7:#3F3F46;--c6:#52525B;--c5:#71717A;--c4:#A1A1AA;--c3:#D4D4D8;--c2:#E4E4E7;--c1:#F4F4F5;--c0:#FAFAFA;--bg:#FAFAF9;--dv:#F4F4F5;--shadow-card:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03);--shadow-hover:0 8px 20px -4px rgba(0,0,0,.08),0 2px 6px -2px rgba(0,0,0,.04);--shadow-pop:0 10px 40px -10px rgba(0,0,0,.12),0 2px 10px -2px rgba(0,0,0,.04)}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--c7);font:13px/1.45 Inter,"Noto Sans SC",-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}input,select,textarea{font:inherit}.page{display:flex;flex-direction:column;height:100vh;min-width:1180px;overflow:hidden}
+.topbar{height:52px;background:#fff;border-bottom:1px solid var(--dv);display:flex;align-items:center;padding:0 16px;gap:14px}.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.crumbs{display:flex;align-items:center;gap:8px;color:var(--c5)}.crumbs b{color:var(--c9);font-weight:700}.spacer{flex:1}.search{width:260px;height:32px;background:var(--c0);border:1px solid var(--c2);border-radius:6px;padding:0 10px;color:var(--c6)}.avatar{width:28px;height:28px;border-radius:50%;background:var(--pr50);color:var(--pr);display:flex;align-items:center;justify-content:center;font-weight:700}
+.tabbar{height:40px;background:#fff;border-bottom:1px solid var(--dv);display:flex;align-items:center;padding:0 16px;gap:8px}.tab-item{height:28px;padding:0 12px;border-radius:6px;color:var(--c6);display:flex;align-items:center}.tab-item.on{background:var(--pr50);color:var(--pr);font-weight:600}.tab-item:hover{background:var(--c0)}
+.toolbar{height:52px;background:#fff;border-bottom:1px solid var(--dv);display:flex;align-items:center;padding:0 18px;gap:10px}.title-wrap{min-width:0}.page-title{font-size:16px;color:var(--c9);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub-title{font-size:11px;color:var(--c5);margin-top:2px}.tag{height:22px;padding:0 8px;border-radius:999px;background:var(--pr50);color:var(--pr);font-size:11px;display:inline-flex;align-items:center;gap:4px}.tag.gray{background:var(--c1);color:var(--c5)}.tag.green{background:#ECFDF5;color:#047857}.btn{height:32px;padding:0 14px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;transition:.2s}.btn-s{background:#fff;border:1px solid var(--c2);color:var(--c6)}.btn-s:hover{border-color:var(--c3);color:var(--c8);background:var(--c0)}.btn-p{background:var(--pr);color:#fff}.btn-p:hover{background:var(--pr-h)}.btn-p.on{background:var(--pr900);box-shadow:0 0 0 3px var(--pr100)}.btn-danger{color:var(--danger)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.main{flex:1;display:flex;min-height:0}.canvas-wrap{flex:1;position:relative;overflow:auto;background:radial-gradient(circle at 24px 24px,#E4E4E7 1px,transparent 1px);background-size:24px 24px;padding:30px 0 100px}.canvas{width:600px;margin:0 auto}
+.node-card,.group-card,.branch-card{width:260px;margin:0 auto;background:#fff;border:1px solid var(--c2);border-radius:10px;overflow:hidden;box-shadow:var(--shadow-card);transition:.2s;position:relative}.node-card:hover,.branch-card:hover,.group-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-1px)}.node-head{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;font-weight:600;font-size:12px}.node-head.blue{background:linear-gradient(90deg,#334155,#1E293B)}.node-head.orange{background:linear-gradient(90deg,#F97316,#EA580C)}.node-head.purple{background:linear-gradient(90deg,#7C3AED,#6D28D9)}.node-body{padding:14px 12px;display:flex;align-items:center;justify-content:space-between;color:var(--c6)}.node-body .title{font-weight:600;color:var(--c9)}.node-body .desc{font-size:11px;color:var(--c5);margin-top:3px}.node-body .arrow{color:var(--c4);font-size:12px}.branch-card{border-style:dashed}.branch-head{padding:8px 10px;background:#FFFBEB;border-bottom:1px dashed #FDE68A;color:#92400E;font-weight:700;font-size:12px}.branch-body{padding:10px 12px;color:var(--c6);font-size:11px}.start-node .node-body,.end-node .node-body{justify-content:center;font-weight:600;color:var(--c9)}.end-node .node-head{background:linear-gradient(90deg,#475569,#334155)}.flow-arrow{height:30px;display:flex;justify-content:center;position:relative}.flow-arrow::before{content:"";width:1px;background:var(--c3);position:relative}.flow-arrow::after{content:"";position:absolute;width:7px;height:7px;border-right:1px solid var(--c3);border-bottom:1px solid var(--c3);transform:rotate(45deg);margin-top:20px}
+.group-block{width:420px;margin:0 auto;border:2px solid var(--pr);border-radius:14px;background:#F0F5FF;box-shadow:0 0 0 6px rgba(37,99,235,.12);position:relative}.group-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--pr200);background:linear-gradient(90deg,#2563EB,#1D4ED8);border-radius:12px 12px 0 0;color:#fff}.group-icon{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px}.group-title{font-weight:700;color:#fff;font-size:13px}.group-meta{color:#DBEAFE;font-size:11px}.group-tools{margin-left:auto;display:flex;gap:4px}.icon-btn{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--c6);transition:.2s}.icon-btn:hover{background:rgba(255,255,255,.2);color:#fff}.group-body{padding:14px 12px 16px}.group-node .node-head{background:linear-gradient(90deg,#3B82F6,#2563EB)}.collapsed-summary{padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.summary-item{background:#fff;border:1px solid var(--pr100);border-radius:8px;padding:8px}.summary-item b{display:block;color:var(--c9);font-size:12px}.summary-item span{color:var(--c5);font-size:11px}
+.selection-bar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#fff;border:1px solid var(--c2);box-shadow:var(--shadow-pop);border-radius:10px;padding:10px 14px;display:none;align-items:center;gap:12px;z-index:30}.selection-bar.show{display:flex}.selection-text{font-size:12px;color:var(--c6)}.selection-text b{color:var(--c9)}
+.assist{position:fixed;left:22px;bottom:26px;width:260px;background:#fff;border:1px solid var(--c2);border-radius:10px;box-shadow:var(--shadow-card);padding:12px;z-index:20}.assist h4{margin:0 0 8px;font-size:12px;color:var(--c9)}.assist ol{margin:0;padding-left:18px;color:var(--c5);font-size:11px}.assist li+li{margin-top:5px}.assist b{color:var(--pr)}
+.drawer{position:fixed;top:0;right:-500px;width:480px;height:100vh;background:#fff;border-left:1px solid var(--dv);box-shadow:-10px 0 40px rgba(15,23,42,.08);z-index:60;transition:right .25s ease;display:flex;flex-direction:column}.drawer.open{right:0}.drawer-mask{position:fixed;inset:0;background:rgba(15,23,42,.18);opacity:0;pointer-events:none;transition:.2s;z-index:50}.drawer-mask.open{opacity:1;pointer-events:auto}.drawer-head{height:56px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--dv)}.drawer-title{font-size:16px;color:var(--c9);font-weight:700}.drawer-sub{color:var(--c5);font-size:11px}.tabs{display:flex;gap:4px;padding:10px 16px 0;background:var(--c0);border-bottom:1px solid var(--dv)}.tab{height:34px;padding:0 12px;border-radius:6px 6px 0 0;color:var(--c5);display:flex;align-items:center;gap:5px}.tab.on{background:#fff;color:var(--pr);font-weight:600;box-shadow:inset 0 -2px 0 var(--pr)}.tab .count{background:var(--pr50);color:var(--pr);border-radius:999px;padding:0 6px;font-size:11px;height:18px;display:inline-flex;align-items:center}.drawer-body{flex:1;overflow:auto;padding:16px}.panel{display:none}.panel.on{display:block}.card{background:#fff;border:1px solid var(--c2);border-radius:10px;padding:14px;box-shadow:var(--shadow-card)}.card+.card{margin-top:12px}.card-title{font-size:13px;color:var(--c9);font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:12px}.card-title::before{content:"";width:3px;height:14px;background:var(--pr);border-radius:2px}.field{margin-bottom:12px}.field label{display:block;color:var(--c6);font-size:12px;margin-bottom:6px}.field label .req{color:var(--danger);margin-right:3px}.input,.select,.textarea{width:100%;min-height:34px;border:1px solid var(--c2);border-radius:6px;padding:8px 10px;background:#fff;color:var(--c7);outline:none}.input:focus,.select:focus,.textarea:focus{border-color:var(--pr);box-shadow:0 0 0 3px var(--pr50)}.textarea{height:68px;resize:vertical}.radio-row,.check-row{display:flex;gap:12px;flex-wrap:wrap}.radio,.checkbox{display:inline-flex;align-items:center;gap:6px;color:var(--c6);font-size:12px}.radio input,.checkbox input{accent-color:var(--pr)}.hint{color:var(--c5);font-size:11px;margin-top:6px}.hint.warn{color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;padding:8px;border-radius:6px}.hint.info{color:#155E75;background:#ECFEFF;border:1px solid #A5F3FC;padding:8px;border-radius:6px}.member-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--c2);border-radius:8px;background:#fff}.member-row+.member-row{margin-top:8px}.member-no{width:22px;height:22px;border-radius:50%;background:var(--pr50);color:var(--pr);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}.member-name{font-weight:600;color:var(--c9)}.member-desc{font-size:11px;color:var(--c5)}.member-actions{margin-left:auto;display:flex;gap:6px}.mini-btn{height:24px;padding:0 8px;border-radius:5px;border:1px solid var(--c2);color:var(--c6);font-size:11px}.mini-btn:hover{border-color:var(--pr200);color:var(--pr)}.switch-line{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--c2)}.switch-line:last-child{border-bottom:0}.switch-title{color:var(--c9);font-weight:600}.switch-desc{font-size:11px;color:var(--c5);margin-top:2px}.switch{width:36px;height:20px;border-radius:999px;background:var(--c3);position:relative;transition:.2s}.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.switch.on{background:var(--pr)}.switch.on::after{transform:translateX(16px)}.drawer-foot{height:56px;border-top:1px solid var(--dv);display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 16px;background:#fff}
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:80;display:none;align-items:center;justify-content:center}.modal-mask.open{display:flex}.modal{width:640px;background:#fff;border-radius:14px;box-shadow:var(--shadow-pop);overflow:hidden}.modal-head{height:56px;padding:0 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--dv)}.modal-title{font-size:16px;font-weight:700;color:var(--c9)}.modal-body{padding:18px;max-height:calc(100vh - 120px);overflow:auto}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.selected-list{border:1px solid var(--c2);border-radius:8px;overflow:hidden}.selected-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff}.selected-item+.selected-item{border-top:1px solid var(--dv)}.selected-item .no{color:var(--c4);font-size:11px;width:18px}.modal-foot{height:60px;border-top:1px solid var(--dv);display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 18px}.node-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;padding-right:4px}.node-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--c2);border-radius:8px;background:#fff;cursor:pointer;transition:.2s}.node-row:hover{border-color:var(--pr200);background:var(--pr50)}.node-row.disabled{opacity:.45;cursor:not-allowed;background:var(--c0)}.node-row.selected{border-color:var(--pr);background:var(--pr50)}.node-order,.order-badge{width:22px;height:22px;border-radius:6px;background:var(--pr100);color:var(--pr);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}.node-title{font-weight:600;color:var(--c9)}.node-desc{font-size:11px;color:var(--c5);margin-top:2px}.node-check{margin-left:auto;width:16px;height:16px;border-radius:4px;border:1px solid var(--c2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px}.node-row.selected .node-check{background:var(--pr);border-color:var(--pr)}.toast{position:fixed;top:64px;left:50%;transform:translate(-50%,-8px);background:#fff;border:1px solid var(--c2);box-shadow:var(--shadow-pop);border-radius:8px;padding:10px 14px;color:var(--c8);z-index:90;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.chip{height:22px;padding:0 8px;border-radius:999px;font-size:11px;display:inline-flex;align-items:center;margin-right:6px}.chip.blue{background:var(--pr50);color:var(--pr)}.chip.green{background:#ECFDF5;color:#047857}.chip.warn{background:#FFFBEB;color:#B45309}
+@media (max-width:1400px){.assist{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="logo">H</div>
+    <button class="icon-btn" title="全部菜单">☰</button>
+    <div class="crumbs">流程管理 <span>/</span> <b>流程配置</b> <span>/</span> <b>结果审定-汇报线逐级审定通用流程</b></div>
+    <div class="spacer"></div>
+    <input class="search" placeholder="搜索流程、节点、配置">
+    <div class="avatar">K</div>
+  </header>
+
+  <div class="tabbar">
+    <button class="tab-item">首页</button>
+    <button class="tab-item">流程配置</button>
+    <button class="tab-item on">结果审定-汇报线逐级审定通用流程</button>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn btn-s">← 返回</button>
+    <div class="title-wrap">
+      <div class="page-title">流程设计 - 结果审定 - 汇报线逐级审定通用流程</div>
+      <div class="sub-title">本地交互原型 · 任务组共用配置</div>
+    </div>
+    <span class="tag">任务组原型</span>
+    <span class="tag gray">Draft v1.0</span>
+    <div class="spacer"></div>
+    <button class="btn btn-p" onclick="openCreateModal()">添加任务组</button>
+    <button class="btn btn-s" onclick="locateGroup()">查看任务组</button>
+    <button class="btn btn-s">暂存</button>
+    <button class="btn btn-p" onclick="showToast('发布校验通过：任务组入口/出口唯一')">发布</button>
+  </div>
+
+  <div class="main">
+    <div class="canvas-wrap">
+      <div class="canvas" id="flow"></div>
+    </div>
+  </div>
+
+  <div class="selection-bar" id="selectionBar">
+    <div class="selection-text" id="selectionText"></div>
+    <button class="btn btn-s" onclick="clearSelection()">取消</button>
+    <button class="btn btn-p" id="createGroupBtn" onclick="openCreateModal()">创建任务组</button>
+  </div>
+
+  <aside class="assist">
+    <h4>交互说明</h4>
+    <ol>
+      <li>点击 <b>添加任务组</b> 可框选连续节点建组。</li>
+      <li>任务组右上角 <b>＋</b> 可向组内添加相邻节点。</li>
+      <li>任务组 <b>⚙</b> 打开共用配置抽屉。</li>
+      <li>组内节点保留原表单和审批人配置。</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="drawer-mask" id="drawerMask" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-title" id="drawerTitle">任务组配置</div>
+      <div class="drawer-sub" id="drawerSub">所有任务组共用一套模板</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="tabs" id="drawerTabs"></div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <button class="btn btn-s" onclick="closeDrawer()">取消</button>
+    <button class="btn btn-p" onclick="showToast('任务组配置已保存')">确认</button>
+  </div>
+</aside>
+
+<div class="modal-mask" id="createModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">添加任务组</div>
+      <span class="tag">合并连续节点</span>
+      <div class="spacer"></div>
+      <button class="icon-btn" onclick="closeCreateModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid2">
+        <div class="field"><label><span class="req">*</span>任务组名称</label><input class="input" id="groupName" value="汇报线逐级审定任务组"></div>
+        <div class="field"><label>任务组编码</label><input class="input" id="groupCode" value="task_group_report_ratify"></div>
+      </div>
+      <div class="field">
+        <label><span class="req">*</span>选择节点</label>
+        <div class="node-list" id="createNodeList"></div>
+        <div class="hint warn" id="createHint">仅支持选择同一流程线上的连续节点，不能包含启动、结束或条件分支。</div>
+      </div>
+      <div class="field">
+        <label>初始统一逻辑</label>
+        <div class="check-row">
+          <label class="checkbox"><input type="checkbox" checked> 统一待办入口</label>
+          <label class="checkbox"><input type="checkbox" checked> 统一超时</label>
+          <label class="checkbox"><input type="checkbox" checked> 统一通知</label>
+          <label class="checkbox"><input type="checkbox"> 组级快捷操作</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeCreateModal()">取消</button>
+      <button class="btn btn-p" id="createConfirmBtn" onclick="createGroupFromModal()">确认创建</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="addNodesModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="addNodesTitle">添加节点到任务组</div>
+      <span class="tag" id="addNodesGroupTag">汇报线逐级审定任务组</span>
+      <div class="spacer"></div>
+      <button class="icon-btn" onclick="closeAddNodesModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>选择要加入的节点</label>
+        <div class="node-list" id="addNodesList"></div>
+        <div class="hint warn" id="addNodesHint">只能选择与当前任务组连续相邻的节点。</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-s" onclick="closeAddNodesModal()">取消</button>
+      <button class="btn btn-p" id="addNodesConfirmBtn" onclick="confirmAddNodes()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const nodes=[
+  {id:'start',type:'start',title:'启动',desc:'配置完成，点击查看',head:'blue'},
+  {id:'direct',type:'node',title:'直接上级',desc:'配置完成，点击查看',head:'orange'},
+  {id:'r1',type:'node',title:'逐级审定1',desc:'配置完成，点击查看',head:'orange'},
+  {id:'r2',type:'node',title:'逐级审定2',desc:'配置完成，点击查看',head:'orange'},
+  {id:'r3',type:'node',title:'逐级审定3',desc:'配置完成，点击查看',head:'orange'},
+  {id:'r4',type:'node',title:'逐级审定4',desc:'配置完成，点击查看',head:'orange'},
+  {id:'r5',type:'node',title:'逐级审定5',desc:'配置完成，点击查看',head:'orange'},
+  {id:'r6',type:'node',title:'逐级审定6',desc:'配置完成，点击查看',head:'orange'},
+  {id:'condition',type:'branch',title:'被考核人调整后等级远超预期+',desc:'优先级 1 · ${adjustedLevel == "PL2608200026"}',head:'orange'},
+  {id:'hrbp',type:'node',title:'HRBP审批',desc:'配置完成，点击查看',head:'purple'},
+  {id:'end',type:'end',title:'流程结束',desc:'—',head:'blue'}
+];
+let groups=[{id:'g1',name:'汇报线逐级审定任务组',code:'task_group_report_ratify',members:['r1','r2','r3'],collapsed:false,status:'已发布'}];
+let selectMode=false;let selectedIds=new Set();let currentGroup=null;let currentTab='basic';
+let createSelection=new Set();let addNodesGroupId=null;let addNodesSelection=new Set();
+const flowEl=document.getElementById('flow');
+const nodeById=id=>nodes.find(n=>n.id===id);
+const groupById=id=>groups.find(g=>g.id===id);
+function isSelectable(node){return !['start','end','condition'].includes(node.type)}
+function addArrow(container){const el=document.createElement('div');el.className='flow-arrow';container.appendChild(el)}
+function makeNode(node,inGroup=false){const card=document.createElement('button');card.className='node-card'+(inGroup?' group-node':'')+(node.type==='start'?' start-node':'')+(node.type==='end'?' end-node':'');card.dataset.id=node.id;card.innerHTML=`<div class="node-head ${node.head}"><span>${node.title}</span><span>${node.type==='branch'?'':'✕'}</span></div><div class="node-body"><div><div class="title">${node.title}</div><div class="desc">${node.desc}</div></div><div class="arrow">›</div></div>`;return card}
+function makeGroupBlock(group,memberNodes){const wrap=document.createElement('section');wrap.className='group-block';wrap.innerHTML=`<div class="group-head"><div class="group-icon">▣</div><div><div class="group-title">${group.name}</div><div class="group-meta">${memberNodes.length} 个节点 · ${group.status}</div></div><div class="group-tools"><button class="icon-btn" title="${group.collapsed?'展开':'收起'}">${group.collapsed?'▸':'▾'}</button><button class="icon-btn" title="添加节点">＋</button><button class="icon-btn" title="设置">⚙</button><button class="icon-btn" title="解散任务组">✕</button></div></div>`;const body=document.createElement('div');body.className='group-body';if(group.collapsed){body.innerHTML=`<div class="collapsed-summary"><div class="summary-item"><b>${memberNodes[0].title}</b><span>首节点</span></div><div class="summary-item"><b>${memberNodes.length} 个节点</b><span>串行流转</span></div><div class="summary-item"><b>统一配置</b><span>共用模板</span></div></div>`}else{memberNodes.forEach((n,i)=>{if(i>0)addArrow(body);body.appendChild(makeNode(n,true))})}wrap.appendChild(body);const [toggleBtn,addNodeBtn,settingBtn,removeBtn]=wrap.querySelectorAll('.group-tools .icon-btn');toggleBtn.onclick=e=>{e.stopPropagation();group.collapsed=!group.collapsed;renderFlow()};addNodeBtn.onclick=e=>{e.stopPropagation();openAddNodesModal(group)};settingBtn.onclick=e=>{e.stopPropagation();openGroupDrawer(group)};removeBtn.onclick=e=>{e.stopPropagation();ungroup(group.id)};return wrap}
+function renderFlow(){flowEl.innerHTML='';const rendered=new Set(groups.flatMap(g=>g.members));let lastBlock=false;let i=0;while(i<nodes.length){const node=nodes[i];if(rendered.has(node.id)){const group=groups.find(g=>g.members.includes(node.id));if(group){const idxs=group.members.map(id=>nodes.findIndex(n=>n.id===id));const start=Math.min(...idxs),end=Math.max(...idxs);if(i===start){const memberNodes=nodes.slice(start,end+1);if(lastBlock)addArrow(flowEl);flowEl.appendChild(makeGroupBlock(group,memberNodes));lastBlock=true;i=end+1;continue}}i++;continue}if(lastBlock)addArrow(flowEl);flowEl.appendChild(makeNode(node));lastBlock=true;i++}if(!lastBlock)flowEl.innerHTML='<div style="text-align:center;color:#71717A">暂无流程节点</div>'}
+function locateGroup(){const g=document.querySelector('.group-block');if(g)g.scrollIntoView({behavior:'smooth',block:'center'});showToast('蓝色框就是任务组，包住了逐级审定1~3')}
+function openCreateModal(){createSelection.clear();renderCreateNodeList();document.getElementById('createModal').classList.add('open')}
+function closeCreateModal(){document.getElementById('createModal').classList.remove('open')}
+function renderCreateNodeList(){const list=document.getElementById('createNodeList');list.innerHTML=nodes.map((n,i)=>{const inGroup=groups.some(g=>g.members.includes(n.id));const selectable=isSelectable(n)&&!inGroup;const selected=createSelection.has(n.id);return `<div class="node-row ${selectable?'':'disabled'} ${selected?'selected':''}" onclick="${selectable?`toggleCreateNode('${n.id}')`:''}"><div class="node-order">${i+1}</div><div><div class="node-title">${n.title}</div><div class="node-desc">${selectable?'可加入任务组':'已属于任务组或不可选'}</div></div><div class="node-check">${selected?'✓':''}</div></div>`}).join('');updateCreateHint()}
+function toggleCreateNode(id){createSelection.has(id)?createSelection.delete(id):createSelection.add(id);renderCreateNodeList()}
+function validateCreateSelection(){const selected=Array.from(createSelection).map(nodeById);if(selected.length<2)return{valid:false,msg:'至少选择 2 个节点'};const idxs=selected.map(n=>nodes.findIndex(x=>x.id===n.id)).sort((a,b)=>a-b);const contiguous=idxs.every((idx,pos)=>pos===0||idx===idxs[pos-1]+1);if(!contiguous)return{valid:false,msg:'请选择连续节点'};if(selected.some(n=>!isSelectable(n)))return{valid:false,msg:'不能包含启动、结束或条件分支'};if(selected.some(n=>groups.some(g=>g.members.includes(n.id))))return{valid:false,msg:'所选节点已属于任务组'};return{valid:true,msg:''}}
+function updateCreateHint(){const v=validateCreateSelection();const hint=document.getElementById('createHint');const btn=document.getElementById('createConfirmBtn');if(v.valid){hint.className='hint info';hint.textContent='已选择连续节点，可以创建任务组。';btn.disabled=false}else{hint.className='hint warn';hint.textContent=v.msg;btn.disabled=true}}
+function createGroupFromModal(){const v=validateCreateSelection();if(!v.valid){showToast(v.msg);return}const name=document.getElementById('groupName').value||'新任务组';const id='g'+Date.now();groups.push({id,name,code:document.getElementById('groupCode').value||'task_group_'+Math.random().toString(36).slice(2,8),members:Array.from(createSelection),collapsed:false,status:'草稿'});closeCreateModal();renderFlow();showToast('任务组创建成功');openGroupDrawer(groupById(id))}
+function openAddNodesModal(group){addNodesGroupId=group.id;addNodesSelection.clear();document.getElementById('addNodesTitle').textContent='添加节点到任务组';document.getElementById('addNodesGroupTag').textContent=group.name;renderAddNodesList();document.getElementById('addNodesModal').classList.add('open')}
+function closeAddNodesModal(){document.getElementById('addNodesModal').classList.remove('open')}
+function renderAddNodesList(){const group=groupById(addNodesGroupId);const list=document.getElementById('addNodesList');const memberIdxs=group.members.map(id=>nodes.findIndex(n=>n.id===id));const start=Math.min(...memberIdxs),end=Math.max(...memberIdxs);list.innerHTML=nodes.map((n,i)=>{const inGroup=groups.some(g=>g.members.includes(n.id));const selectable=isSelectable(n)&&!inGroup&&(i===start-1||i===end+1);const selected=addNodesSelection.has(n.id);return `<div class="node-row ${selectable?'':'disabled'} ${selected?'selected':''}" onclick="${selectable?`toggleAddNode('${n.id}')`:''}"><div class="order-badge">${i+1}</div><div><div class="node-title">${n.title}</div><div class="node-desc">${selectable?'可加入当前任务组':(inGroup?'已属于任务组':'不与当前任务组相邻')}</div></div><div class="node-check">${selected?'✓':''}</div></div>`}).join('');updateAddNodesHint()}
+function toggleAddNode(id){addNodesSelection.has(id)?addNodesSelection.delete(id):addNodesSelection.add(id);renderAddNodesList()}
+function updateAddNodesHint(){const selected=Array.from(addNodesSelection).map(nodeById);const hint=document.getElementById('addNodesHint');const btn=document.getElementById('addNodesConfirmBtn');if(selected.length===0){hint.className='hint warn';hint.textContent='请选择与当前任务组连续相邻的节点。';btn.disabled=true;return}const idxs=selected.map(n=>nodes.findIndex(x=>x.id===n.id)).sort((a,b)=>a-b);const contiguous=idxs.every((idx,pos)=>pos===0||idx===idxs[pos-1]+1);if(!contiguous){hint.className='hint warn';hint.textContent='请选择连续节点。';btn.disabled=true;return}hint.className='hint info';hint.textContent='可以加入当前任务组。';btn.disabled=false}
+function confirmAddNodes(){const group=groupById(addNodesGroupId);if(!group)return;const selected=Array.from(addNodesSelection).map(nodeById);group.members=Array.from(new Set([...group.members,...selected.map(n=>n.id)])).sort((a,b)=>nodes.findIndex(n=>n.id===a)-nodes.findIndex(n=>n.id===b));closeAddNodesModal();renderFlow();showToast('节点已加入任务组');openGroupDrawer(group)}
+function ungroup(id){const g=groupById(id);groups=groups.filter(item=>item.id!==id);renderFlow();if(currentGroup?.id===id)closeDrawer();showToast('已解散任务组，原节点保留')}
+function openGroupDrawer(group){currentGroup=group;currentTab='basic';document.getElementById('drawerTitle').textContent='任务组配置';document.getElementById('drawerSub').textContent='所有任务组共用一套模板';renderDrawer();document.getElementById('drawer').classList.add('open');document.getElementById('drawerMask').classList.add('open')}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerMask').classList.remove('open')}
+function setTab(tab){currentTab=tab;renderDrawer()}
+function renderDrawer(){const tabsEl=document.getElementById('drawerTabs');const bodyEl=document.getElementById('drawerBody');if(currentGroup){const tabs=[['basic','基本信息'],['members','成员节点'],['policy','统一策略'],['actions','操作规则'],['notify','通知与超时'],['advanced','高级']];tabsEl.innerHTML=tabs.map(([id,label])=>`<button class="tab ${currentTab===id?'on':''}" onclick="setTab('${id}')">${label}${id==='members'?`<span class="count">${currentGroup.members.length}</span>`:''}</button>`).join('');bodyEl.innerHTML=groupPanel(currentTab,currentGroup)}else{const tabs=[['approval','审批设置'],['form','审批表单'],['actions','审批操作'],['advanced','高级']];tabsEl.innerHTML=tabs.map(([id,label])=>`<button class="tab ${currentTab===id?'on':''}" onclick="setTab('${id}')">${label}</button>`).join('');bodyEl.innerHTML=nodePanel(currentTab)}}
+function groupPanel(tab,g){const memberList=g.members.map((id,i)=>{const n=nodeById(id);return `<div class="member-row"><div class="member-no">${i+1}</div><div><div class="member-name">${n.title}</div><div class="member-desc">原节点表单和审批人配置保留</div></div><div class="member-actions"><button class="mini-btn">查看</button><button class="mini-btn">移除</button></div></div>`}).join('');if(tab==='basic'){return `<div class="card"><div class="card-title">基本信息</div><div class="field"><label><span class="req">*</span>任务组名称</label><input class="input" value="${g.name}"></div><div class="field"><label>任务组编码</label><input class="input" value="${g.code}"></div><div class="field"><label>状态</label><div><span class="tag ${g.status==='已发布'?'green':''}">${g.status}</span></div></div><div class="field"><label>描述</label><textarea class="textarea">汇报线逐级审定节点合并为一个任务组，用于统一待办展示、超时提醒和驳回策略。</textarea></div></div><div class="card"><div class="card-title">配置影响</div><div class="hint info">当前为任务组配置模板，所有任务组共用一套。已发布流程中的任务组配置仅对新建实例生效；进行中实例继续使用活动快照。</div></div>`}if(tab==='members'){return `<div class="card"><div class="card-title">成员节点顺序</div>${memberList}<div class="hint warn">成员必须保持原流程连续顺序；如需移除中间节点，需先移除其后的节点。</div></div><div class="card"><div class="card-title">追加成员</div><div class="field"><label>追加位置</label><select class="select"><option>组头部（需与首节点连续）</option><option selected>组尾部（需与尾节点连续）</option></select></div><button class="btn btn-s" onclick="openAddNodesModal(g)">选择节点</button></div>`}if(tab==='policy'){return `<div class="card"><div class="card-title">组内流转方式</div><div class="radio-row"><label class="radio"><input type="radio" name="gp" checked> 按节点顺序串行流转</label><label class="radio"><input type="radio" name="gp"> 组内并行流转</label><label class="radio"><input type="radio" name="gp"> 聚合为一个任务</label></div><div class="hint">默认串行流转，保持原节点顺序，风险最小。</div></div><div class="card"><div class="card-title">统一策略</div><div class="switch-line"><div><div class="switch-title">统一待办入口</div><div class="switch-desc">待办中心按任务组展示入口，详情页展示组内进度</div></div><div class="switch on"></div></div><div class="switch-line"><div><div class="switch-title">审批人为空跳过</div><div class="switch-desc">组内节点审批人为空时自动跳过</div></div><div class="switch on"></div></div><div class="switch-line"><div><div class="switch-title">身份重复跳过</div><div class="switch-desc">与上一节点或历史节点审批人相同时跳过</div></div><div class="switch on"></div></div><div class="switch-line"><div><div class="switch-title">使用各节点原表单</div><div class="switch-desc">关闭后可使用组级统一表单覆盖节点字段权限</div></div><div class="switch on"></div></div></div>`}if(tab==='actions'){return `<div class="card"><div class="card-title">操作策略</div><div class="radio-row"><label class="radio"><input type="radio" name="act" checked> 沿用各节点操作</label><label class="radio"><input type="radio" name="act"> 启用组级快捷操作</label></div><div class="hint">只有当前用户同时负责组内多个节点时，才展示组内批量操作。</div></div><div class="card"><div class="card-title">组级驳回</div><div class="field"><label><span class="req">*</span>驳回目标</label><select class="select"><option selected>驳回到直接上级</option><option>驳回到组内首节点</option><option>驳回到发起人</option></select></div><div class="field"><label>驳回原因</label><div class="check-row"><label class="checkbox"><input type="checkbox" checked> 必填</label><label class="checkbox"><input type="checkbox" checked> 显示历史原因</label></div></div></div><div class="card"><div class="card-title">组级快捷按钮预览</div><div class="check-row"><span class="chip blue">组内批量同意</span><span class="chip blue">组内批量驳回</span><span class="chip blue">转交</span><span class="chip blue">加签</span><span class="chip green">查看组进度</span></div></div>`}if(tab==='notify'){return `<div class="card"><div class="card-title">超时与提醒</div><div class="grid2"><div class="field"><label>任务组截止时间</label><input class="input" value="组级截止时间 5 天"></div><div class="field"><label>提醒频率</label><select class="select"><option>进入组时提醒</option><option selected>每节点进入时提醒</option><option>仅超时提醒</option></select></div></div><div class="field"><label>通知对象</label><div class="check-row"><label class="checkbox"><input type="checkbox" checked> 当前节点处理人</label><label class="checkbox"><input type="checkbox" checked> 组内未处理人</label><label class="checkbox"><input type="checkbox"> HRBP</label></div></div></div><div class="card"><div class="card-title">催办</div><div class="switch-line"><div><div class="switch-title">手动催办</div><div class="switch-desc">允许 HRBP 对任务组发起催办</div></div><div class="switch on"></div></div><div class="switch-line"><div><div class="switch-title">自动催办</div><div class="switch-desc">超过配置时间后自动提醒当前处理人</div></div><div class="switch on"></div></div></div>`}return `<div class="card"><div class="card-title">生命周期回调</div><div class="field"><label>组进入时</label><input class="input" value="通知当前节点处理人"></div><div class="field"><label>组完成时</label><input class="input" value="写回审定结果 / 通知被考核人"></div><div class="field"><label>组驳回时</label><input class="input" value="回滚强制分布计数 / 通知直接上级"></div></div><div class="card"><div class="card-title">异常处理</div><div class="field"><label>审批人为空且不允许跳过</label><select class="select"><option selected>转人工干预清单</option><option>阻塞并提醒 HRBP</option></select></div><div class="field"><label>操作日志</label><div class="check-row"><label class="checkbox"><input type="checkbox" checked> 保留组级操作汇总</label><label class="checkbox"><input type="checkbox" checked> 保留节点级明细</label></div></div></div>`}
+function nodePanel(tab){if(tab==='approval'){return `<div class="card"><div class="card-title">基本信息</div><div class="field"><label>节点描述</label><input class="input" value="直接上级评定"></div><div class="field"><label><span class="req">*</span>是否多人审批</label><div class="radio-row"><label class="radio"><input type="radio" name="multi" checked> 否</label><label class="radio"><input type="radio" name="multi"> 是</label></div></div><div class="field"><label><span class="req">*</span>审批人设置</label><input class="input" value="汇报关系 / 申请人 / 直接上级"></div><div class="field"><label><span class="req">*</span>审批人为空时</label><div class="radio-row"><label class="radio"><input type="radio" checked> 自动跳过</label><label class="radio"><input type="radio"> 指定人员审批</label><label class="radio"><input type="radio"> 人工干预</label></div></div></div>`}if(tab==='form'){return `<div class="card"><div class="card-title">审批表单</div><div class="field"><label>表单类型</label><select class="select"><option selected>审定表单</option><option>审批表单</option><option>填写表单</option></select></div><div class="field"><label>字段权限</label><div class="check-row"><label class="checkbox"><input type="checkbox" checked> 查看考核结果</label><label class="checkbox"><input type="checkbox" checked> 调整等级</label><label class="checkbox"><input type="checkbox"> 修改完成值</label></div></div><div class="hint info">节点加入任务组后，如启用组级统一表单，此处字段权限会被组级配置覆盖。</div></div>`}if(tab==='actions'){return `<div class="card"><div class="card-title">审批操作</div><div class="check-row"><label class="checkbox"><input type="checkbox" checked> 同意</label><label class="checkbox"><input type="checkbox" checked> 不同意</label><label class="checkbox"><input type="checkbox" checked> 驳回</label><label class="checkbox"><input type="checkbox" checked> 转交</label><label class="checkbox"><input type="checkbox"> 加签</label></div></div>`}return `<div class="card"><div class="card-title">高级</div><div class="field"><label>审批进度查看权限</label><select class="select"><option selected>节点审批人可见</option><option>全部参与者可见</option></select></div><div class="field"><label>长时间未处理跳过规则</label><div class="radio-row"><label class="radio"><input type="radio" checked> 不启用</label><label class="radio"><input type="radio"> 启用</label></div></div></div>`}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+renderFlow();
+</script>
+</body>
+</html>

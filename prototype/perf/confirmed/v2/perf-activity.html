@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR ONE - 活动管理</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pr:#2563EB;--pr50:#F0F5FF;--pr100:#E0EAFF;--pr700:#1D4ED8;
+  --em:#10B981;--em50:#ECFDF5;--em700:#047857;
+  --ac:#F59E0B;--ac50:#FFFBEB;--ac700:#B45309;
+  --ro:#F43F5E;--ro50:#FFF1F2;
+  --vi:#8B5CF6;--vi50:#F5F3FF;
+  --c9:#18181B;--c8:#27272A;--c7:#3F3F46;--c6:#52525B;--c5:#71717A;--c4:#A1A1AA;--c3:#D4D4D8;--c2:#E4E4E7;--c1:#F4F4F5;--c0:#FAFAFA;
+  --sf:#FFF;--bg:#FAFAF9;--dv:#F4F4F5;
+  --shadow-card:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03);
+  --r1:6px;--r2:8px;--r3:10px;
+  --f:'Inter','Noto Sans SC',-apple-system,sans-serif;
+  --m:'JetBrains Mono','SF Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--f);background:var(--bg);color:var(--c7);-webkit-font-smoothing:antialiased;line-height:1.5}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--c3);border-radius:3px}
+
+/* ═══ PAGE HEADER ═══ */
+.pg-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.pg-hd-l h1{font:700 20px/1.2 var(--f);color:var(--c9);margin:0;letter-spacing:-.3px}
+.pg-hd-l p{font:400 13px/1 var(--f);color:var(--c5);margin:4px 0 0}
+.manual-hint{font:400 12px/1.4 var(--f);color:var(--c5);margin-top:6px;max-width:360px}
+
+/* ═══ BUTTONS ═══ */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:0 14px;height:32px;border-radius:var(--r1);font:500 13px/1 var(--f);cursor:pointer;transition:all .12s;border:none;font-family:inherit;white-space:nowrap}
+.btn svg{width:13px;height:13px;flex-shrink:0}
+.btn-p{background:var(--pr);color:#FFF}.btn-p:hover{background:var(--pr700)}
+.btn-s{background:var(--sf);color:var(--c6);border:1px solid var(--c2)}.btn-s:hover{border-color:var(--c3);color:var(--c8);background:var(--c0)}
+.btn-d{background:var(--ro);color:#FFF}.btn-d:hover{background:#E11D48}
+.btn-t{background:transparent;color:var(--c5);border:1px solid transparent}.btn-t:hover{color:var(--c8);background:var(--c1)}
+.cell-actions{display:flex;align-items:center;gap:2px;white-space:nowrap;flex-wrap:nowrap}
+.cell-actions .btn{height:28px;padding:0 7px;font-size:12px}
+.btn-gear{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r1);cursor:pointer;border:1px solid var(--c2);background:var(--sf);color:var(--c5);transition:all .12s}
+.btn-gear:hover{border-color:var(--c3);color:var(--c8);background:var(--c0)}
+.btn-gear svg{width:14px;height:14px}
+
+/* ═══ FILTER BAR ═══ */
+.fl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.fl-search{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--c2);border-radius:var(--r1);padding:0 10px;height:32px;min-width:160px}
+.fl-search svg{width:14px;height:14px;color:var(--c4);flex-shrink:0}
+.fl-search input{border:none;outline:none;font:400 13px/1 var(--f);color:var(--c8);width:100%;background:transparent}
+.fl-search input::placeholder{color:var(--c4)}
+.fl-sel{height:32px;padding:0 28px 0 10px;border:1px solid var(--c2);border-radius:var(--r1);font:400 13px/1 var(--f);color:var(--c7);background:var(--sf);cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23A1A1AA' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.fl-sel:focus{border-color:var(--pr)}
+
+/* ═══ TABLE ═══ */
+.tbl-wrap{background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-card);overflow:hidden}
+.tbl-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--dv)}
+.tbl-bar-l{font:600 14px/1 var(--f);color:var(--c9);display:flex;align-items:center;gap:8px}
+.tbl-bar-r{display:flex;align-items:center;gap:8px}
+table{width:100%;border-collapse:collapse}
+th{background:var(--c0);padding:10px 12px;font:600 11px/1 var(--f);color:var(--c5);text-align:left;border-bottom:1px solid var(--dv);white-space:nowrap;text-transform:uppercase;letter-spacing:.5px}
+td{padding:10px 12px;font:400 13px/1.4 var(--f);color:var(--c7);border-bottom:1px solid var(--dv);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--c0)}
+.ck{width:16px;height:16px;border-radius:3px;border:1.5px solid var(--c3);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0}
+.ck.sel{background:var(--pr);border-color:var(--pr)}
+.ck svg{width:10px;height:10px;color:#FFF;display:none}
+.ck.sel svg{display:block}
+
+/* ═══ CELL STYLES ═══ */
+.cell-name{font:500 13px/1.3 var(--f);color:var(--pr);cursor:pointer;text-decoration:none}
+.cell-name:hover{color:var(--pr700);text-decoration:underline}
+.cell-plan-link{font:500 12px/1.3 var(--f);color:var(--pr);cursor:pointer;text-decoration:none}
+.cell-plan-link:hover{color:var(--pr700);text-decoration:underline}
+.cell-src{display:inline-block;padding:1px 6px;border-radius:3px;font:500 11px/1 var(--f)}
+.cell-src.auto{background:var(--em50);color:var(--em700)}
+.cell-src.manual{background:var(--ac50);color:var(--ac700)}
+.cell-anomaly{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--ro);color:#FFF;font:600 11px/1 var(--fm);padding:0 6px}
+.cell-anomaly.zero{background:var(--c1);color:var(--c4)}
+
+/* ═══ STATUS BADGES ═══ */
+.status{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:3px;font:500 11px/1 var(--f);white-space:nowrap}
+.status.not_started{background:var(--c1);color:var(--c6)}
+.status.in_progress{background:var(--pr50);color:var(--pr)}
+.status.ended{background:var(--em50);color:var(--em700)}
+.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.not_started .status-dot{background:var(--c4)}
+.in_progress .status-dot{background:var(--pr);animation:pulse 2s ease-in-out infinite}
+.ended .status-dot{background:var(--em)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ═══ PAGINATION ═══ */
+.pg-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--dv)}
+.pg-info{font:400 12px/1 var(--f);color:var(--c5)}
+.pg-btns{display:flex;gap:4px}
+.pg-btn{height:28px;padding:0 10px;border-radius:var(--r1);border:1px solid var(--c2);background:var(--sf);font:400 12px/1 var(--f);color:var(--c6);cursor:pointer;transition:all .12s}
+.pg-btn:hover{border-color:var(--pr);color:var(--pr)}
+.pg-btn.active{background:var(--pr);border-color:var(--pr);color:#FFF}
+.pg-btn:disabled{opacity:.4;pointer-events:none}
+
+/* ═══ MODAL ═══ */
+.modal-ov{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-ov.show{opacity:1;pointer-events:all}
+.modal{background:var(--sf);border-radius:var(--r3);box-shadow:0 20px 60px rgba(0,0,0,.15);width:520px;max-width:94vw;max-height:80vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-hd{padding:16px 20px;border-bottom:1px solid(var(--dv));display:flex;align-items:center;justify-content:space-between}
+.modal-t{font:600 16px/1 var(--f);color:var(--c9)}
+.modal-close{width:28px;height:28px;border-radius:var(--r1);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;background:transparent;color:var(--c5);font-size:18px;line-height:1;transition:all .12s}
+.modal-close:hover{background:var(--c1);color:var(--c7)}
+.modal-bd{padding:20px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.modal-ft{padding:14px 20px;border-top:1px solid var(--dv);display:flex;gap:10px;justify-content:flex-end}
+.modal-row{display:flex;flex-direction:column;gap:4px}
+.modal-label{font:500 12px/1 var(--f);color:var(--c6)}
+.modal-label .req{color:var(--ro)}
+.modal-input{height:36px;padding:0 12px;border:1px solid var(--c2);border-radius:var(--r1);font:400 13px/1 var(--f);color:var(--c8);outline:none;width:100%}
+.modal-input:focus{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr50)}
+.modal-err{font:400 11px/1 var(--f);color:var(--ro);display:none}
+.modal-radio-group{display:flex;gap:16px;flex-wrap:wrap}
+.modal-radio{display:flex;align-items:center;gap:6px;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7)}
+.modal-radio input{margin:0}
+
+/* ═══ COLUMN SETTINGS ═══ */
+.col-panel{position:absolute;top:100%;right:0;margin-top:4px;background:var(--sf);border:1px solid var(--c2);border-radius:var(--r2);box-shadow:0 10px 40px rgba(0,0,0,.12);padding:12px 16px;z-index:100;min-width:180px;display:none}
+.col-panel.show{display:block}
+.col-panel-t{font:600 12px/1 var(--f);color:var(--c9);margin-bottom:8px}
+.col-item{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;font:400 12px/1 var(--f);color:var(--c6)}
+.col-item:hover{color:var(--c8)}
+.col-item .ck{flex-shrink:0}
+
+/* ═══ BATCH BAR ═══ */
+.batch-bar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--pr50);border-radius:var(--r1);margin-bottom:8px;font:400 13px/1 var(--f);color:var(--pr)}
+
+/* ═══ TOAST ═══ */
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--em);color:#FFF;padding:10px 20px;border-radius:var(--r2);font:500 13px/1 var(--f);box-shadow:0 8px 24px rgba(16,185,129,.3);z-index:3000;opacity:0;pointer-events:none;transition:opacity .3s;display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1}
+.toast.warn{background:var(--ac);box-shadow:0 8px 24px rgba(245,158,11,.3)}
+.toast svg{width:16px;height:16px}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .2s ease forwards}
+</style>
+</head>
+<body>
+
+<div class="ct fade-in">
+  <div class="pg-hd">
+    <div class="pg-hd-l">
+      <h1>活动管理</h1>
+      <p>管理绩效考核活动的发起与执行</p>
+    </div>
+    <div style="text-align:right">
+      <button class="btn btn-s" onclick="openCreateModal()">+ 手动补充活动</button>
+      <div class="manual-hint">正常活动由绩效方案按周期自动创建，此入口用于异常补充。</div>
+    </div>
+  </div>
+
+  <div id="app"></div>
+</div>
+
+<!-- Manual Supplement Modal -->
+<div class="modal-ov" id="createModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-t">手动补充活动</span>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-bd">
+      <div class="modal-row">
+        <label class="modal-label">活动名称 <span class="req">*</span></label>
+        <input class="modal-input" id="actName" placeholder="请输入活动名称">
+        <div class="modal-err" id="errName">请输入活动名称</div>
+      </div>
+      <div class="modal-row">
+        <label class="modal-label">关联方案 <span class="req">*</span></label>
+        <select class="modal-input" id="actScheme" onchange="onSchemeChange()"><option value="">请选择已启用方案</option></select>
+        <div class="modal-err" id="errScheme">请选择已启用方案</div>
+      </div>
+      <div class="modal-row">
+        <label class="modal-label">考核周期 <span class="req">*</span></label>
+        <select class="modal-input" id="actCycle"><option value="">请先选择方案</option></select>
+        <div class="modal-err" id="errCycle">请选择与方案周期类型匹配的考核周期</div>
+        <div class="modal-err" id="errDup" style="color:var(--ac)">该方案和周期已存在活动，不可重复创建</div>
+      </div>
+      <div class="modal-row">
+        <label class="modal-label">活动管理员 <span class="req">*</span></label>
+        <div id="adminList" style="display:flex;flex-wrap:wrap;gap:8px 16px;padding:4px 0"></div>
+        <div class="modal-err" id="errAdmin">请至少选择一位活动管理员</div>
+      </div>
+      <div class="modal-row">
+        <label class="modal-label">活动说明</label>
+        <textarea class="modal-input" id="actDesc" style="height:60px;resize:vertical;padding:8px 12px;font:400 13px/1.5 var(--f)" placeholder="选填"></textarea>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-s" onclick="closeModal()">取消</button>
+      <button class="btn btn-p" onclick="submitForm()">确认创建</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span id="toastMsg"></span></div>
+
+<script src="navigation.js?v=20261010-logo"></script>
+<script>
+GHR_NAV.init('perf', '活动管理');
+
+// ═══ DATA ═══
+var I={check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>',gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'};
+
+var STATUS_MAP={
+  not_started:{label:'未开始',cls:'not_started'},
+  active:{label:'进行中',cls:'in_progress'},
+  paused:{label:'进行中',cls:'in_progress'},
+  ended_normal:{label:'已结束',cls:'ended'},
+  ended_early:{label:'已结束',cls:'ended'}
+};
+
+var ADMIN_ID_MAP={
+  '王总监':'EMP0012',
+  '赵敏':'EMP0088',
+  '刘VP':'EMP0007'
+};
+
+var SCHEMES=[
+  {name:'标准季度考核方案',type:'季度',cycleType:'quarterly',enabled:true,admins:['王总监','赵敏']},
+  {name:'员工月度绩效考核',type:'月度',cycleType:'monthly',enabled:true,admins:['赵敏']},
+  {name:'半年度考核方案',type:'半年度',cycleType:'semiannual',enabled:true,admins:['王总监','刘VP','赵敏']},
+  {name:'年度绩效考核方案 v2',type:'年度',cycleType:'annual',enabled:true,admins:['刘VP','赵敏']},
+  {name:'年度绩效方案 v1',type:'年度',cycleType:'annual',enabled:false,admins:['王总监']},
+  {name:'仓储特殊考核方案',type:'季度',cycleType:'quarterly',enabled:true,admins:['赵敏']},
+  {name:'试用期考核方案',type:'月度',cycleType:'monthly',enabled:true,admins:['赵敏']}
+];
+
+var CYCLES=[
+  {id:'c1',label:'2026年Q1',type:'quarterly',start:'2026/01/01',end:'2026/03/31'},
+  {id:'c2',label:'2026年Q2',type:'quarterly',start:'2026/04/01',end:'2026/06/30'},
+  {id:'c3',label:'2026年Q3',type:'quarterly',start:'2026/07/01',end:'2026/09/30'},
+  {id:'c4',label:'2026年Q4',type:'quarterly',start:'2026/10/01',end:'2026/12/31'},
+  {id:'c5',label:'2026年H1',type:'semiannual',start:'2026/01/01',end:'2026/06/30'},
+  {id:'c6',label:'2026年H2',type:'semiannual',start:'2026/07/01',end:'2026/12/31'},
+  {id:'c7',label:'2025年度',type:'annual',start:'2025/01/01',end:'2025/12/31'},
+  {id:'c8',label:'2026年度',type:'annual',start:'2026/01/01',end:'2026/12/31'},
+  {id:'c9',label:'2026年4月',type:'monthly',start:'2026/04/01',end:'2026/04/30'},
+  {id:'c10',label:'2026年5月',type:'monthly',start:'2026/05/01',end:'2026/05/31'},
+  {id:'c11',label:'2026年6月',type:'monthly',start:'2026/06/01',end:'2026/06/30'},
+  {id:'c12',label:'2026年7月',type:'monthly',start:'2026/07/01',end:'2026/07/31'},
+  {id:'c13',label:'2026年8月',type:'monthly',start:'2026/08/01',end:'2026/08/31'}
+];
+
+var ADMIN_LIST=['王总监','刘VP','赵敏','李明','陈静','周鹏'];
+
+var ACTIVITIES=[
+  {id:1,name:'2026年Q2标准季度考核方案',schemeType:'季度',schemeName:'标准季度考核方案',cycle:'2026年Q2（2026/04/01 - 2026/06/30）',cycleId:'c2',creationSource:'auto',currentStage:'结果确认',stageProgress:'5/5',anomalyCount:3,dynamicAssessment:'locked',empCount:128,status:'active',hasFormalRecords:true,admins:['王总监','赵敏'],admin:'王总监',description:'标准季度考核',creator:'系统自动',createTime:'2026/04/01 00:00',updater:'王总监',updateTime:'2026/06/20 14:30'},
+  {id:2,name:'2026年Q3标准季度考核方案',schemeType:'季度',schemeName:'标准季度考核方案',cycle:'2026年Q3（2026/07/01 - 2026/09/30）',cycleId:'c3',creationSource:'auto',currentStage:'',stageProgress:'0/5',anomalyCount:0,dynamicAssessment:'locked',empCount:0,status:'not_started',hasFormalRecords:false,admins:['王总监','赵敏'],admin:'王总监',description:'标准季度考核待启动',creator:'系统自动',createTime:'2026/07/01 00:00',updater:'系统自动',updateTime:'2026/07/01 00:00'},
+  {id:3,name:'2026年Q1标准季度考核方案',schemeType:'季度',schemeName:'标准季度考核方案',cycle:'2026年Q1（2026/01/01 - 2026/03/31）',cycleId:'c1',creationSource:'auto',currentStage:'结果确认',stageProgress:'5/5',anomalyCount:0,dynamicAssessment:'locked',empCount:96,status:'ended_normal',hasFormalRecords:true,admins:['王总监','赵敏'],admin:'王总监',description:'Q1季度考核已正常结束',creator:'系统自动',createTime:'2026/01/01 00:00',updater:'系统自动',updateTime:'2026/04/10 09:00'},
+  {id:4,name:'2025年度绩效方案 v1',schemeType:'年度',schemeName:'年度绩效方案 v1',cycle:'2025年度（2025/01/01 - 2025/12/31）',cycleId:'c7',creationSource:'auto',currentStage:'结果确认',stageProgress:'5/5',anomalyCount:0,dynamicAssessment:'locked',empCount:210,status:'ended_normal',hasFormalRecords:true,admins:['刘VP','王总监'],admin:'刘VP',description:'2025年度考核已正常结束',creator:'系统自动',createTime:'2025/01/01 00:00',updater:'刘VP',updateTime:'2026/01/15 17:00'},
+  {id:5,name:'2026年6月员工月度绩效考核',schemeType:'月度',schemeName:'员工月度绩效考核',cycle:'2026年6月（2026/06/01 - 2026/06/30）',cycleId:'c11',creationSource:'auto',currentStage:'目标制定',stageProgress:'1/5',anomalyCount:1,dynamicAssessment:'dynamic',empCount:45,status:'active',hasFormalRecords:true,admins:['赵敏'],admin:'赵敏',description:'月度考核进行中',creator:'系统自动',createTime:'2026/06/01 00:00',updater:'赵敏',updateTime:'2026/06/15 10:00'},
+  {id:6,name:'2026年7月员工月度绩效考核',schemeType:'月度',schemeName:'员工月度绩效考核',cycle:'2026年7月（2026/07/01 - 2026/07/31）',cycleId:'c12',creationSource:'auto',currentStage:'',stageProgress:'0/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:0,status:'not_started',hasFormalRecords:false,admins:['赵敏'],admin:'赵敏',description:'月度考核待启动',creator:'系统自动',createTime:'2026/07/01 00:00',updater:'系统自动',updateTime:'2026/07/01 00:00'},
+  {id:7,name:'2026年H1半年度考核方案',schemeType:'半年度',schemeName:'半年度考核方案',cycle:'2026年H1（2026/01/01 - 2026/06/30）',cycleId:'c5',creationSource:'auto',currentStage:'结果审定',stageProgress:'3/5',anomalyCount:2,dynamicAssessment:'locked',empCount:85,status:'active',hasFormalRecords:true,admins:['王总监','刘VP','赵敏'],admin:'王总监',description:'半年度考核进行中',creator:'系统自动',createTime:'2026/01/01 00:00',updater:'王总监',updateTime:'2026/06/25 16:00'},
+  {id:8,name:'2026年5月员工月度绩效考核',schemeType:'月度',schemeName:'员工月度绩效考核',cycle:'2026年5月（2026/05/01 - 2026/05/31）',cycleId:'c10',creationSource:'auto',currentStage:'结果确认',stageProgress:'4/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:42,status:'paused',hasFormalRecords:true,admins:['赵敏'],admin:'赵敏',description:'月度考核已暂停',creator:'系统自动',createTime:'2026/05/01 00:00',updater:'赵敏',updateTime:'2026/05/28 11:00'},
+  {id:9,name:'2026年4月员工月度绩效考核',schemeType:'月度',schemeName:'员工月度绩效考核',cycle:'2026年4月（2026/04/01 - 2026/04/30）',cycleId:'c9',creationSource:'auto',currentStage:'结果确认',stageProgress:'5/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:40,status:'ended_normal',hasFormalRecords:true,admins:['赵敏'],admin:'赵敏',description:'月度考核已结束',creator:'系统自动',createTime:'2026/04/01 00:00',updater:'系统自动',updateTime:'2026/05/05 09:00'},
+  {id:10,name:'仓储部补录考核',schemeType:'季度',schemeName:'仓储特殊考核方案',cycle:'2026年Q2（2026/04/01 - 2026/06/30）',cycleId:'c2',creationSource:'manual',currentStage:'绩效考核',stageProgress:'2/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:12,status:'active',hasFormalRecords:true,admins:['赵敏'],admin:'赵敏',description:'仓储部因组织调整补录考核',creator:'赵敏（SSC）',createTime:'2026/05/15 14:00',updater:'赵敏（SSC）',updateTime:'2026/06/18 09:00'},
+  {id:11,name:'新员工转正考核',schemeType:'月度',schemeName:'试用期考核方案',cycle:'2026年7月（2026/07/01 - 2026/07/31）',cycleId:'c12',creationSource:'manual',currentStage:'',stageProgress:'0/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:3,status:'not_started',hasFormalRecords:false,admins:['赵敏'],admin:'赵敏',description:'新入职员工转正考核',creator:'赵敏（SSC）',createTime:'2026/07/01 09:00',updater:'赵敏（SSC）',updateTime:'2026/07/01 09:00'},
+  {id:12,name:'2025年补录考核',schemeType:'年度',schemeName:'年度绩效方案 v1',cycle:'2025年度（2025/01/01 - 2025/12/31）',cycleId:'c7',creationSource:'manual',currentStage:'结果确认',stageProgress:'4/5',anomalyCount:0,dynamicAssessment:'locked',empCount:5,status:'ended_early',hasFormalRecords:true,admins:['王总监'],admin:'王总监',description:'补录活动因数据口径异常提前终止',creator:'王总监（SSC）',createTime:'2025/12/20 10:00',updater:'王总监（SSC）',updateTime:'2026/01/10 16:00'}
+];
+
+// ═══ STATE ═══
+var STORAGE_KEY='perf-activity-filters';
+var filter={search:'',status:'',schemeType:'',schemeName:'',cycle:'',creationSource:'',currentStage:''};
+var columnSettings={description:false,assessmentRelation:false,updater:false,updateTime:false};
+try{var s=localStorage.getItem('perf-activity-columns');if(s)columnSettings=JSON.parse(s);}catch(e){}
+var selectedIds=new Set();
+var currentPage=1,PAGE_SIZE=10;
+
+// ═══ FILTER PERSISTENCE ═══
+function loadFilters(){
+  try{
+    var s=sessionStorage.getItem(STORAGE_KEY);
+    if(s){
+      filter=JSON.parse(s);
+      if(filter.status==='active'||filter.status==='paused')filter.status='in_progress';
+      if(filter.status==='ended_normal'||filter.status==='ended_early')filter.status='ended';
+    }
+  }catch(e){}
+}
+function saveFilters(){sessionStorage.setItem(STORAGE_KEY,JSON.stringify(filter));}
+loadFilters();
+
+// ═══ DATA ═══
+function getFiltered(){
+  return ACTIVITIES.filter(function(a){
+    if(filter.search&&a.name.toLowerCase().indexOf(filter.search.toLowerCase())===-1)return false;
+    if(filter.status==='not_started'&&a.status!=='not_started')return false;
+    if(filter.status==='in_progress'&&a.status!=='active'&&a.status!=='paused')return false;
+    if(filter.status==='ended'&&a.status!=='ended_normal'&&a.status!=='ended_early')return false;
+    if(filter.schemeType&&a.schemeType!==filter.schemeType)return false;
+    if(filter.schemeName&&a.schemeName!==filter.schemeName)return false;
+    if(filter.cycle&&a.cycleId!==filter.cycle)return false;
+    if(filter.creationSource&&a.creationSource!==filter.creationSource)return false;
+    if(filter.currentStage&&a.currentStage!==filter.currentStage)return false;
+    return true;
+  });
+}
+
+// ═══ RENDER ═══
+function renderApp(){
+  var data=getFiltered(),total=data.length;
+  var totalPages=Math.ceil(total/PAGE_SIZE);
+  if(currentPage>totalPages&&totalPages>0)currentPage=totalPages;
+  var start=(currentPage-1)*PAGE_SIZE;
+  var pageData=data.slice(start,start+PAGE_SIZE);
+  var h='';
+
+  // Filter bar
+  h+='<div class="fl-bar">';
+  h+='<div class="fl-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="searchInput" placeholder="活动名称" value="'+esc(filter.search)+'" oninput="onSearch(this.value)"></div>';
+  h+=sel('statusFilter',filter.status,[{v:'',l:'全部状态'},{v:'not_started',l:'未开始'},{v:'in_progress',l:'进行中'},{v:'ended',l:'已结束'}]);
+  h+=sel('schemeTypeFilter',filter.schemeType,[{v:'',l:'全部类型'},{v:'月度',l:'月度'},{v:'季度',l:'季度'},{v:'半年度',l:'半年度'},{v:'年度',l:'年度'}]);
+  var activitySchemeNames=[];
+  ACTIVITIES.forEach(function(a){if(activitySchemeNames.indexOf(a.schemeName)===-1)activitySchemeNames.push(a.schemeName);});
+  h+=sel('schemeNameFilter',filter.schemeName,[{v:'',l:'全部方案'}].concat(activitySchemeNames.map(function(name){return {v:name,l:name};})));
+  h+=sel('cycleFilter',filter.cycle,[{v:'',l:'全部周期'}].concat(CYCLES.map(function(c){return {v:c.id,l:c.label};})));
+  h+=sel('creationSourceFilter',filter.creationSource,[{v:'',l:'全部来源'},{v:'auto',l:'自动创建'},{v:'manual',l:'手动补充'}]);
+  h+=sel('currentStageFilter',filter.currentStage,[{v:'',l:'全部环节'},{v:'目标制定',l:'目标制定'},{v:'绩效考核',l:'绩效考核'},{v:'结果审定',l:'结果审定'},{v:'结果确认',l:'结果确认'},{v:'绩效面谈',l:'绩效面谈'}]);
+  h+='<button class="btn btn-t" onclick="resetFilters()">重置</button>';
+  h+='</div>';
+
+  // Batch bar
+  if(selectedIds.size>0){
+    h+='<div class="batch-bar">已选 <b>'+selectedIds.size+'</b> 项 <button class="btn btn-s" style="margin-left:8px;height:26px;font-size:12px" onclick="clearSelection()">清空选择</button></div>';
+  }
+
+  // Table
+  h+='<div class="tbl-wrap"><div class="tbl-bar"><div class="tbl-bar-l">活动列表 <span style="font:400 12px/1 var(--fm);color:var(--c5);font-weight:400">共 '+total+' 条</span></div><div class="tbl-bar-r" style="position:relative"><button class="btn btn-gear" onclick="toggleColPanel()" title="列设置">'+I.gear+'</button><div class="col-panel" id="colPanel"><div class="col-panel-t">列设置</div>'+colItem('description','活动说明')+colItem('assessmentRelation','考核关系')+colItem('updater','更新人')+colItem('updateTime','最近更新时间')+'</div></div></div>';
+
+  h+='<div style="overflow-x:auto"><table><thead><tr>';
+  h+='<th style="width:32px"><div class="ck'+(selectedIds.size===pageData.length&&pageData.length>0?' sel':'')+'" onclick="toggleSelectAll()">'+I.check+'</div></th>';
+  h+='<th>活动名称</th>';
+  if(columnSettings.description)h+='<th>活动说明</th>';
+  h+='<th style="min-width:130px">考核周期</th>';
+  h+='<th style="min-width:110px">关联方案</th>';
+  h+='<th style="min-width:100px">当前环节</th>';
+  h+='<th style="width:52px">异常</th>';
+  h+='<th style="width:64px">人数</th>';
+  h+='<th style="width:84px">状态</th>';
+  if(columnSettings.assessmentRelation)h+='<th style="width:72px">考核关系</th>';
+  h+='<th style="min-width:80px">管理员</th>';
+  if(columnSettings.updater)h+='<th style="min-width:64px">更新人</th>';
+  if(columnSettings.updateTime)h+='<th style="min-width:120px">最近更新</th>';
+  h+='<th style="min-width:120px">操作</th>';
+  h+='</tr></thead><tbody>';
+
+  if(pageData.length===0){
+    var colSpan=11;if(columnSettings.description)colSpan++;if(columnSettings.assessmentRelation)colSpan++;if(columnSettings.updater)colSpan++;if(columnSettings.updateTime)colSpan++;
+    h+='<tr><td colspan="'+colSpan+'" style="text-align:center;padding:40px;color:var(--c4)">暂无匹配的活动</td></tr>';
+  }
+
+  pageData.forEach(function(a){
+    var isSel=selectedIds.has(a.id);
+    var st=STATUS_MAP[a.status];
+    var canDelete=a.status==='not_started'&&!a.hasFormalRecords;
+    h+='<tr>';
+    h+='<td><div class="ck'+(isSel?' sel':'')+'" onclick="toggleSelect('+a.id+')">'+I.check+'</div></td>';
+    h+='<td><a class="cell-name" href="perf-activity-detail.html?id='+a.id+'">'+a.name+'</a><br><span class="cell-src '+a.creationSource+'">'+(a.creationSource==='auto'?'自动创建':'手动补充')+'</span></td>';
+    if(columnSettings.description)h+='<td><span style="font:400 12px/1.4 var(--f);color:var(--c5);max-width:140px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(a.description||'—')+'</span></td>';
+    h+='<td><div class="cell-cycle">'+a.cycle+'</div></td>';
+    h+='<td><a class="cell-plan-link" href="'+getSchemeDetailUrl(a)+'">'+a.schemeName+'</a></td>';
+    h+='<td><div class="cell-stage">'+(a.currentStage||'—')+(a.stageProgress?' <span style="font:500 11px/1 var(--fm);color:var(--c5)">'+a.stageProgress+'</span>':'')+'</div></td>';
+    h+='<td>'+(a.anomalyCount>0?'<span class="cell-anomaly">'+a.anomalyCount+'</span>':'<span class="cell-anomaly zero">0</span>')+'</td>';
+    h+='<td><span style="font:500 13px/1 var(--fm);color:var(--c7)">'+a.empCount+'</span></td>';
+    h+='<td><span class="status '+st.cls+'"><span class="status-dot"></span>'+st.label+'</span></td>';
+    if(columnSettings.assessmentRelation)h+='<td><span style="font:400 12px/1 var(--f);color:var(--c6)">'+(a.dynamicAssessment==='dynamic'?'动态':'锁定')+'</span></td>';
+    h+='<td><span style="font:400 12px/1 var(--f);color:var(--c7)">'+a.admins.map(formatAdminName).join('、')+'</span></td>';
+    if(columnSettings.updater)h+='<td><span style="font:400 12px/1 var(--f);color:var(--c6)">'+a.updater+'</span></td>';
+    if(columnSettings.updateTime)h+='<td><span style="font:400 12px/1 var(--fm);color:var(--c5)">'+a.updateTime+'</span></td>';
+    h+='<td><div class="cell-actions" style="white-space:nowrap">';
+    h+='<a class="btn btn-t" href="perf-activity-detail.html?id='+a.id+'" style="text-decoration:none">查看</a>';
+    if(canDelete){
+      h+='<button class="btn btn-t" style="color:var(--ro)" onclick="deleteActivity('+a.id+')">删除</button>';
+    }else{
+      h+='<button class="btn btn-t" style="color:var(--c4);cursor:not-allowed;opacity:.55" title="仅未开始且无正式业务记录的活动可删除" onclick="showToast(\'当前状态不可删除：仅未开始且无正式业务记录的活动可删除\',\'warn\')">删除</button>';
+    }
+    h+='</div></td></tr>';
+  });
+  h+='</tbody></table></div>';
+
+  // Pagination
+  if(totalPages>1){
+    h+='<div class="pg-bar"><div class="pg-info">第 '+(start+1)+'-'+Math.min(start+PAGE_SIZE,total)+' 条，共 '+total+' 条</div><div class="pg-btns">';
+    h+='<button class="pg-btn" '+(currentPage===1?'disabled':'')+' onclick="goPage('+(currentPage-1)+')">上一页</button>';
+    for(var p=1;p<=totalPages;p++)h+='<button class="pg-btn'+(p===currentPage?' active':'')+'" onclick="goPage('+p+')">'+p+'</button>';
+    h+='<button class="pg-btn" '+(currentPage===totalPages?'disabled':'')+' onclick="goPage('+(currentPage+1)+')">下一页</button>';
+    h+='</div></div>';
+  }
+
+  document.getElementById('app').innerHTML=h;
+}
+
+function sel(id,val,opts){
+  var h='<select class="fl-sel" id="'+id+'" onchange="onFilterChange(\''+id+'\',this.value)">';
+  opts.forEach(function(o){h+='<option value="'+o.v+'"'+(val===o.v?' selected':'')+'>'+o.l+'</option>';});
+  h+='</select>';return h;
+}
+function colItem(key,label){return '<div class="col-item" onclick="toggleColumn(\''+key+'\')"><div class="ck'+(columnSettings[key]?' sel':'')+'">'+I.check+'</div>'+label+'</div>';}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function getSchemeDetailUrl(a){
+  var embeddedVersion=(a.schemeName.match(/\s(v\d+)$/i)||[])[1];
+  var schemeVersion=embeddedVersion||(a.schemeName==='标准季度考核方案'?'v2':'v1');
+  var schemeDisplayName=a.schemeName.replace(/\s(v\d+)$/i,'');
+  return 'perf-scheme-detail.html?scheme='+encodeURIComponent(schemeDisplayName)+'&version='+encodeURIComponent(schemeVersion);
+}
+function formatAdminName(name){
+  return name+'（'+(ADMIN_ID_MAP[name]||'—')+'）';
+}
+
+// ═══ FILTERS ═══
+var filterIdMap={statusFilter:'status',schemeTypeFilter:'schemeType',schemeNameFilter:'schemeName',cycleFilter:'cycle',creationSourceFilter:'creationSource',currentStageFilter:'currentStage'};
+function onSearch(val){filter.search=val;saveFilters();currentPage=1;renderApp();}
+function onFilterChange(id,val){var key=filterIdMap[id];if(key)filter[key]=val;saveFilters();currentPage=1;renderApp();}
+function resetFilters(){
+  filter={search:'',status:'',schemeType:'',schemeName:'',cycle:'',creationSource:'',currentStage:''};
+  saveFilters();currentPage=1;selectedIds.clear();
+  ['statusFilter','schemeTypeFilter','schemeNameFilter','cycleFilter','creationSourceFilter','currentStageFilter'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  var si=document.getElementById('searchInput');if(si)si.value='';
+  renderApp();
+}
+
+// ═══ COLUMN SETTINGS ═══
+function toggleColumn(key){columnSettings[key]=!columnSettings[key];localStorage.setItem('perf-activity-columns',JSON.stringify(columnSettings));renderApp();}
+function toggleColPanel(){document.getElementById('colPanel').classList.toggle('show');}
+document.addEventListener('click',function(e){if(!e.target.closest('.btn-gear')&&!e.target.closest('.col-panel')){var p=document.getElementById('colPanel');if(p)p.classList.remove('show');}});
+
+// ═══ SELECTION ═══
+function toggleSelect(id){selectedIds.has(id)?selectedIds.delete(id):selectedIds.add(id);renderApp();}
+function toggleSelectAll(){
+  var data=getFiltered(),start=(currentPage-1)*PAGE_SIZE;
+  var pageData=data.slice(start,start+PAGE_SIZE);
+  if(selectedIds.size===pageData.length){pageData.forEach(function(a){selectedIds.delete(a.id);});}
+  else{pageData.forEach(function(a){selectedIds.add(a.id);});}
+  renderApp();
+}
+function clearSelection(){selectedIds.clear();renderApp();}
+function goPage(p){currentPage=p;renderApp();}
+
+// ═══ ACTIONS ═══
+function deleteActivity(id){
+  var a=ACTIVITIES.find(function(x){return x.id===id;});
+  if(!a)return;
+  if(a.status!=='not_started'||a.hasFormalRecords){
+    showToast('当前状态不可删除：仅未进入执行且无正式业务记录的活动可删除','warn');
+    return;
+  }
+  if(!window.confirm('确认删除活动「'+a.name+'」？删除后不可从列表恢复。'))return;
+  ACTIVITIES=ACTIVITIES.filter(function(x){return x.id!==id;});
+  selectedIds.delete(id);
+  renderApp();
+  showToast('活动已删除','warn');
+}
+
+// ═══ CREATE MODAL ═══
+function openCreateModal(){
+  var h='';SCHEMES.filter(function(s){return s.enabled;}).forEach(function(s){h+='<option value="'+s.name+'">'+s.name+'（'+s.type+'）</option>';});
+  document.getElementById('actScheme').innerHTML='<option value="">请选择已启用方案</option>'+h;
+  document.getElementById('actCycle').innerHTML='<option value="">请先选择方案</option>';
+  document.getElementById('actName').value='';document.getElementById('actDesc').value='';
+  renderAdminList([]);hideAllErrs();document.getElementById('createModal').classList.add('show');
+}
+function onSchemeChange(){
+  var sn=document.getElementById('actScheme').value;
+  var scheme=SCHEMES.find(function(s){return s.name===sn;});
+  var h='<option value="">请选择考核周期</option>';
+  if(scheme){CYCLES.filter(function(c){return c.type===scheme.cycleType;}).forEach(function(c){h+='<option value="'+c.id+'">'+c.label+'（'+c.start+' - '+c.end+'）</option>';});renderAdminList(scheme.admins);}
+  else{renderAdminList([]);}
+  document.getElementById('actCycle').innerHTML=h;document.getElementById('errDup').style.display='none';
+}
+function renderAdminList(inherit){var h='';ADMIN_LIST.forEach(function(n){h+='<label class="modal-radio"><input type="checkbox" value="'+n+'"'+(inherit.indexOf(n)>=0?' checked':'')+' onchange="updateAdminCount()">'+n+'</label>';});document.getElementById('adminList').innerHTML=h;}
+function updateAdminCount(){}
+function getSelectedAdmins(){var cbs=document.querySelectorAll('#adminList input[type="checkbox"]');var r=[];for(var i=0;i<cbs.length;i++){if(cbs[i].checked)r.push(cbs[i].value);}return r;}
+function hideAllErrs(){['errName','errScheme','errCycle','errDup','errAdmin'].forEach(function(id){document.getElementById(id).style.display='none';});}
+function submitForm(){
+  hideAllErrs();
+  var name=document.getElementById('actName').value.trim();
+  var sn=document.getElementById('actScheme').value;
+  var cid=document.getElementById('actCycle').value;
+  var desc=document.getElementById('actDesc').value.trim();
+  var admins=getSelectedAdmins();
+  var hasErr=false;
+  if(!name){document.getElementById('errName').style.display='block';hasErr=true;}
+  if(!sn){document.getElementById('errScheme').style.display='block';hasErr=true;}
+  if(!cid){document.getElementById('errCycle').style.display='block';hasErr=true;}
+  if(admins.length===0){document.getElementById('errAdmin').style.display='block';hasErr=true;}
+  if(sn&&cid&&ACTIVITIES.some(function(a){return a.schemeName===sn&&a.cycleId===cid;})){document.getElementById('errDup').style.display='block';hasErr=true;}
+  if(hasErr)return;
+  var scheme=SCHEMES.find(function(s){return s.name===sn;});
+  var cycle=CYCLES.find(function(c){return c.id===cid;});
+  var maxId=ACTIVITIES.reduce(function(m,a){return Math.max(m,a.id);},0);
+  ACTIVITIES.push({id:maxId+1,name:name,schemeType:scheme.type,schemeName:sn,cycle:cycle.label+'（'+cycle.start+' - '+cycle.end+'）',cycleId:cid,creationSource:'manual',currentStage:'',stageProgress:'0/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:0,status:'not_started',admins:admins,admin:admins[0],description:desc||'手动补充',creator:'赵敏（SSC）',createTime:new Date().toISOString().slice(0,16).replace('T',' '),updater:'赵敏（SSC）',updateTime:new Date().toISOString().slice(0,16).replace('T',' ')});
+  closeModal();renderApp();showToast('手动补充活动已创建');
+}
+function closeModal(){document.getElementById('createModal').classList.remove('show');}
+document.getElementById('createModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ═══ TOAST ═══
+function showToast(msg,type){var t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.className='toast show'+(type==='warn'?' warn':'');setTimeout(function(){t.classList.remove('show')},3000);}
+
+renderApp();
+</script>
+</body>
+</html>

@@ -1,0 +1,3336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR ONE - 活动详情</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   GHR 活动管理列表 — Quiet Precision
+   ═══════════════════════════════════════════════════════ */
+:root{
+  --pr:#2563EB;--pr50:#F0F5FF;--pr100:#E0EAFF;--pr200:#C7D7FE;--pr700:#1D4ED8;--pr900:#1E3A8A;
+  --em:#10B981;--em50:#ECFDF5;--em100:#D1FAE5;--em700:#047857;
+  --ac:#F59E0B;--ac50:#FFFBEB;--ac100:#FDE68A;--ac700:#B45309;
+  --ro:#F43F5E;--ro50:#FFF1F2;--ro100:#FFE4E6;
+  --vi:#8B5CF6;--vi50:#F5F3FF;
+  --c9:#18181B;--c8:#27272A;--c7:#3F3F46;--c6:#52525B;--c5:#71717A;--c4:#A1A1AA;--c3:#D4D4D8;--c2:#E4E4E7;--c1:#F4F4F5;--c0:#FAFAFA;
+  --sf:#FFF;--bg:#FAFAF9;--dv:#F4F4F5;
+  --shadow-card:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03);
+  --shadow-card-hover:0 8px 20px -4px rgba(0,0,0,.08),0 2px 6px -2px rgba(0,0,0,.04);
+  --shadow-dropdown:0 10px 40px -10px rgba(0,0,0,.12),0 2px 10px -2px rgba(0,0,0,.04);
+  --header-h:52px;
+  --r1:6px;--r2:8px;--r3:10px;--r4:14px;
+  --f:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;
+  --m:'JetBrains Mono','SF Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:var(--f);background:var(--bg);color:var(--c7);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;line-height:1.5;
+}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--c3);border-radius:3px}
+
+/* ═══ BUTTONS ═══ */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:0 14px;height:32px;border-radius:var(--r1);
+  font:500 13px/1 var(--f);cursor:pointer;
+  transition:all .12s;border:none;font-family:inherit;
+}
+.btn svg{width:13px;height:13px}
+.btn-p{background:var(--pr);color:#FFF}
+.btn-p:hover{background:var(--pr700)}
+.btn-s{background:var(--sf);color:var(--c6);border:1px solid var(--c2)}
+.btn-s:hover{border-color:var(--c3);color:var(--c8);background:var(--c0)}
+.btn-t{background:transparent;color:var(--c6);border:none;padding:0 8px;height:28px;font-size:12px}
+.btn-t:hover{color:var(--pr);background:var(--pr50)}
+
+/* ═══ FILTER BAR ═══ */
+.fl-bar{
+  background:var(--sf);border-radius:var(--r3);
+  box-shadow:var(--shadow-card);
+  padding:16px 20px;margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.fl-search{
+  display:flex;align-items:center;gap:6px;
+  background:var(--c0);border:1px solid var(--c2);
+  border-radius:var(--r1);padding:0 10px;height:32px;
+  min-width:240px;transition:all .15s;
+}
+.fl-search:focus-within{background:var(--sf);border-color:var(--pr)}
+.fl-search svg{color:var(--c4);flex-shrink:0;width:13px;height:13px}
+.fl-search input{
+  border:none;background:transparent;outline:none;
+  font:13px/1 var(--f);width:100%;color:var(--c9);
+}
+.fl-search input::placeholder{color:var(--c4)}
+.fl-sel{
+  height:32px;padding:0 28px 0 10px;border:1px solid var(--c2);
+  border-radius:var(--r1);font:400 13px/1 var(--f);color:var(--c7);
+  background:var(--sf) url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23A1A1AA' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  appearance:none;cursor:pointer;transition:all .12s;outline:none;
+  -webkit-appearance:none;-moz-appearance:none;
+}
+.fl-sel:focus{border-color:var(--pr)}
+.fl-actions{display:flex;gap:6px;margin-left:auto}
+
+/* ═══ TABLE CARD ═══ */
+.tbl-card{
+  background:var(--sf);border-radius:var(--r3);
+  box-shadow:var(--shadow-card);overflow:hidden;
+}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+thead{position:sticky;top:0;z-index:2}
+thead th{
+  background:var(--c0);font:600 12px/1 var(--f);color:var(--c5);
+  text-align:left;padding:10px 14px;border-bottom:1px solid var(--dv);
+  white-space:nowrap;letter-spacing:.2px;
+  text-transform:uppercase;
+}
+thead th.col-ck{width:36px;text-align:center}
+tbody td{
+  font:400 13px/1.4 var(--f);color:var(--c7);
+  padding:12px 14px;border-bottom:1px solid var(--dv);
+  vertical-align:middle;
+}
+tbody td.col-ck{text-align:center}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:var(--c0)}
+tbody tr:nth-child(even){background:var(--c0)}
+tbody tr:nth-child(even):hover{background:var(--pr50)}
+tbody tr:last-child td{border-bottom:none}
+
+/* ═══ TABLE CELL STYLES ═══ */
+.cell-name{font-weight:500;color:var(--c9);min-width:180px}
+.cell-link{color:var(--pr);text-decoration:none;font-weight:500}
+.cell-link:hover{text-decoration:underline}
+.cell-status{
+  display:inline-flex;align-items:center;gap:4px;
+  font:500 11px/1 var(--f);padding:3px 10px;border-radius:var(--r1);
+  white-space:nowrap;
+}
+.cell-status.not-started{color:var(--ac700);background:var(--ac50)}
+.cell-status.active{color:var(--em700);background:var(--em50)}
+.cell-status.ended{color:var(--c5);background:var(--c1)}
+.cell-status.archived{color:var(--vi);background:var(--vi50)}
+.cell-status.paused{color:var(--ac700);background:var(--ac50)}
+.cell-status.ended-normal{color:var(--pr);background:var(--pr50)}
+.cell-status.ended-early{color:var(--ro);background:var(--ro50)}
+.cell-count{font-family:var(--m);font-weight:600;color:var(--c8)}
+.cell-creator{font:400 12px/1 var(--f);color:var(--c6)}
+.cell-date{font:400 12px/1 var(--f);color:var(--c5);font-family:var(--m);font-size:11px}
+.cell-actions{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.cell-plan{font:400 12px/1 var(--f);color:var(--c6)}
+.cell-cycle{font:400 12px/1 var(--f);color:var(--c5);font-family:var(--m);font-size:11px}
+.stage-detail-progress{
+  display:grid;grid-template-columns:repeat(var(--stage-count),minmax(72px,1fr));
+  min-width:420px;padding:2px 0;
+}
+.stage-detail-item{
+  position:relative;text-align:center;padding:15px 4px 0;
+  font:400 10px/1.2 var(--f);color:var(--c5);
+}
+.stage-detail-line{
+  position:absolute;left:0;right:0;top:5px;height:4px;
+  background:var(--stage-color);opacity:.38;
+}
+.stage-detail-item:first-child .stage-detail-line{left:50%}
+.stage-detail-item:last-child .stage-detail-line{right:50%}
+.stage-detail-dot{
+  position:absolute;top:1px;left:50%;transform:translateX(-50%);
+  width:12px;height:12px;border:2px solid var(--sf);border-radius:50%;
+  background:var(--stage-color);box-shadow:0 0 0 1px var(--stage-color);
+}
+.stage-detail-name{display:block;color:var(--c6);white-space:nowrap}
+.stage-detail-status{
+  display:block;margin-top:3px;font-weight:500;color:var(--stage-color);
+  white-space:nowrap;
+}
+.stage-detail-node{
+  display:block;margin-top:2px;font:400 12px/1.2 var(--f);color:var(--c5);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:124px;margin-left:auto;margin-right:auto;
+}
+.emp-stg-cell{display:flex;align-items:center;white-space:nowrap}
+.emp-stg-node{font:400 12px/1.2 var(--f);color:var(--c5);margin-left:4px}
+.emp-name{font:500 13px/1.3 var(--f);color:var(--c9);text-decoration:none;cursor:pointer}
+.emp-name:hover{color:var(--pr)}
+.emp-no{display:block;margin-top:2px;font:400 12px/1.2 var(--f);color:var(--c5)}
+.emp-progress-sum{font:400 12px/1.4 var(--f);color:var(--c5);white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.emp-col-btn{height:32px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r1);cursor:pointer;border:1px solid var(--c2);background:var(--sf);color:var(--c5);font:500 13px/1 var(--f)}
+.emp-col-btn:hover{border-color:var(--c3);color:var(--c8);background:var(--c0)}
+.emp-col-btn svg{width:14px;height:14px}
+.emp-col-panel{display:none;position:absolute;top:calc(100% + 4px);right:0;margin-top:0;background:var(--sf);border:1px solid var(--c2);border-radius:var(--r2);box-shadow:0 10px 40px rgba(0,0,0,.12);padding:10px 12px;z-index:120;min-width:200px;max-height:360px;overflow:auto}
+.emp-col-panel.show{display:block}
+.emp-col-panel-t{font:600 12px/1 var(--f);color:var(--c9);margin-bottom:8px}
+.emp-col-item{display:flex;align-items:center;gap:8px;padding:5px 2px;cursor:pointer;font:400 12px/1 var(--f);color:var(--c6)}
+.emp-col-item:hover{color:var(--c8)}
+.emp-col-item.lock{opacity:.55;cursor:not-allowed}
+.emp-col-item .ck{flex-shrink:0}
+.act-hd-card{
+  background:var(--sf);border:1px solid var(--c3);border-radius:var(--r3);
+  box-shadow:var(--shadow-card);padding:16px 20px;margin-bottom:16px;
+}
+.act-hd{display:flex;align-items:center;gap:16px;min-width:0}
+.act-hd-title{font:700 20px/1.3 var(--f);color:var(--c9);display:flex;align-items:center;gap:10px;flex-shrink:0;white-space:nowrap}
+.act-hd-right{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0;flex:1;justify-content:flex-end}
+.act-hd-meta{font:400 13px/1.3 var(--f);color:var(--c6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.act-hd-more{position:relative;flex-shrink:0}
+.act-hd-more-btn{
+  width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--c2);border-radius:var(--r1);background:var(--sf);color:var(--c6);cursor:pointer;
+}
+.act-hd-more-btn:hover{border-color:var(--c3);color:var(--c8);background:var(--c0)}
+.act-hd-more-btn svg{width:16px;height:16px}
+.act-hd-more-item{padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer;white-space:nowrap}
+.act-hd-more-item:hover{background:var(--c0);color:var(--c9)}
+.act-hd-more-item.is-em{color:var(--pr);font-weight:500}
+.act-hd-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px;margin-top:14px;border-top:1px solid var(--dv)}
+.act-hd-sub{position:relative}
+.act-hd-sub-lab{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer;white-space:nowrap}
+.act-hd-sub-lab:hover{background:var(--c0);color:var(--c9)}
+.act-hd-sub-lab svg{width:12px;height:12px;color:var(--c5);flex-shrink:0}
+.act-hd-sub-menu{
+  display:none;position:absolute;right:100%;top:0;margin-right:2px;
+  background:var(--sf);border:1px solid var(--c3);border-radius:var(--r1);
+  box-shadow:0 10px 40px rgba(0,0,0,.12);min-width:240px;z-index:301;padding:4px 0;
+  max-height:360px;overflow:auto;
+}
+.act-hd-sub.open .act-hd-sub-menu{display:block}
+
+/* ═══ CHECKBOX ═══ */
+.ck{
+  width:16px;height:16px;border-radius:3px;border:1.5px solid var(--c3);
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  transition:all .12s;background:var(--sf);flex-shrink:0;
+}
+.ck.on{background:var(--pr);border-color:var(--pr)}
+.ck svg{width:10px;height:10px;color:#FFF;display:none}
+.ck.on svg{display:block}
+.employee-select-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:400 13px/1 var(--f);color:var(--c7)}
+.employee-select-sep{color:var(--c4)}
+.employee-select-action{padding:0;border:none;background:none;font:500 13px/1 var(--f);color:var(--c7);cursor:pointer}
+.employee-select-action:hover{color:var(--pr)}
+.employee-select-action.is-primary{color:var(--pr)}
+.employee-select-action:disabled{color:var(--c4);cursor:not-allowed}
+.employee-select-all-state{padding:5px 9px;border-radius:var(--r1);background:var(--pr50);color:var(--pr);font:500 12px/1 var(--f)}
+
+/* ═══ PAGINATION ═══ */
+.pg-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;border-top:1px solid var(--dv);
+  font:400 12px/1 var(--f);color:var(--c5);
+}
+.pg-info{display:flex;align-items:center;gap:16px}
+.pg-nav{display:flex;align-items:center;gap:4px}
+.pg-btn{
+  width:28px;height:28px;border-radius:var(--r1);
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--c2);background:var(--sf);cursor:pointer;
+  color:var(--c5);font:500 12px/1 var(--f);transition:all .12s;
+}
+.pg-btn:hover{border-color:var(--pr);color:var(--pr)}
+.pg-btn.on{background:var(--pr);border-color:var(--pr);color:#FFF}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed}
+.pg-btn svg{width:12px;height:12px}
+
+/* ═══ MODAL ═══ */
+.modal-ov{
+  position:fixed;inset:0;background:rgba(0,0,0,.35);
+  z-index:2000;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.modal-ov.on{opacity:1;pointer-events:all}
+.modal{
+  background:var(--sf);border-radius:var(--r4);
+  box-shadow:0 20px 60px -15px rgba(0,0,0,.2);
+  width:520px;max-width:90vw;
+  transform:translateY(8px) scale(.98);transition:transform .2s ease;
+}
+.modal-ov.on .modal{transform:translateY(0) scale(1)}
+.modal-hd{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 22px 14px;border-bottom:1px solid var(--dv);
+}
+.modal-hd-t{font:600 15px/1.2 var(--f);color:var(--c9)}
+.modal-close{
+  width:28px;height:28px;border-radius:var(--r1);border:none;
+  background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--c4);transition:all .12s;
+}
+.modal-close:hover{background:var(--c1);color:var(--c7)}
+.modal-close svg{width:16px;height:16px}
+.modal-bd{padding:18px 22px}
+.modal-ft{
+  display:flex;justify-content:flex-end;gap:8px;
+  padding:14px 22px 18px;border-top:1px solid var(--dv);
+}
+.modal-label{font:500 13px/1 var(--f);color:var(--c7);margin-bottom:8px}
+.modal-label .req{color:var(--ro);margin-left:2px}
+.modal-input{
+  width:100%;height:36px;padding:0 12px;border:1px solid var(--c2);
+  border-radius:var(--r1);font:400 13px/1 var(--f);color:var(--c9);
+  outline:none;transition:border-color .12s;
+}
+.modal-input:focus{border-color:var(--pr)}
+.modal-input.err{border-color:var(--ro)}
+.modal-textarea{
+  width:100%;min-height:80px;padding:8px 12px;border:1px solid var(--c2);
+  border-radius:var(--r1);font:400 13px/1.5 var(--f);color:var(--c9);
+  outline:none;transition:border-color .12s;resize:vertical;
+}
+.modal-textarea:focus{border-color:var(--pr)}
+.form-row{margin-bottom:16px}
+.form-row:last-child{margin-bottom:0}
+.form-err{font:400 11px/1 var(--f);color:var(--ro);margin-top:4px;display:none}
+.form-err.show{display:block}
+.manual-add-tip{
+  margin-top:8px;padding:9px 10px;border-radius:var(--r1);
+  background:var(--pr50);color:var(--c6);font:400 12px/1.5 var(--f);
+}
+.manual-add-list{
+  margin-top:8px;border:1px solid var(--c3);border-radius:var(--r2);
+  max-height:248px;overflow:auto;
+}
+.manual-add-row{
+  min-height:52px;padding:9px 12px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--dv);cursor:pointer;transition:background .12s;
+}
+.manual-add-row:last-child{border-bottom:none}
+.manual-add-row:hover{background:var(--c1)}
+.manual-add-row.disabled{cursor:not-allowed;background:var(--c1);opacity:.72}
+.manual-add-row input{width:15px;height:15px;accent-color:var(--pr);flex-shrink:0}
+.manual-add-empty{padding:36px 16px;text-align:center;color:var(--c5);font:400 13px/1.5 var(--f)}
+
+/* ═══ ANIMATION ═══ */
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fi{animation:fi .25s ease forwards}
+
+/* ═══ CONFIRM DIALOG ═══ */
+.cfm-ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:2100;display:flex;align-items:center;justify-content:center;animation:fi .15s ease}
+.cfm-box{background:var(--sf);border-radius:var(--r4);box-shadow:0 20px 60px rgba(0,0,0,.25);width:380px;padding:24px}
+.cfm-title{font:600 15px/1.3 var(--f);color:var(--c9);margin-bottom:8px}
+.cfm-msg{font:400 13px/1.5 var(--f);color:var(--c6);margin-bottom:20px}
+.cfm-btns{display:flex;justify-content:flex-end;gap:8px}
+.btn-danger{background:var(--ro);color:#FFF}.btn-danger:hover{background:#E11D48}
+
+/* ═══ BATCH BAR ═══ */
+.batch-info{display:flex;align-items:center;gap:8px;font:400 12px/1 var(--f);color:var(--c5);padding:0 20px 12px}
+.batch-info .cnt{font-family:var(--m);font-weight:600;color:var(--pr)}
+.batch-actions{display:flex;gap:8px;padding:0 20px 16px}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:768px){
+  .fl-bar{flex-direction:column;align-items:stretch}
+  .fl-search{min-width:auto}
+  .fl-actions{margin-left:0}
+}
+
+/* ═══ INFO CARD ═══ */
+.info-card{
+  background:var(--sf);border:1px solid var(--c3);border-radius:var(--r3);
+  box-shadow:var(--shadow-card);padding:20px;margin-bottom:16px;
+}
+.info-card-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.info-item-label{font:500 12px/1 var(--f);color:var(--c5);margin-bottom:4px}
+.info-item-value{font:400 13px/1.4 var(--f);color:var(--c9)}
+
+/* 环节时间：弹窗月历，颜色只按节点状态 */
+.act-cal-modal{
+  width:min(1120px,calc(100vw - 48px));
+  max-width:calc(100vw - 48px);
+  max-height:min(760px,calc(100vh - 48px));
+  display:flex;flex-direction:column;
+}
+.act-cal-modal.is-empty{width:min(420px,calc(100vw - 48px))}
+.act-cal-modal .modal-hd{flex:none;position:relative;z-index:5;overflow:visible}
+.act-cal-modal .modal-close:focus{outline:none;background:var(--c1);color:var(--c7)}
+.act-cal-modal .modal-hd-t{display:flex;align-items:center;gap:8px}
+.act-status-hd-ops{display:flex;align-items:center;gap:2px;flex:none}
+.act-status-hd-ops .stage-mgmt-btn{height:28px;color:var(--c7)}
+.act-status-scroll{position:relative;z-index:1;padding:14px 22px 18px}
+.act-status-block+.act-status-block{margin-top:16px;padding-top:16px;border-top:1px solid var(--dv)}
+.act-status-h{font:600 13px/1 var(--f);color:var(--c9);margin:0 0 10px}
+.act-status-sub{font:600 12px/1 var(--f);color:var(--c8);margin:12px 0 6px}
+.act-status-rows{display:flex;flex-direction:column;gap:8px}
+.act-status-row{display:flex;align-items:flex-start;gap:12px;font:400 13px/1.5 var(--f);color:var(--c8)}
+.act-status-k{width:72px;flex:none;color:var(--c5)}
+.act-status-v{min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.act-cal-summary{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin:0 0 8px;min-width:0}
+.act-cal-metrics{display:flex;align-items:flex-end;flex-wrap:nowrap;gap:8px 22px;min-width:0;flex:0 0 auto}
+.act-cal-metric{display:inline-flex;align-items:flex-end;gap:4px;white-space:nowrap;font:400 13px/1 var(--f);color:var(--c7)}
+.act-cal-metric-num{font:600 20px/1 var(--f);color:var(--c9)}
+.act-cal-metric-num.is-em{color:var(--em700)}
+.act-cal-metric-label{font:400 13px/1 var(--f);color:var(--c7)}
+.act-cal-filters{display:flex;flex:1 1 auto;flex-wrap:nowrap;align-items:center;justify-content:flex-end;min-width:0}
+.act-cal-month-hd{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;min-width:0;margin:0 0 6px}
+.act-cal-brief{
+  flex:0 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  text-align:left;font:400 12px/1.45 var(--f);color:var(--c7);
+}
+.act-cal-brief-time.is-due{color:var(--ro)}
+.act-cal-region{
+  display:inline-flex;align-items:center;height:20px;padding:0 6px;
+  border-radius:4px;background:var(--c1);color:var(--c6);
+  font:500 12px/1 var(--f);
+}
+.act-cal-legend{
+  display:flex;flex-wrap:nowrap;align-items:center;gap:6px 16px;
+  flex:none;white-space:nowrap;margin-left:auto;
+  font:400 13px/1 var(--f);color:var(--c6);
+}
+.act-cal-legend span{display:inline-flex;align-items:center;gap:6px}
+.act-cal-swatch{width:12px;height:12px;border-radius:3px;flex:none;box-sizing:border-box}
+.act-cal-swatch.is-run{background:var(--pr)}
+.act-cal-swatch.is-wait{background:#fff;box-shadow:inset 0 0 0 1px var(--c3)}
+.act-cal-swatch.is-done{background:var(--em50);box-shadow:inset 0 0 0 1px var(--em)}
+.act-cal-scroll{overflow-x:hidden;overflow-y:auto;padding:10px 22px 12px;min-height:0;flex:1;overscroll-behavior:contain}
+.act-cal-months{display:flex;flex-direction:column;gap:12px}
+.act-cal-month{min-width:0}
+.act-cal-month-t{flex:none;font:500 13px/1 var(--f);color:var(--c7);margin:0}
+.act-cal-grid{border:1px solid var(--c2);border-radius:var(--r1);overflow:hidden;background:var(--sf)}
+.act-cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--c0);border-bottom:1px solid var(--dv)}
+.act-cal-dow span{text-align:center;font:500 11px/1 var(--f);color:var(--c5);padding:5px 0}
+.act-cal-week{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  grid-template-rows:28px;grid-auto-rows:30px;
+  border-top:1px solid var(--dv);min-width:0;align-content:start;
+}
+.act-cal-dow+.act-cal-week{border-top:none}
+.act-cal-day{padding:3px 4px 0;font:500 11px/1 var(--f);color:var(--c6);min-width:0;z-index:0}
+.act-cal-day.is-weekend{color:var(--c4)}
+.act-cal-day.is-out{background:var(--c0)}
+.act-cal-day+.act-cal-day{box-shadow:inset 1px 0 0 var(--dv)}
+.act-cal-day.is-today{
+  color:var(--pr);font-weight:600;background:var(--pr50);
+  box-shadow:inset 2px 0 0 var(--pr);
+}
+.act-cal-day.is-today.is-weekend{color:var(--pr)}
+.act-cal-day+.act-cal-day.is-today{box-shadow:inset 2px 0 0 var(--pr)}
+.act-cal-bar{
+  appearance:none;-webkit-appearance:none;box-sizing:border-box;
+  z-index:1;align-self:center;justify-self:center;
+  height:18px;width:calc(100% - 6px);min-width:0;max-width:calc(100% - 6px);margin:0;padding:0 6px;
+  display:flex;align-items:center;gap:2px;overflow:hidden;white-space:nowrap;
+  border-radius:4px;border:none;background:transparent;cursor:pointer;
+  font:500 12px/1 var(--f);text-align:left;box-shadow:none;
+}
+.act-cal-bar.is-run{background:color-mix(in srgb, var(--pr) 18%, transparent);color:var(--pr)}
+.act-cal-bar.is-wait{background:color-mix(in srgb, var(--c5) 18%, transparent);color:var(--c5)}
+.act-cal-bar.is-done{background:color-mix(in srgb, var(--em) 18%, transparent);color:var(--em700)}
+.act-cal-bar.is-run.is-on{background:color-mix(in srgb, var(--pr) 28%, transparent)}
+.act-cal-bar.is-wait.is-on{background:color-mix(in srgb, var(--c5) 28%, transparent)}
+.act-cal-bar.is-done.is-on{background:color-mix(in srgb, var(--em) 28%, transparent)}
+.act-cal-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px/1 var(--f)}
+.act-cal-tag{flex:none;font:500 12px/1 var(--f);opacity:.9}
+.act-cal-tag::before{content:'·';margin:0 3px 0 1px;font-weight:400;opacity:.55}
+.act-cal-bar.is-on{z-index:2;box-shadow:none}
+.act-cal-bar:focus,.act-cal-bar:focus-visible{outline:none;box-shadow:none}
+.act-cal-empty{font:400 13px/1.5 var(--f);color:var(--c6)}
+.act-cal-side{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 12px;min-width:0;max-width:100%}
+.act-remind-slot{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%}
+.act-remind-note{font:400 12px/1.4 var(--f);color:var(--c6);white-space:normal;overflow-wrap:anywhere}
+
+/* ═══ STAGE PROGRESS ═══ */
+.stage-bar-wrap{
+  display:flex;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap;
+}
+.stage-stat{
+  position:relative;display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:var(--r2);border:1px solid var(--c2);
+  background:var(--sf);cursor:pointer;transition:all .15s;flex:1;min-width:160px;
+}
+.stage-stat:hover{border-color:var(--pr200);box-shadow:var(--shadow-card-hover);transform:translateY(-1px)}
+.stage-stat-num{font:700 18px/1 var(--m);color:var(--c9)}
+.stage-stat-label{font:400 12px/1 var(--f);color:var(--c6)}
+.stage-stat-bar{height:4px;border-radius:2px;background:var(--c2);flex:1;min-width:40px;overflow:hidden}
+.stage-stat-bar-fill{height:100%;border-radius:2px;transition:width .3s}
+.stage-tooltip{
+  display:none;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  background:var(--c9);color:#FFF;border-radius:var(--r2);padding:12px 16px;
+  min-width:220px;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.2);
+  font:400 12px/1.6 var(--f);white-space:nowrap;
+}
+.stage-tooltip::before{
+  content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%) rotate(45deg);
+  width:12px;height:12px;background:var(--c9);
+}
+.stage-stat:hover .stage-tooltip{display:block}
+.stage-tooltip-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.stage-tooltip-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.stage-current{
+  position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:2px 4px 2px 4px;border:1px solid var(--c2);border-radius:var(--r2);
+  background:var(--sf);cursor:default;flex-shrink:0;white-space:nowrap;max-width:100%;
+}
+.stage-current-info{
+  display:flex;align-items:center;gap:8px;position:relative;min-width:0;
+  margin:0;padding:6px 8px;border:none;border-radius:var(--r1);
+  background:transparent;color:inherit;font:inherit;font-family:inherit;
+  cursor:pointer;text-align:left;white-space:nowrap;
+}
+.stage-current-info:hover{background:var(--c0)}
+.stage-current-info:focus{outline:none}
+.stage-current-info:focus-visible{box-shadow:inset 0 0 0 2px var(--pr)}
+.stage-current-sep{width:1px;height:14px;background:var(--c2);flex-shrink:0}
+.stage-current-stats{display:flex;align-items:center;gap:12px;padding:2px 0}
+.stage-current-stats .stat-num{font:700 14px/1 var(--f)}
+.stage-current-stats .stat-label{font:400 12px/1 var(--f);color:var(--c6)}
+.stage-mini-tag{
+  display:inline-flex;align-items:center;height:18px;margin-left:6px;padding:0 5px;border-radius:4px;
+  background:var(--c1);color:var(--c6);font:500 11px/1 var(--f);flex:none;
+}
+.act-status-v .stage-mini-tag{margin-left:0}
+.stage-mini-tag.is-auto{background:var(--pr50);color:var(--pr700)}
+.stage-remind-brief{font:400 12px/1 var(--f);color:var(--c6);flex-shrink:0}
+.stage-end-hint{
+  display:inline-flex;align-items:center;gap:0;flex-shrink:0;
+  font:400 12px/1 var(--f);color:var(--c6);
+}
+.stage-end-hint.is-auto{color:var(--c6)}
+.stage-mgmt{position:relative;display:inline-flex;align-items:center;flex-shrink:0}
+.stage-mgmt-menu{
+  position:absolute;top:calc(100% + 4px);left:auto;right:0;
+  background:var(--sf);border:1px solid var(--c3);border-radius:var(--r1);
+  box-shadow:0 6px 16px rgba(0,0,0,.08);z-index:220;padding:4px 0;
+  min-width:272px;max-width:min(360px, calc(100vw - 24px));
+  box-sizing:border-box;white-space:nowrap;
+}
+.stage-mgmt-title{
+  padding:8px 14px 4px;
+  font:600 12px/1 var(--f);
+  color:var(--c5);
+  cursor:default;
+  pointer-events:none;
+}
+.stage-mgmt-item.is-off{color:var(--c4)!important;cursor:not-allowed}
+.stage-mgmt-item:not(.is-off):hover{background:var(--c1)}
+.stage-mgmt-sep,.stage-mgmt-section + .stage-mgmt-section,.stage-mgmt-global{
+  border:0;border-top:1px solid var(--dv);
+}
+.stage-mgmt-sep{height:0;margin:4px 0;padding:0}
+.stage-mgmt-section + .stage-mgmt-section{margin-top:4px;padding-top:4px}
+.stage-mgmt-global{margin-top:4px;padding-top:4px}
+.act-cal-group-tabs{display:flex;align-items:center;gap:6px;margin:0;flex-wrap:wrap;justify-content:flex-end}
+.act-cal-group-tab{height:28px;padding:0 10px;border:1px solid var(--c2);border-radius:5px;background:var(--sf);color:var(--c6);font:500 11px/1 var(--f);cursor:pointer;white-space:nowrap;font-family:inherit}
+.act-cal-group-tab.on{border-color:var(--pr);background:var(--pr50);color:var(--pr)}
+.stage-mgmt-btn{
+  display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;
+  border:none;border-radius:var(--r1);background:transparent;color:var(--c6);
+  font:500 12px/1 var(--f);cursor:pointer;font-family:inherit;transition:background .12s,color .12s;
+}
+.stage-mgmt-btn:hover{background:var(--c1);color:var(--c8)}
+.stage-mgmt-btn svg{flex-shrink:0}
+.stage-combined-tip{
+  display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:200;
+  min-width:320px;padding:14px 16px;border-radius:var(--r2);
+  background:var(--sf);color:var(--c7);border:1px solid var(--c2);
+  box-shadow:0 10px 28px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.04);
+  font:400 12px/1.6 var(--f);white-space:nowrap;
+}
+.stage-combined-tip::before{
+  content:'';position:absolute;top:-6px;left:24px;
+  width:10px;height:10px;background:var(--sf);border-left:1px solid var(--c2);border-top:1px solid var(--c2);
+  transform:rotate(45deg);
+}
+.stage-combined-sec + .stage-combined-sec{margin-top:12px;padding-top:12px;border-top:1px solid var(--dv)}
+.stage-combined-title{font:600 13px/1 var(--f);color:var(--c9);margin-bottom:8px}
+.stage-combined-note{font:400 11px/1.4 var(--f);color:var(--c5);margin-bottom:10px}
+.stage-people-tip-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:3px 0;color:var(--c6)}
+.stage-people-tip-row + .stage-people-tip-row{border-top:1px solid var(--dv)}
+.stage-people-tip-val{font:600 13px/1 var(--m);color:var(--c9)}
+
+/* ═══ OPLOG FILTER ═══ */
+.oplog-type-group{margin-bottom:2px}
+.oplog-type-group-label{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 12px;font:500 13px/1 var(--f);color:var(--c8);cursor:pointer;
+  transition:background .1s;user-select:none;
+}
+.oplog-type-group-label:hover{background:var(--c1)}
+.oplog-type-group-label .arrow{
+  width:14px;height:14px;color:var(--c4);transition:transform .15s;flex-shrink:0;
+}
+.oplog-type-group-label .arrow.open{transform:rotate(90deg)}
+.oplog-type-item{
+  padding:6px 12px 6px 32px;font:400 13px/1 var(--f);color:var(--c7);
+  cursor:pointer;transition:background .1s;display:flex;align-items:center;gap:8px;
+}
+.oplog-type-item:hover{background:var(--c1)}
+.oplog-type-item.active{color:var(--pr);background:var(--pr50);font-weight:500}
+.oplog-type-item .dot{width:5px;height:5px;border-radius:50%;background:var(--c3);flex-shrink:0}
+.oplog-type-item.active .dot{background:var(--pr)}
+.oplog-tree-sep{height:1px;background:var(--dv);margin:4px 8px}
+</style>
+</head>
+<body>
+
+<!-- Navigation will be injected by navigation.js -->
+
+<script src="navigation.js?v=20261010-logo"></script>
+<script>
+// ═══ 图标集 ═══
+const I={
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+  chevR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+};
+
+// ═══ 状态常量 ═══
+const STATUS_MAP={
+  not_started:{label:'未进入执行',cls:'not-started'},
+  active:{label:'执行中',cls:'active'},
+  paused:{label:'已暂停',cls:'paused'},
+  ended_normal:{label:'已正常结束',cls:'ended-normal'},
+  ended_early:{label:'已提前终止',cls:'ended-early'},
+};
+
+const PLANS=['年度绩效方案 v2','半年度方案 v1','月度方案 v1','年度绩效方案 v1'];
+const CYCLES=[
+  {id:'annual',label:'年度考核',start:'2026/01/01',end:'2026/12/31'},
+  {id:'semi',label:'半年度考核',start:'2026/01/01',end:'2026/06/30'},
+  {id:'q1',label:'Q1季度考核',start:'2026/01/01',end:'2026/03/31'},
+  {id:'q2',label:'Q2季度考核',start:'2026/04/01',end:'2026/06/30'},
+  {id:'q3',label:'Q3季度考核',start:'2026/07/01',end:'2026/09/30'},
+  {id:'q4',label:'Q4季度考核',start:'2026/10/01',end:'2026/12/31'},
+  {id:'mar',label:'3月月度考核',start:'2026/03/01',end:'2026/03/31'},
+  {id:'apr',label:'4月月度考核',start:'2026/04/01',end:'2026/04/30'},
+  {id:'may',label:'5月月度考核',start:'2026/05/01',end:'2026/05/31'},
+  {id:'jun',label:'6月月度考核',start:'2026/06/01',end:'2026/06/30'},
+];
+
+// ═══ 模拟数据 ═══
+let ACTIVITIES=[
+  {id:1,name:'2026年Q2标准季度考核方案',schemeType:'季度',schemeName:'标准季度考核方案',cycle:'2026年Q2（2026/04/01 - 2026/06/30）',cycleId:'c2',creationSource:'auto',currentStage:'结果确认',stageStatus:'处理中',stageProgress:'5/5',anomalyCount:3,dynamicAssessment:'locked',empCount:128,status:'active',admins:['王总监','赵敏'],admin:'王总监',description:'标准季度考核',creator:'系统自动',createTime:'2026/04/01 00:00',updater:'王总监',updateTime:'2026/06/20 14:30'},
+  {id:2,name:'2026年Q3标准季度考核方案',schemeType:'季度',schemeName:'标准季度考核方案',cycle:'2026年Q3（2026/07/01 - 2026/09/30）',cycleId:'c3',creationSource:'auto',currentStage:'',stageStatus:'',stageProgress:'0/5',anomalyCount:0,dynamicAssessment:'locked',empCount:0,status:'not_started',admins:['王总监','赵敏'],admin:'王总监',description:'标准季度考核待启动',creator:'系统自动',createTime:'2026/07/01 00:00',updater:'系统自动',updateTime:'2026/07/01 00:00'},
+  {id:3,name:'2026年Q1标准季度考核方案',schemeType:'季度',schemeName:'标准季度考核方案',cycle:'2026年Q1（2026/01/01 - 2026/03/31）',cycleId:'c1',creationSource:'auto',currentStage:'结果确认',stageStatus:'已结束',stageProgress:'5/5',anomalyCount:0,dynamicAssessment:'locked',empCount:96,status:'ended_normal',admins:['王总监','赵敏'],admin:'王总监',description:'Q1季度考核已正常结束',creator:'系统自动',createTime:'2026/01/01 00:00',updater:'系统自动',updateTime:'2026/04/10 09:00'},
+  {id:4,name:'2025年度绩效方案 v1',schemeType:'年度',schemeName:'年度绩效方案 v1',cycle:'2025年度（2025/01/01 - 2025/12/31）',cycleId:'c7',creationSource:'auto',currentStage:'结果确认',stageStatus:'已结束',stageProgress:'5/5',anomalyCount:0,dynamicAssessment:'locked',empCount:210,status:'ended_normal',admins:['刘VP','王总监'],admin:'刘VP',description:'2025年度考核已正常结束',creator:'系统自动',createTime:'2025/01/01 00:00',updater:'刘VP',updateTime:'2026/01/15 17:00'},
+  {id:5,name:'2026年6月员工月度绩效考核',schemeType:'月度',schemeName:'员工月度绩效考核',cycle:'2026年6月（2026/06/01 - 2026/06/30）',cycleId:'c11',creationSource:'auto',autoCreate:true,splitByGroup:false,timeGrain:'node',currentStage:'绩效考核',currentNode:'直接上级评分',stageStatus:'处理中',stageProgress:'2/4',anomalyCount:1,dynamicAssessment:'dynamic',empCount:45,status:'active',admins:['赵敏'],admin:'赵敏',description:'月度考核进行中',creator:'系统自动',createTime:'2026/06/01 00:00',updater:'赵敏',updateTime:'2026/06/15 10:00',forceEnd:{mode:'grade',grade:'符合预期-'}},
+  {id:6,name:'2026年7月员工月度绩效考核',schemeType:'月度',schemeName:'员工月度绩效考核',cycle:'2026年7月（2026/07/01 - 2026/07/31）',cycleId:'c12',creationSource:'auto',currentStage:'',stageStatus:'',stageProgress:'0/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:0,status:'not_started',admins:['赵敏'],admin:'赵敏',description:'月度考核待启动',creator:'系统自动',createTime:'2026/07/01 00:00',updater:'系统自动',updateTime:'2026/07/01 00:00'},
+  {id:7,name:'2026年H1半年度考核方案',schemeType:'半年度',schemeName:'半年度考核方案',cycle:'2026年H1（2026/01/01 - 2026/06/30）',cycleId:'c5',creationSource:'auto',autoCreate:true,splitByGroup:false,timeGrain:'stage',currentStage:'结果审定',stageStatus:'处理中',stageProgress:'4/5',anomalyCount:2,dynamicAssessment:'locked',empCount:85,status:'active',admins:['王总监','刘VP','赵敏'],admin:'王总监',description:'半年度考核进行中',creator:'系统自动',createTime:'2026/01/01 00:00',updater:'王总监',updateTime:'2026/06/25 16:00'},
+  {id:8,name:'2026年5月员工月度绩效考核',schemeType:'月度',schemeName:'员工月度绩效考核',cycle:'2026年5月（2026/05/01 - 2026/05/31）',cycleId:'c10',creationSource:'auto',currentStage:'结果确认',stageStatus:'已暂停',stageProgress:'5/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:42,status:'paused',admins:['赵敏'],admin:'赵敏',description:'月度考核已暂停',creator:'系统自动',createTime:'2026/05/01 00:00',updater:'赵敏',updateTime:'2026/05/28 11:00'},
+  {id:9,name:'2026年4月员工月度绩效考核',schemeType:'月度',schemeName:'员工月度绩效考核',cycle:'2026年4月（2026/04/01 - 2026/04/30）',cycleId:'c9',creationSource:'auto',currentStage:'结果确认',stageStatus:'已结束',stageProgress:'5/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:40,status:'ended_normal',admins:['赵敏'],admin:'赵敏',description:'月度考核已结束',creator:'系统自动',createTime:'2026/04/01 00:00',updater:'系统自动',updateTime:'2026/05/05 09:00'},
+  {id:10,name:'仓储部补录考核',schemeType:'季度',schemeName:'仓储特殊考核方案',cycle:'2026年Q2（2026/04/01 - 2026/06/30）',cycleId:'c2',creationSource:'manual',autoCreate:false,splitByGroup:true,timeGrain:'node',hasInventory:true,currentStage:'目标制定',stageStatus:'处理中',stageProgress:'1/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:12,status:'active',admins:['赵敏'],admin:'赵敏',description:'仓储部补录',creator:'赵敏（SSC）',createTime:'2026/05/15',updater:'赵敏（SSC）',updateTime:'2026/06/18 09:00',forceEnd:{mode:'next'},groupStates:[{id:'g1',name:'默认考核组',currentStage:'目标制定',currentNode:'员工填写目标',timeGrain:'node',stageStatus:'处理中',forceEnd:{mode:'next'}},{id:'g2',name:'仓储特殊组',currentStage:'绩效考核',currentNode:'员工自评',timeGrain:'node',stageStatus:'处理中',forceEnd:{mode:'skip'}}]},
+  {id:11,name:'新员工转正考核',schemeType:'月度',schemeName:'试用期考核方案',cycle:'2026年7月（2026/07/01 - 2026/07/31）',cycleId:'c12',creationSource:'manual',currentStage:'',stageStatus:'',stageProgress:'0/5',anomalyCount:0,dynamicAssessment:'dynamic',empCount:3,status:'not_started',admins:['赵敏'],admin:'赵敏',description:'新入职员工转正考核',creator:'赵敏（SSC）',createTime:'2026/07/01 09:00',updater:'赵敏（SSC）',updateTime:'2026/07/01 09:00'},
+  {id:12,name:'2025年补录考核',schemeType:'年度',schemeName:'年度绩效方案 v1',cycle:'2025年度（2025/01/01 - 2025/12/31）',cycleId:'c7',creationSource:'manual',currentStage:'结果确认',stageStatus:'已终止',stageProgress:'5/5',anomalyCount:0,dynamicAssessment:'locked',empCount:5,status:'ended_early',admins:['王总监'],admin:'王总监',description:'补录活动因数据口径异常提前终止',creator:'王总监（SSC）',createTime:'2025/12/20 10:00',updater:'王总监（SSC）',updateTime:'2026/01/10 16:00'}
+];
+ACTIVITIES.forEach(function(a){
+  a.plan=a.schemeName;
+  if(!a.region) a.region='国内';
+});
+[5,7,11].forEach(function(id){
+  var overseas=ACTIVITIES.find(function(a){return a.id===id;});
+  if(overseas) overseas.region='海外';
+});
+
+const STAGE_ORDER=['目标制定','绩效面谈','绩效考核','结果审定','结果确认'];
+const PARTICIPANT_STAGE_STATUSES=['未开始','进行中','已暂停','已完成','已终止','导入完成','流程开启中'];
+const EXCEPTION_STATUSES=['正常考核','终止考核','无需考核'];
+const STAGE_SHORT_NAMES={
+  '目标制定':'目标','绩效面谈':'面谈','绩效考核':'考核','结果审定':'审定','结果确认':'确认'
+};
+
+const HANDLER_LIST=[
+  '李四（技术部经理）','王五（产品部经理）','赵六（HRBP）',
+  '孙七（审定委员会）','周八（SSC绩效专员）','郑十一（市场部总监）',
+  '吴九（财务总监）','郑十二（运营总监）'
+];
+
+const GROUP_LIST=['默认考核组','仓储特殊组','管理层组'];
+const PARTICIPANT_GROUPS=['默认组','员工组','管理层组'];
+const PARTICIPANT_CANDIDATES=[
+  {name:'张三',emp:'EMP001',dept:'技术部',assessmentGroup:'默认组'},
+  {name:'许十六',emp:'EMP016',dept:'技术部',assessmentGroup:'默认组'},
+  {name:'陈十一',emp:'EMP008',dept:'运营部',assessmentGroup:'员工组'},
+  {name:'彭十七',emp:'EMP017',dept:'市场部',assessmentGroup:'员工组'},
+  {name:'蒋十八',emp:'EMP018',dept:'运营部',assessmentGroup:'员工组'},
+  {name:'王五',emp:'EMP003',dept:'技术部',assessmentGroup:'管理层组'},
+  {name:'方总监',emp:'EMP019',dept:'财务部',assessmentGroup:'管理层组'}
+];
+
+const ADMIN_LIST=[
+  {id:'EMP0088',name:'Kim（HRBP经理）'},
+  {id:'EMP0012',name:'张经理（COE负责人）'},
+  {id:'EMP0025',name:'李HR（HRBP）'},
+  {id:'EMP0036',name:'王管理（部门总监）'},
+  {id:'EMP0047',name:'赵HR（SSC专员）'},
+  {id:'EMP0058',name:'陈主管（财务部）'},
+  {id:'EMP0069',name:'周经理（技术部）'},
+];
+
+const SCHEME_ADMINS={
+  '年度绩效方案 v2': ['EMP0088'],
+  '半年度方案 v1': ['EMP0012', 'EMP0025'],
+  '月度方案 v1': ['EMP0036'],
+  '年度绩效方案 v1': ['EMP0088', 'EMP0012'],
+};
+
+// ═══ 状态 ═══
+let filter={search:'',status:''};
+let modalState={type:null,data:null};
+let selectedIds=new Set();
+let oplogFilter={type:'',search:''};
+let oplogTreeExpanded={};
+
+// Confirm dialog
+let cfmOpen=false,cfmTitle='',cfmMsg='',cfmOnConfirm=null;
+function showConfirm(title,msg,onConfirm){cfmOpen=true;cfmTitle=title;cfmMsg=msg;cfmOnConfirm=onConfirm;renderAll();}
+function closeConfirm(){cfmOpen=false;cfmOnConfirm=null;renderAll();}
+function doConfirm(){if(cfmOnConfirm)cfmOnConfirm();cfmOpen=false;cfmOnConfirm=null;renderAll();}
+
+// ═══ 渲染主入口 ═══
+function renderAll(){
+  renderApp();
+}
+
+function getFiltered(){
+  return ACTIVITIES.filter(a=>{
+    if(filter.search && !a.name.toLowerCase().includes(filter.search.toLowerCase())) return false;
+    if(filter.status && a.status!==filter.status) return false;
+    return true;
+  });
+}
+
+const EMPLOYEE_LIST = [
+  // ═══ 1. 目标制定 ═══
+  // 1.1 未开启 — 只有「手动开启」操作
+  {name:'刘十二',emp:'EMP009',dept:'技术部',handler:'-',node:1,nodeName:'目标制定',status:'未开始',exception:'未开启',exceptionCls:'color:var(--ac700);background:var(--ac50)',totalScore:null,grade:'-',approveGrade:'-',confirmStatus:'-',updateTime:'-'},
+  // 1.2 目标制定中(正常) — 催办/转交/暂停/终止
+  {name:'李四',emp:'EMP002',dept:'产品部',handler:'王五',node:1,nodeName:'目标制定',status:'进行中',exception:'-',exceptionCls:'',totalScore:null,grade:'-',approveGrade:'-',confirmStatus:'-',updateTime:'2025-05-20 14:20'},
+  // 1.3 目标制定中(异常-终止考核)
+  {name:'孙七',emp:'EMP005',dept:'技术部',handler:'李四',node:1,nodeName:'目标制定',status:'进行中',exception:'终止考核',exceptionCls:'color:var(--ro);background:var(--ro50)',totalScore:null,grade:'-',approveGrade:'-',confirmStatus:'-',updateTime:'2025-05-18 11:30'},
+  // ═══ 2. 绩效考核 ═══
+  // 2.1 绩效考核中(正常) — 催办/转交/暂停/终止
+  {name:'钱十',emp:'EMP007',dept:'市场部',handler:'郑十一',node:2,nodeName:'绩效考核',status:'进行中',exception:'-',exceptionCls:'',totalScore:55,grade:'低于预期',approveGrade:'-',confirmStatus:'-',updateTime:'2025-05-23 09:50'},
+  // 2.2 绩效考核中(异常-无需考核)
+  {name:'张三',emp:'EMP001',dept:'技术部',handler:'李四',node:2,nodeName:'绩效考核',status:'进行中',exception:'无需考核',exceptionCls:'color:var(--c6);background:var(--c1)',totalScore:82,grade:'超出预期',approveGrade:'-',confirmStatus:'-',updateTime:'2025-05-23 16:30'},
+  // ═══ 3. 结果审定 ═══
+  // 3.1 审定中(正常) — 催办/转交/暂停/终止
+  {name:'王五',emp:'EMP003',dept:'技术部',handler:'李四',node:3,nodeName:'结果审定',status:'进行中',exception:'-',exceptionCls:'',totalScore:73,grade:'符合预期',approveGrade:'-',confirmStatus:'-',updateTime:'2025-05-23 10:15'},
+  // 3.2 审定中 — 催办/转交/暂停/终止
+  {name:'赵六',emp:'EMP004',dept:'设计部',handler:'孙七',node:3,nodeName:'结果审定',status:'进行中',exception:'-',exceptionCls:'',totalScore:68,grade:'符合预期-',approveGrade:'-',confirmStatus:'-',updateTime:'2025-05-21 09:40'},
+  // ═══ 4. 结果确认 ═══
+  // 4.1 确认中(正常) — 催办/转交/暂停/终止
+  {name:'周八',emp:'EMP006',dept:'人力资源部',handler:'吴九',node:4,nodeName:'结果确认',status:'进行中',exception:'-',exceptionCls:'',totalScore:71,grade:'符合预期',approveGrade:'符合预期-',confirmStatus:'-',updateTime:'2025-05-22 15:10'},
+  // 4.2 确认中(已暂停) — 继续/终止
+  {name:'吴九',emp:'EMP010',dept:'财务部',handler:'郑十二',node:4,nodeName:'结果确认',status:'已暂停',exception:'-',exceptionCls:'',totalScore:85,grade:'超出预期',approveGrade:'超出预期',confirmStatus:'-',updateTime:'2025-05-21 11:00'},
+  // 4.3 确认中(已确认) — 无操作，进入下一环节
+  {name:'林十三',emp:'EMP012',dept:'技术部',handler:'-',node:4,nodeName:'结果确认',status:'已完成',exception:'-',exceptionCls:'',totalScore:88,grade:'超出预期',approveGrade:'超出预期',confirmStatus:'已确认',updateTime:'2025-05-22 09:30'},
+  // 4.4 员工已申诉 — 不可逆终态，HRBP 只读
+  {name:'蒋十四',emp:'EMP013',dept:'市场部',handler:'-',node:4,nodeName:'已申诉',status:'已完成',exception:'-',exceptionCls:'',totalScore:72,grade:'符合预期',approveGrade:'符合预期',confirmStatus:'已申诉',updateTime:'2025-05-23 14:20'},
+  // 4.5 方案强制结束 — 不补造确认或申诉记录
+  {name:'韩十五',emp:'EMP014',dept:'产品部',handler:'系统',node:4,nodeName:'系统强制结束',status:'已完成',exception:'-',exceptionCls:'',totalScore:79,grade:'符合预期',approveGrade:'符合预期',confirmStatus:'系统强制结束',updateTime:'2025-05-24 00:00'},
+  // ═══ 5. 绩效面谈 ═══
+  // 5.1 绩效面谈中(正常) — 催办/转交/暂停/终止
+  {name:'陈十一',emp:'EMP008',dept:'运营部',handler:'郑十二',node:5,nodeName:'绩效面谈',status:'进行中',exception:'-',exceptionCls:'',totalScore:78,grade:'符合预期',approveGrade:'符合预期',confirmStatus:'-',updateTime:'2025-05-20 17:20'},
+  // ═══ 6. 全部已完成 ═══
+  // 6.1 全部已完成 — 无操作
+  {name:'郑十二',emp:'EMP011',dept:'运营部',handler:'-',node:5,nodeName:'绩效面谈',status:'已完成',exception:'-',exceptionCls:'',totalScore:92,grade:'远超预期',approveGrade:'超出预期',confirmStatus:'已确认',updateTime:'2025-05-19 09:00'},
+];
+
+// 当前活动处于唯一的全局业务环节“结果确认”。个人差异只体现在该环节内的流程节点。
+// importCompletedStages 仅记录可导入的业务环节：目标制定/绩效考核/结果审定/绩效面谈；结果确认不可导入。
+// 列表枚举：目标制定/面谈/考核/审定=未开始|进行中|已完成；绩效结果确认=未开始|进行中|已确认|已申诉。
+// forceEnded / confirmAppealPending 仅供人员详情内部事实，不进入列表字段枚举。
+const PERSONAL_FLOW_STATE={
+  EMP009:{flowNode:'待员工处理',status:'未开始',handler:'-',confirmStatus:'未开始',goalApproval:'未开始',interviewStatus:'未开始',evalStatus:'未开始',reviewStatus:'未开始',importCompletedStages:[]},
+  EMP002:{flowNode:'员工确认',status:'进行中',handler:'李四',confirmStatus:'未开始',goalApproval:'进行中',goalNode:'员工填写目标',interviewStatus:'未开始',evalStatus:'未开始',reviewStatus:'未开始',importCompletedStages:[]},
+  EMP005:{flowNode:'员工确认',status:'已终止',handler:'孙七',exception:'终止考核',confirmStatus:'未开始',forceEnded:true,forceEndAt:'stage',forceEndStage:'目标制定',goalApproval:'已终止',goalNode:'直接上级审批',interviewStatus:'未开始',evalStatus:'未开始',reviewStatus:'未开始',importCompletedStages:[]},
+  EMP007:{flowNode:'待员工处理',status:'进行中',handler:'-',confirmStatus:'未开始',goalApproval:'已完成',interviewStatus:'未开始',evalStatus:'进行中',evalNode:'员工自评',reviewStatus:'未开始',importCompletedStages:['目标制定']},
+  EMP001:{flowNode:'员工确认',status:'进行中',handler:'张三',exception:'无需考核',confirmStatus:'未开始',goalApproval:'已完成',interviewStatus:'未开始',evalStatus:'进行中',evalNode:'直接上级评分',reviewStatus:'未开始',importCompletedStages:[]},
+  EMP003:{flowNode:'申诉提交',status:'进行中',handler:'王五',confirmStatus:'进行中',confirmAppealPending:true,goalApproval:'已完成',interviewStatus:'未开始',evalStatus:'已完成',reviewStatus:'进行中',importCompletedStages:[]},
+  EMP004:{flowNode:'申诉提交',status:'进行中',handler:'赵六',confirmStatus:'进行中',confirmAppealPending:true,goalApproval:'已完成',interviewStatus:'未开始',evalStatus:'已完成',reviewStatus:'进行中',importCompletedStages:[]},
+  EMP006:{flowNode:'员工确认',status:'进行中',handler:'周八',confirmStatus:'进行中',goalApproval:'已完成',interviewStatus:'未开始',evalStatus:'已完成',reviewStatus:'已完成',importCompletedStages:[]},
+  EMP010:{flowNode:'员工确认',status:'已暂停',handler:'吴九',confirmStatus:'进行中',goalApproval:'已完成',interviewStatus:'未开始',evalStatus:'已完成',reviewStatus:'已完成',importCompletedStages:[]},
+  EMP012:{flowNode:'已确认',status:'已完成',handler:'-',confirmStatus:'已确认',goalApproval:'已完成',interviewStatus:'未开始',evalStatus:'已完成',reviewStatus:'已完成',importCompletedStages:[]},
+  EMP013:{flowNode:'已申诉',status:'已完成',handler:'-',confirmStatus:'已申诉',goalApproval:'已完成',interviewStatus:'未开始',evalStatus:'已完成',reviewStatus:'已完成',importCompletedStages:[]},
+  EMP014:{flowNode:'系统强制结束',status:'已终止',handler:'系统',confirmStatus:'未开始',forceEnded:true,forceEndAt:'node',forceEndStage:'目标制定',forceEndNode:'员工填写目标',goalApproval:'已终止',interviewStatus:'未开始',evalStatus:'未开始',reviewStatus:'未开始',importCompletedStages:[]},
+  EMP008:{flowNode:'员工确认',status:'进行中',handler:'陈十一',confirmStatus:'未开始',goalApproval:'已完成',interviewStatus:'进行中',interviewNode:'员工填写面谈记录',evalStatus:'已完成',reviewStatus:'已完成',importCompletedStages:[]},
+  EMP011:{flowNode:'已确认',status:'已完成',handler:'-',confirmStatus:'已确认',goalApproval:'已完成',interviewStatus:'已完成',evalStatus:'已完成',reviewStatus:'已完成',importCompletedStages:[]},
+};
+function normalizeGoalStatus(v){
+  if(v==='制定中')return '进行中';
+  if(v==='已生效')return '已完成';
+  if(v==='未开始'||v==='进行中'||v==='已完成')return v;
+  return '未开始';
+}
+function normalizeConfirmStatus(v){
+  if(v==='申诉处理中')return '进行中';
+  if(v==='系统强制结束')return '未开始';
+  if(v==='未开始'||v==='进行中'||v==='已确认'||v==='已申诉')return v;
+  return '未开始';
+}
+function normalizeStageStatus(v){
+  if(v==='未开始'||v==='进行中'||v==='已完成')return v;
+  return '未开始';
+}
+function hasImportCompletedForStage(emp,stage){
+  if(!stage||stage==='结果确认')return false;
+  return (emp.importCompletedStages||[]).indexOf(stage)>=0;
+}
+var ACTIVITY_NODE_NAMES={
+  '目标制定':['员工填写目标','间接上级审批','直接上级审批'],
+  '绩效面谈':['员工填写面谈记录','上级审批'],
+  '绩效考核':['员工自评','直接上级评分','隔级上级评分'],
+  '结果审定':['直接上级评级','间接上级评级','HRBP审批'],
+  '结果确认':['员工确认']
+};
+function parseActivityCycle(a){
+  var m=String(a&&a.cycle||'').match(/(\d{4})\/(\d{2})\/(\d{2})\s*-\s*(\d{4})\/(\d{2})\/(\d{2})/);
+  if(!m) return {start:new Date(2026,5,1).getTime(), end:new Date(2026,5,30).getTime()};
+  return {start:new Date(+m[1], +m[2]-1, +m[3]).getTime(), end:new Date(+m[4], +m[5]-1, +m[6]).getTime()};
+}
+function formatActivityClock(ms, hour){
+  var d=new Date(ms);
+  var p=function(n){return String(n).padStart(2,'0');};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(hour)+':00';
+}
+function activityMonthAnchor(a){
+  var range=parseActivityCycle(a);
+  var d=new Date(range.start);
+  var y=d.getFullYear(), mo=d.getMonth();
+  return {y:y, mo:mo, last:new Date(y, mo+1, 0).getDate()};
+}
+/** 节点按原顺序排进周期开始的那一个月。上一段 18:00 结束后，下一段从后一天 09:00 开始。 */
+function activityNodeDayRanges(count, lastDay){
+  var ranges=[];
+  var i;
+  if(count<=lastDay){
+    var base=Math.floor(lastDay/count);
+    var extra=lastDay%count;
+    var day=1;
+    for(i=0;i<count;i++){
+      var len=base+(i<extra?1:0);
+      ranges.push({start:day, end:day+len-1, startHour:9, endHour:18});
+      day+=len;
+    }
+    return ranges;
+  }
+  var pairs=[[9,12],[13,15],[16,18]];
+  for(i=0;i<count;i++){
+    var pair=pairs[i%pairs.length];
+    var d=Math.min(lastDay, i+1);
+    var prev=ranges[ranges.length-1];
+    var startHour=pair[0], endHour=pair[1];
+    if(prev&&prev.end===d&&startHour<=prev.endHour){
+      startHour=Math.min(17, prev.endHour+1);
+      endHour=Math.min(18, Math.max(startHour+1, endHour));
+    }
+    ranges.push({start:d, end:d, startHour:startHour, endHour:endHour});
+  }
+  return ranges;
+}
+function activityAutoOn(a){
+  if(!a) return false;
+  if(typeof a.autoCreate==='boolean') return a.autoCreate;
+  return a.creationSource==='auto';
+}
+function isActivitySplit(a){
+  return !!(a&&a.splitByGroup&&a.groupStates&&a.groupStates.length);
+}
+function getActivityGroupStates(a){
+  if(isActivitySplit(a)) return a.groupStates;
+  return [{
+    id:'all',
+    name:'',
+    currentStage:a&&a.currentStage||'',
+    currentNode:a&&a.currentNode||'',
+    timeGrain:(a&&a.timeGrain)||'node',
+    stageStatus:a&&a.stageStatus||'',
+    forceEnd:a&&a.forceEnd||{mode:'next'}
+  }];
+}
+function getActivityGroupState(a, groupId){
+  var list=getActivityGroupStates(a);
+  if(groupId){
+    var found=list.filter(function(g){return g.id===groupId;})[0];
+    if(found) return found;
+  }
+  return list[0];
+}
+function activityCurrentLabel(a){
+  if(isActivitySplit(a)){
+    var names=[];
+    getActivityGroupStates(a).forEach(function(g){
+      if(g.currentStage&&names.indexOf(g.currentStage)<0) names.push(g.currentStage);
+    });
+    return names.join('/')||'未开启';
+  }
+  var g=getActivityGroupState(a);
+  if(activityStageTimeGrain(g.currentStage,g)==='node'&&g.currentNode) return (g.currentStage||'')+' · '+g.currentNode;
+  return g.currentStage||'未开启';
+}
+function formatForceEndText(fe){
+  fe=fe||{mode:'next'};
+  if(fe.mode==='skip') return '结束流程，跳过后续所有环节';
+  if(fe.mode==='grade') return '结束流程，跳过后续所有环节，并默认结果等级 '+(fe.grade||fe.perfGrade||'—');
+  if(fe.mode==='adjust') return '结束流程，跳过后续所有环节，结果等级默认当前调整等级';
+  return '结束流程，进入下一环节';
+}
+function activityStageNodeNames(stageName){
+  return ACTIVITY_NODE_NAMES[stageName]||[stageName];
+}
+function stageAllowsNodeTimeByName(name){
+  return name==='目标制定'||name==='绩效考核'||name==='绩效面谈';
+}
+function activityStageTimeGrain(stageName, group){
+  if(!stageAllowsNodeTimeByName(stageName)) return 'stage';
+  var g=group||{};
+  return g.timeGrain==='stage'?'stage':'node';
+}
+var NODE_SHORT_NAMES={
+  '员工填写目标':'员工填写',
+  '间接上级审批':'间接上级审',
+  '直接上级审批':'直接上级审',
+  '员工填写面谈记录':'员工填写',
+  '上级审批':'上级审批',
+  '员工自评':'员工自评',
+  '直接上级评分':'直接上级评',
+  '隔级上级评分':'隔级上级评'
+};
+function shortNodeName(name){
+  if(!name) return '';
+  if(NODE_SHORT_NAMES[name]) return NODE_SHORT_NAMES[name];
+  return String(name).replace(/目标$/,'').replace(/评分$/,'评').replace(/记录$/,'').replace(/审批$/,'审');
+}
+function shortGroupName(name){
+  if(!name) return '';
+  if(name==='默认考核组') return '默认组';
+  if(name==='仓储特殊组') return '仓储组';
+  return String(name).replace(/考核组$/,'组');
+}
+function matchEmpActivityGroup(a, emp){
+  var list=getActivityGroupStates(a);
+  if(!isActivitySplit(a)) return list[0];
+  var empG=typeof getEmpGroup==='function'?getEmpGroup(emp):'';
+  if(empG==='默认组'||empG==='默认考核组'){
+    return list.filter(function(g){return g.id==='g1'||/默认/.test(g.name||'');})[0]||list[0];
+  }
+  return list.filter(function(g){return g.id!=='g1'&&!/默认/.test(g.name||'');})[0]||list[list.length-1];
+}
+function getEmpStageNodeLine(emp, a, stage){
+  if(!a||!stage) return {line:'',title:''};
+  var status=getStageDetailStatus(emp,a,stage);
+  if(status!=='进行中') return {line:'',title:''};
+  var g=matchEmpActivityGroup(a, emp);
+  if(activityStageTimeGrain(stage,g)!=='node') return {line:'',title:''};
+  var field=stage==='目标制定'?emp.goalApproval:stage==='绩效考核'?emp.evalStatus:stage==='绩效面谈'?emp.interviewStatus:'';
+  if(field==='未开始'||field==='已完成') return {line:'',title:''};
+  var node=stage==='目标制定'?emp.goalNode:stage==='绩效考核'?emp.evalNode:stage==='绩效面谈'?emp.interviewNode:'';
+  if(!node && field==='进行中' && stage===(g.currentStage||a.currentStage)) node=g.currentNode||a.currentNode||'';
+  if(!node) return {line:'',title:'',stage:''};
+  return {line:shortNodeName(node), title:node, stage:stage};
+}
+function activityStageNodeHint(a, stage, status){
+  if(status!=='进行中'||!stageAllowsNodeTimeByName(stage)) return {line:'',title:''};
+  var groups=getActivityGroupStates(a);
+  var inProg=groups.filter(function(g){
+    return g.currentStage===stage && activityStageTimeGrain(stage,g)==='node' && g.currentNode;
+  });
+  if(!inProg.length) return {line:'',title:''};
+  if(inProg.length===1){
+    var g=inProg[0];
+    var line=(groups.length>1 && g.name)?(shortGroupName(g.name)+' '+shortNodeName(g.currentNode)):shortNodeName(g.currentNode);
+    return {line:line, title:(g.name?g.name+' ':'')+g.currentNode};
+  }
+  return {
+    line:inProg.length+'组进行中',
+    title:inProg.map(function(g){return (g.name||'默认组')+' '+g.currentNode;}).join('；')
+  };
+}
+function activityCurrentNodeIndex(g){
+  var names=activityStageNodeNames(g&&g.currentStage);
+  var ni=g&&g.currentNode?names.indexOf(g.currentNode):0;
+  return ni<0?0:ni;
+}
+function buildActivityStages(a, group){
+  var order=getActivityStageOrder(a);
+  var month=activityMonthAnchor(a);
+  var g=group||getActivityGroupState(a);
+  var auto=activityAutoOn(a);
+  var flatCount=0;
+  order.forEach(function(name){ flatCount+=(ACTIVITY_NODE_NAMES[name]||[name]).length; });
+  var dayRanges=activityNodeDayRanges(Math.max(1, flatCount), month.last);
+  var cursor=0;
+  return order.map(function(name){
+    var names=ACTIVITY_NODE_NAMES[name]||[name];
+    var nodes=names.map(function(nodeName){
+      var slot=dayRanges[cursor++]||dayRanges[dayRanges.length-1];
+      var startMs=new Date(month.y, month.mo, slot.start).getTime();
+      var endMs=new Date(month.y, month.mo, slot.end).getTime();
+      return {name:nodeName, start:formatActivityClock(startMs, slot.startHour), end:formatActivityClock(endMs, slot.endHour)};
+    });
+    var grain=activityStageTimeGrain(name, g);
+    if(grain==='stage'&&nodes.length){
+      nodes=[{name:name, start:nodes[0].start, end:nodes[nodes.length-1].end}];
+    }
+    return {name:name, startAuto:auto, endAuto:auto, timeGrain:grain, nodes:nodes};
+  });
+}
+function activityTimeModeLabel(isAuto){
+  return isAuto?'自动':'手动';
+}
+function clockWithRef(text, isAuto){
+  return text+' '+activityTimeModeLabel(isAuto);
+}
+/** 当前环节起止：时间来自节点月历，短标记只区分自动 / 手动。 */
+function getStageClock(a){
+  if(!a||!a.currentStage) return null;
+  var cur=buildActivityStages(a).filter(function(s){return s.name===a.currentStage;})[0];
+  if(!cur||!cur.nodes.length) return null;
+  return {
+    start:cur.nodes[0].start,
+    end:cur.nodes[cur.nodes.length-1].end,
+    startAuto:!!cur.startAuto,
+    endAuto:!!cur.endAuto
+  };
+}
+function parseActivityClockMs(text){
+  var m=String(text||'').match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+  if(!m) return null;
+  return new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], 0, 0).getTime();
+}
+/** 演示上的「现在」：当前环节开始当天中午；开始已到或已过中午，则取开始后 1 小时。不用电脑今天。 */
+function activityDemoNow(startMs){
+  var d=new Date(startMs);
+  var noon=new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0, 0).getTime();
+  if(startMs<noon) return noon;
+  return startMs+60*60*1000;
+}
+function formatNextExecWhen(ms){
+  var d=new Date(ms);
+  var p=function(n){return String(n).padStart(2,'0');};
+  return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function nextRemindAfter(nowMs, nodeEndMs, cfg){
+  if(!cfg||!cfg.enabled||nodeEndMs==null) return null;
+  var end=new Date(nodeEndMs);
+  var endKey=end.getFullYear()*10000+(end.getMonth()+1)*100+end.getDate();
+  var day=new Date(nowMs);
+  day.setHours(0,0,0,0);
+  var last=new Date(end.getFullYear(), end.getMonth(), end.getDate()).getTime();
+  var guard=0;
+  while(day.getTime()<=last&&guard<400){
+    guard++;
+    var key=day.getFullYear()*10000+(day.getMonth()+1)*100+day.getDate();
+    var times=key===endKey?(cfg.endOn?cfg.endTimes:[]):(cfg.dayOn?cfg.times:[]);
+    for(var i=0;i<(times||[]).length;i++){
+      var parts=String(times[i]).split(':');
+      var ms=new Date(day.getFullYear(), day.getMonth(), day.getDate(), +parts[0]||0, +parts[1]||0, 0, 0).getTime();
+      if(ms>nowMs) return ms;
+    }
+    day.setDate(day.getDate()+1);
+  }
+  return null;
+}
+/** 横幅只显示下一次执行：当前节点开始（未到）、当前节点结束、下一次催办，取「现在」之后最早的一个。 */
+function getNextExecBrief(a){
+  if(!a||!a.currentStage) return null;
+  var closed=a.stageStatus==='已结束'||a.stageStatus==='已完成'||a.stageStatus==='已终止'||a.status==='ended_normal'||a.status==='ended_early';
+  if(closed) return null;
+  var stages=buildActivityStages(a);
+  var si=getActivityStageOrder(a).indexOf(a.currentStage);
+  var st=si>=0?stages[si]:null;
+  var node=st&&st.nodes&&st.nodes[0];
+  if(!node) return null;
+  var startMs=parseActivityClockMs(node.start);
+  var endMs=parseActivityClockMs(node.end);
+  if(startMs==null) return null;
+  var now=activityDemoNow(startMs);
+  var cands=[];
+  if(startMs>now) cands.push({ms:startMs, auto:!!st.startAuto});
+  if(endMs!=null&&endMs>now) cands.push({ms:endMs, auto:!!st.endAuto});
+  var remind=nextRemindAfter(now, endMs, readSchemeAutoRemind());
+  if(remind!=null) cands.push({ms:remind, auto:true});
+  if(!cands.length) return null;
+  cands.sort(function(x,y){ return x.ms-y.ms; });
+  return {text:'下次 '+formatNextExecWhen(cands[0].ms), auto:!!cands[0].auto};
+}
+var REMIND_TZ_OPTIONS=['GMT-8','GMT-5','GMT-3','GMT+0','GMT+1','GMT+2','GMT+3','GMT+8','GMT+9'];
+var REMIND_END_DEFAULT=['09:00','11:00','13:00','15:00','17:00','19:00','21:00'];
+function normRemindClockAct(val,fallback){
+  var m=String(val||'').match(/^(\d{2}:\d{2})/);
+  return m?m[1]:fallback;
+}
+function normRemindTzAct(val){
+  var raw=String(val||'').replace(/\s+/g,'').toUpperCase();
+  var m=raw.match(/^GMT([+-])0*(\d{1,2})(?::?(\d{2}))?$/);
+  if(!m) return 'GMT+8';
+  var label='GMT'+m[1]+String(parseInt(m[2],10));
+  return REMIND_TZ_OPTIONS.indexOf(label)>=0?label:'GMT+8';
+}
+function normalizeRemindClocksAct(list){
+  var seen={};
+  var out=[];
+  (list||[]).forEach(function(t){
+    var c=normRemindClockAct(t,'');
+    if(!c||seen[c]) return;
+    seen[c]=1;
+    out.push(c);
+  });
+  out.sort();
+  return out;
+}
+function normalizeRemindDayTimesAct(saved){
+  if(saved&&Array.isArray(saved.times)) return normalizeRemindClocksAct(saved.times);
+  if(saved&&saved.time){
+    var c=normRemindClockAct(saved.time,'');
+    return c?[c]:['09:00'];
+  }
+  return ['09:00'];
+}
+function normalizeRemindEndTimes(saved){
+  if(saved&&Array.isArray(saved.endTimes)) return normalizeRemindClocksAct(saved.endTimes);
+  return REMIND_END_DEFAULT.slice();
+}
+function readSchemeAutoRemind(){
+  var cfg={enabled:true,tz:'GMT+8',dayOn:true,times:['09:00'],endOn:true,endTimes:REMIND_END_DEFAULT.slice()};
+  try{
+    var raw=localStorage.getItem('hrone-perf-scheme-autoRemind');
+    if(!raw) return cfg;
+    var saved=JSON.parse(raw);
+    if(!saved||typeof saved!=='object') return cfg;
+    cfg.enabled=!!saved.enabled;
+    cfg.tz=normRemindTzAct(saved.tz);
+    cfg.times=normalizeRemindDayTimesAct(saved);
+    cfg.endTimes=normalizeRemindEndTimes(saved);
+    cfg.dayOn=typeof saved.dayOn==='boolean'?saved.dayOn:cfg.times.length>0;
+    cfg.endOn=typeof saved.endOn==='boolean'?saved.endOn:cfg.endTimes.length>0;
+  }catch(e){}
+  return cfg;
+}
+function renderActivityRemind(){
+  var cfg=readSchemeAutoRemind();
+  if(!cfg.enabled) return '';
+  var parts=[];
+  if(cfg.dayOn&&cfg.times.length) parts.push('每天 '+cfg.times.map(escAct).join('、'));
+  if(cfg.endOn&&cfg.endTimes.length) parts.push('结束当天 '+cfg.endTimes.map(escAct).join('、'));
+  if(!parts.length) return '';
+  return '<span class="act-remind-note">'+escAct(cfg.tz)+' · '+parts.join('；')+'</span>';
+}
+var activityCalPick={id:0,key:''};
+var activityCalGroupId='';
+var activityCalDetailMap={};
+function escAct(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+/** 进行中标在当前节点，不要永远标第一个节点。不用电脑当天日期。 */
+function activityCalNodeState(a, stageIndex, nodeIndex, group){
+  var order=getActivityStageOrder(a);
+  var g=group||getActivityGroupState(a);
+  var cur=order.indexOf(g&&g.currentStage);
+  if(cur<0) return 'wait';
+  var closed=(g.stageStatus==='已结束'||g.stageStatus==='已完成'||g.stageStatus==='已终止')||a.status==='ended_normal'||a.status==='ended_early';
+  if(closed) return stageIndex<=cur?'done':'wait';
+  if(stageIndex<cur) return 'done';
+  if(stageIndex>cur) return 'wait';
+  var ni=activityCurrentNodeIndex(g);
+  if(nodeIndex<ni) return 'done';
+  if(nodeIndex===ni) return 'run';
+  return 'wait';
+}
+function parseActivityClock(text){
+  var m=String(text||'').match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+  if(!m) return null;
+  return {y:+m[1],mo:+m[2],d:+m[3],key:(+m[1])*10000+(+m[2])*100+(+m[3])};
+}
+function activityCalMonths(minKey,maxKey){
+  var y=Math.floor(minKey/10000), mo=Math.floor(minKey/100)%100;
+  var y2=Math.floor(maxKey/10000), mo2=Math.floor(maxKey/100)%100;
+  var out=[];
+  while(y<y2||(y===y2&&mo<=mo2)){
+    out.push({y:y,mo:mo});
+    mo++;
+    if(mo>12){mo=1;y++;}
+    if(out.length>24) break;
+  }
+  return out;
+}
+function activityCalWeeks(y,mo){
+  var first=new Date(y,mo-1,1);
+  var last=new Date(y,mo,0).getDate();
+  var lead=(first.getDay()+6)%7;
+  var cells=[];
+  var i;
+  for(i=0;i<lead;i++) cells.push(null);
+  for(var d=1;d<=last;d++) cells.push({y:y,mo:mo,d:d,key:y*10000+mo*100+d});
+  while(cells.length%7) cells.push(null);
+  var weeks=[];
+  for(i=0;i<cells.length;i+=7) weeks.push(cells.slice(i,i+7));
+  return weeks;
+}
+function pickActivityCalNode(key){
+  key=String(key);
+  if(!activityCalDetailMap[key]) return;
+  activityCalPick={id:activityCalPick.id,key:key};
+  var card=document.getElementById('actCalCard');
+  if(!card) return;
+  var bars=card.querySelectorAll('.act-cal-bar');
+  for(var i=0;i<bars.length;i++){
+    var on=bars[i].getAttribute('data-key')===key;
+    bars[i].classList.toggle('is-on',on);
+    bars[i].setAttribute('aria-pressed',on?'true':'false');
+  }
+  var brief=document.getElementById('actCalBrief');
+  if(brief) brief.innerHTML=activityCalBriefInner(key);
+}
+function activityCalVisibleGroups(a){
+  var groups=getActivityGroupStates(a);
+  if(!isActivitySplit(a)||!activityCalGroupId) return groups;
+  return groups.filter(function(g){return g.id===activityCalGroupId;});
+}
+function activityCalTodayKey(a){
+  var now=null;
+  if(!isActivitySplit(a)) now=activityExecNow(a);
+  else{
+    var best=null,bestMs=null;
+    getActivityGroupStates(a).forEach(function(g){
+      var next=activityNextNodeExec(a, g);
+      if(!next) return;
+      if(bestMs==null||next.ms<bestMs){ bestMs=next.ms; best=g; }
+    });
+    now=activityExecNow(a, best||getActivityGroupState(a));
+  }
+  if(now==null) return 0;
+  var d=new Date(now);
+  return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+}
+function renderActivityStageTimes(a){
+  var groups=activityCalVisibleGroups(a);
+  var auto=activityAutoOn(a);
+  var split=isActivitySplit(a);
+  var flat=[];
+  var legend='<span><i class="act-cal-swatch is-run"></i>进行中</span>'
+    +'<span><i class="act-cal-swatch is-wait"></i>未开始</span>'
+    +'<span><i class="act-cal-swatch is-done"></i>已结束</span>';
+  groups.forEach(function(group){
+    buildActivityStages(a, group).forEach(function(st,si){
+      (st.nodes||[]).forEach(function(n,ni){
+        var ps=parseActivityClock(n.start), pe=parseActivityClock(n.end);
+        if(!ps||!pe) return;
+        var key=group.id+'-'+si+'-'+ni;
+        var manual=!auto;
+        flat.push({
+          key:key,name:n.name,stage:st.name,ni:ni,groupId:group.id,groupName:split?group.name:'',
+          ds:ps.key,de:pe.key,manual:manual,state:activityCalNodeState(a,si,ni,group),
+          startMs:parseActivityClockMs(n.start),endMs:parseActivityClockMs(n.end),
+          startAuto:auto,endAuto:auto
+        });
+      });
+    });
+  });
+  activityCalDetailMap={};
+  flat.forEach(function(n){
+    activityCalDetailMap[n.key]={name:n.name,startMs:n.startMs,endMs:n.endMs,startAuto:n.startAuto,endAuto:n.endAuto,run:n.state==='run',groupId:n.groupId,groupName:n.groupName};
+  });
+  if(!flat.length){
+    return {empty:true,legend:legend,monthsHtml:'',selectedKey:''};
+  }
+  var currentKey='';
+  flat.forEach(function(n){ if(!currentKey&&n.state==='run') currentKey=n.key; });
+  if(!currentKey) currentKey=flat[0].key;
+  if(activityCalPick.id!==a.id||!activityCalDetailMap[activityCalPick.key]) activityCalPick={id:a.id,key:currentKey};
+  var selectedKey=activityCalPick.key;
+  var minK=flat[0].ds, maxK=flat[0].de;
+  flat.forEach(function(n){ if(n.ds<minK) minK=n.ds; if(n.de>maxK) maxK=n.de; });
+  var months=activityCalMonths(minK,maxK).filter(function(month){
+    var start=month.y*10000+month.mo*100+1;
+    var end=month.y*10000+month.mo*100+31;
+    return flat.some(function(n){ return n.de>=start&&n.ds<=end; });
+  });
+  var monthBlocks=months.map(function(month){
+    return {
+      month:month,
+      weeks:activityCalWeeks(month.y,month.mo).map(function(week){
+        var segs=[];
+        flat.forEach(function(n){
+          var c0=-1,c1=-1,firstKey=0;
+          for(var i=0;i<7;i++){
+            var cell=week[i];
+            if(!cell) continue;
+            if(cell.key>=n.ds&&cell.key<=n.de){
+              if(c0<0){ c0=i; firstKey=cell.key; }
+              c1=i;
+            }
+          }
+          if(c0<0) return;
+          segs.push({n:n,c0:c0,c1:c1,isFirst:firstKey===n.ds,week:week});
+        });
+        segs.sort(function(a,b){ return a.c0-b.c0||(b.c1-b.c0)-(a.c1-a.c0); });
+        var laneEnds=[];
+        segs.forEach(function(seg){
+          var lane=-1;
+          for(var i=0;i<laneEnds.length;i++){
+            if(laneEnds[i]<seg.c0){ lane=i; break; }
+          }
+          if(lane<0){ lane=laneEnds.length; laneEnds.push(seg.c1); }
+          else laneEnds[lane]=seg.c1;
+          seg.lane=lane;
+        });
+        return {week:week,segs:segs};
+      })
+    };
+  });
+  var byKey={};
+  monthBlocks.forEach(function(block){
+    block.weeks.forEach(function(wk){
+      wk.segs.forEach(function(seg){
+        (byKey[seg.n.key]=byKey[seg.n.key]||[]).push(seg);
+      });
+    });
+  });
+  Object.keys(byKey).forEach(function(key){
+    var list=byKey[key];
+    var label=list[0];
+    list.forEach(function(seg){
+      var span=seg.c1-seg.c0+1;
+      var best=label.c1-label.c0+1;
+      if(span>best||(span===best&&seg.isFirst&&!label.isFirst)) label=seg;
+    });
+    list.forEach(function(seg){
+      var span=seg.c1-seg.c0+1;
+      seg.showTags=seg===label;
+      seg.showName=seg.showTags||span>=2;
+    });
+  });
+  var briefHtml=activityCalBriefInner(selectedKey);
+  var todayKey=activityCalTodayKey(a);
+  var monthsHtml=monthBlocks.map(function(block, monthIndex){
+    var weeksHtml=block.weeks.map(function(wk){
+      var rows=1;
+      wk.segs.forEach(function(seg){ if(seg.lane+2>rows) rows=seg.lane+2; });
+      var days=wk.week.map(function(cell,i){
+        var cls='act-cal-day'+(cell?'':' is-out')+(cell&&i>=5?' is-weekend':'')+(cell&&cell.key===todayKey?' is-today':'');
+        return '<div class="'+cls+'" style="grid-column:'+(i+1)+';grid-row:1 / span '+rows+'">'+(cell?cell.d:'')+'</div>';
+      }).join('');
+      var bars=wk.segs.map(function(seg){
+        var n=seg.n;
+        var inner='';
+        if(seg.showName){
+          inner='<span class="act-cal-name">'+escAct(n.name)+'</span>';
+          if(seg.showTags&&n.groupName) inner+='<span class="act-cal-tag">'+escAct(n.groupName)+'</span>';
+          if(seg.showTags) inner+='<span class="act-cal-tag">'+activityTimeModeLabel(!n.manual)+'</span>';
+        }
+        var on=n.key===selectedKey;
+        var label=n.name+(n.groupName?' · '+n.groupName:'')+'，'+activityTimeModeLabel(!n.manual);
+        return '<button type="button" class="act-cal-bar '+(n.manual?'manual':'auto')+' is-'+n.state+(on?' is-on':'')+'" data-key="'+n.key+'" aria-label="'+escAct(label)+'" aria-pressed="'+(on?'true':'false')+'" title="'+escAct(label)+'" onclick="pickActivityCalNode(\''+n.key+'\')" style="grid-column:'+(seg.c0+1)+' / '+(seg.c1+2)+';grid-row:'+(seg.lane+2)+'">'+inner+'</button>';
+      }).join('');
+      return '<div class="act-cal-week">'+days+bars+'</div>';
+    }).join('');
+    var dow=['一','二','三','四','五','六','日'].map(function(ch){return '<span>'+ch+'</span>';}).join('');
+    var month=block.month;
+    var head='<div class="act-cal-month-t">'+month.y+'年'+month.mo+'月</div>';
+    if(monthIndex===0){
+      head+='<div class="act-cal-brief" id="actCalBrief">'+briefHtml+'</div>';
+      head+='<div class="act-cal-legend">'+legend+'</div>';
+    }
+    return '<div class="act-cal-month"><div class="act-cal-month-hd">'+head+'</div><div class="act-cal-grid"><div class="act-cal-dow">'+dow+'</div>'+weeksHtml+'</div></div>';
+  }).join('');
+  return {empty:false,legend:legend,monthsHtml:'<div class="act-cal-months">'+monthsHtml+'</div>',selectedKey:selectedKey};
+}
+var actCalScrollLock=null;
+function lockActivityCalScroll(){
+  var ct=document.querySelector('.ct');
+  actCalScrollLock={body:document.body.style.overflow,ct:ct,ctOverflow:ct?ct.style.overflow:''};
+  document.body.style.overflow='hidden';
+  if(ct) ct.style.overflow='hidden';
+}
+function unlockActivityCalScroll(){
+  if(!actCalScrollLock) return;
+  document.body.style.overflow=actCalScrollLock.body||'';
+  if(actCalScrollLock.ct) actCalScrollLock.ct.style.overflow=actCalScrollLock.ctOverflow||'';
+  actCalScrollLock=null;
+}
+function closeActivityCalModal(opts){
+  var ov=document.getElementById('actCalModal');
+  if(!ov) return;
+  ov.remove();
+  unlockActivityCalScroll();
+  if(opts&&opts.silent) return;
+  var btn=document.getElementById('actStatusOpenBtn');
+  if(btn) btn.focus();
+}
+function activityCalGroupTabsHtml(a){
+  if(!isActivitySplit(a)) return '';
+  var groups=getActivityGroupStates(a);
+  if(activityCalGroupId&&!groups.some(function(g){return g.id===activityCalGroupId;})) activityCalGroupId='';
+  var allOn=!activityCalGroupId;
+  return '<div class="act-cal-group-tabs" role="tablist" aria-label="考核组筛选">'
+    +'<button type="button" class="act-cal-group-tab'+(allOn?' on':'')+'" onclick="selectActivityCalGroup(\'\')">全部</button>'
+    +groups.map(function(g){
+      return '<button type="button" class="act-cal-group-tab'+(activityCalGroupId===g.id?' on':'')+'" onclick="selectActivityCalGroup(\''+g.id+'\')">'+escAct(g.name)+'</button>';
+    }).join('')+'</div>';
+}
+function selectActivityCalGroup(groupId){
+  activityCalGroupId=groupId||'';
+  activityCalPick={id:0,key:''};
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  var ov=document.getElementById('actCalModal');
+  if(!a||!ov) return;
+  var built=renderActivityStageTimes(a);
+  var scroll=ov.querySelector('.act-cal-scroll');
+  var calInner=built.empty
+    ? '<div class="act-cal-empty">该活动还没有节点时间</div>'
+    : '<div id="actCalCard">'+built.monthsHtml+'</div>';
+  if(scroll) scroll.innerHTML=activityDoneColumnHtml(a)+calInner;
+}
+function openActivityStatusModal(){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a){ GHR_NAV.showToast('未找到当前活动'); return; }
+  if(document.getElementById('actCalModal')) closeActivityCalModal({silent:true});
+  activityCalPick={id:0,key:''};
+  activityCalGroupId='';
+  var built=renderActivityStageTimes(a);
+  var closeBtn='<button type="button" class="modal-close" aria-label="关闭" onclick="closeActivityCalModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
+  var mgmt=isActivitySplit(a)?stageMgmtSetsMarkup('empStageModalDd'):stageMgmtMarkup('empStageModalDd');
+  var head='<div class="modal-hd"><div id="actCalTitle" class="modal-hd-t">活动日历</div><div class="act-status-hd-ops">'+mgmt+closeBtn+'</div></div>';
+  var calInner=built.empty
+    ? '<div class="act-cal-empty">该活动还没有节点时间</div>'
+    : '<div id="actCalCard">'+built.monthsHtml+'</div>';
+  var ov=document.createElement('div');
+  ov.id='actCalModal';
+  ov.className='modal-ov on';
+  ov.innerHTML='<div class="modal act-cal-modal act-status-modal" role="dialog" aria-modal="true" aria-labelledby="actCalTitle">'+head
+    +'<div class="act-cal-scroll act-status-scroll">'
+    +activityDoneColumnHtml(a)
+    +calInner
+    +'</div></div>';
+  ov.addEventListener('click',function(e){ if(e.target===ov) closeActivityCalModal(); });
+  document.body.appendChild(ov);
+  lockActivityCalScroll();
+  var btn=ov.querySelector('.modal-close');
+  if(btn) btn.focus();
+}
+
+function getActivityStageOrder(a){
+  return a&&a.schemeType==='月度'
+    ? STAGE_ORDER.filter(function(stage){return stage!=='绩效面谈';})
+    : STAGE_ORDER.slice();
+}
+function getCurrentStageName(a){
+  const order=getActivityStageOrder(a);
+  return a&&a.currentStage?a.currentStage:(order[0]||'目标制定');
+}
+function getNextStageName(a){
+  const order=getActivityStageOrder(a);
+  if(!a||!a.currentStage)return order[0]||'目标制定';
+  const currentIndex=order.indexOf(a.currentStage);
+  return currentIndex>=0&&currentIndex<order.length-1?order[currentIndex+1]:'';
+}
+function getParticipantStageStatus(emp,a){
+  const stage=getCurrentStageName(a);
+  if(hasImportCompletedForStage(emp,stage))return '导入完成';
+  if(emp.forceEnded||emp.status==='已终止')return '已终止';
+  return PARTICIPANT_STAGE_STATUSES.indexOf(emp.status)>=0?emp.status:'未开始';
+}
+function getStageDetailStatus(emp,a,stage){
+  if(hasImportCompletedForStage(emp,stage))return '导入完成';
+  const currentStage=getCurrentStageName(a);
+  if(stage===currentStage){
+    return getParticipantStageStatus(emp,a);
+  }
+  const field=stage==='目标制定'?'goalApproval'
+    :stage==='绩效面谈'?'interviewStatus'
+    :stage==='绩效考核'?'evalStatus'
+    :stage==='结果审定'?'reviewStatus'
+    :stage==='结果确认'?'confirmStatus'
+    :null;
+  const value=field?emp[field]:'未开始';
+  if(value==='已确认'||value==='已申诉')return '已完成';
+  if(value==='系统强制结束')return '已终止';
+  if(value==='已通过导入完成')return '导入完成';
+  if(PARTICIPANT_STAGE_STATUSES.indexOf(value)>=0)return value;
+  const order=getActivityStageOrder(a);
+  const stageIndex=order.indexOf(stage);
+  const currentIndex=order.indexOf(currentStage);
+  return stageIndex>=0&&currentIndex>=0&&stageIndex<currentIndex?'已完成':'未开始';
+}
+function participantStatusColor(status){
+  if(status==='进行中')return 'var(--pr)';
+  if(status==='已完成')return 'var(--em700)';
+  if(status==='已暂停')return 'var(--ac700)';
+  if(status==='已终止')return 'var(--ro)';
+  if(status==='导入完成')return 'var(--vi)';
+  return 'var(--c4)';
+}
+function renderStageDetailProgress(emp,a){
+  const stages=getActivityStageOrder(a);
+  return '<div class="stage-detail-progress" style="--stage-count:'+stages.length+'">'+stages.map(function(stage){
+    const status=getStageDetailStatus(emp,a,stage);
+    const color=participantStatusColor(status);
+    const nodeInfo=getEmpStageNodeLine(emp,a,stage);
+    const title=stage+'：'+status+(nodeInfo.title?' · '+nodeInfo.title:'');
+    return '<div class="stage-detail-item" style="--stage-color:'+color+'" title="'+title+'">'
+      +'<span class="stage-detail-line"></span><span class="stage-detail-dot"></span>'
+      +'<span class="stage-detail-name">'+(STAGE_SHORT_NAMES[stage]||stage)+'</span>'
+      +'<span class="stage-detail-status">'+status+'</span>'
+      +(nodeInfo.line?'<span class="stage-detail-node">'+nodeInfo.line+'</span>':'')
+      +'</div>';
+  }).join('')+'</div>';
+}
+function stageAllowsPersonalOpen(a){
+  if(!a||a.status!=='active')return false;
+  var s=a.stageStatus||'';
+  return s==='开启中'||s==='处理中';
+}
+function empStatusTagStyle(v){
+  if(v==='进行中')return 'color:var(--pr);background:var(--pr50)';
+  if(v==='已完成'||v==='已确认')return 'color:var(--em700);background:var(--em50)';
+  if(v==='已暂停'||v==='已申诉')return 'color:var(--ac700);background:var(--ac50)';
+  if(v==='已终止')return 'color:var(--ro);background:var(--ro50)';
+  if(v==='导入完成')return 'color:var(--em700);background:var(--em50)';
+  if(v==='流程开启中')return 'color:var(--pr);background:var(--pr50)';
+  return 'color:var(--c6);background:var(--c1)';
+}
+function empStatusTag(v){
+  return '<span style="font:500 12px/1 var(--f);padding:2px 8px;border-radius:4px;white-space:nowrap;'+empStatusTagStyle(v)+'">'+v+'</span>';
+}
+var EMP_COL_DEFS=[
+  {k:'emp',l:'员工',def:true,lock:true},
+  {k:'dept',l:'部门',def:true},
+  {k:'position',l:'职位',def:false},
+  {k:'level',l:'职级',def:false},
+  {k:'deptFull',l:'部门全称',def:false},
+  {k:'assessStatus',l:'考核状态',def:false},
+  {k:'group',l:'考核组',def:true},
+  {k:'flow',l:'当前流程',def:false},
+  {k:'progress',l:'当前进度',def:true},
+  {k:'progressDetail',l:'进度明细',def:false},
+  {k:'handler',l:'当前处理人',def:true},
+  {k:'score',l:'考核总分',def:false},
+  {k:'perfGrade',l:'绩效初评等级',def:true},
+  {k:'perfFinal',l:'绩效最终等级',def:true},
+  {k:'abilityGrade',l:'能力初评等级',def:false},
+  {k:'abilityFinal',l:'能力最终等级',def:false},
+  {k:'boxDraft',l:'初评格子',def:false},
+  {k:'boxFinal',l:'最终格子',def:false},
+  {k:'updateTime',l:'更新时间',def:true}
+];
+var EMP_COL_KEY='perf-activity-detail-emp-columns';
+var empColSettings={};
+EMP_COL_DEFS.forEach(function(d){empColSettings[d.k]=d.def;});
+try{var _ecs=localStorage.getItem(EMP_COL_KEY);if(_ecs){var parsed=JSON.parse(_ecs);Object.keys(parsed).forEach(function(k){if(empColSettings.hasOwnProperty(k)&&k!=='emp')empColSettings[k]=!!parsed[k];});}}catch(e){}
+empColSettings.emp=true;
+var DEPT_FULL_MAP={'技术部':'智能科技中心/技术部','产品部':'智能科技中心/产品部','市场部':'营销中心/市场部','设计部':'智能科技中心/设计部','人力资源部':'集团职能/人力资源部','财务部':'集团职能/财务部','运营部':'供应链中心/运营部'};
+var BOX9_MOCK={
+  EMP001:{ability:'高潜',abilityFinal:'高潜',box:'7',boxFinal:'8'},
+  EMP002:{ability:'胜任',abilityFinal:'胜任',box:'5',boxFinal:'5'},
+  EMP003:{ability:'骨干',abilityFinal:'高潜',box:'8',boxFinal:'9'},
+  EMP004:{ability:'胜任',abilityFinal:'待观察',box:'4',boxFinal:'3'},
+  EMP005:{ability:'待观察',abilityFinal:'待观察',box:'2',boxFinal:'2'},
+  EMP006:{ability:'胜任',abilityFinal:'胜任',box:'5',boxFinal:'6'},
+  EMP007:{ability:'高潜',abilityFinal:'高潜',box:'7',boxFinal:'7'},
+  EMP008:{ability:'胜任',abilityFinal:'胜任',box:'5',boxFinal:'5'},
+  EMP010:{ability:'骨干',abilityFinal:'骨干',box:'8',boxFinal:'8'},
+  EMP011:{ability:'高潜',abilityFinal:'高潜',box:'9',boxFinal:'9'},
+  EMP012:{ability:'胜任',abilityFinal:'骨干',box:'6',boxFinal:'8'},
+  EMP013:{ability:'胜任',abilityFinal:'胜任',box:'5',boxFinal:'5'},
+  EMP014:{ability:'待观察',abilityFinal:'待观察',box:'3',boxFinal:'3'}
+};
+function empColOn(k){return k==='emp'||!!empColSettings[k];}
+function empTh(label){return '<th style="background:var(--c1);font:600 12px/1 var(--f);color:var(--c6);text-align:left;padding:10px 12px;border-bottom:1px solid var(--dv);white-space:nowrap">'+label+'</th>';}
+function empTd(html,extra){return '<td style="padding:10px 12px;border-bottom:1px solid #F1F5F9;vertical-align:middle'+(extra||'')+'">'+html+'</td>';}
+function empGradeChip(v){
+  if(!v||v==='-') return '<span style="color:var(--c4)">—</span>';
+  var gradeColor={'远超预期':'var(--ro)','超出预期':'var(--em700)','超出预期+':'var(--em700)','符合预期':'var(--pr)','符合预期+':'var(--ac700)','符合预期-':'var(--vi)','低于预期':'var(--c6)','高潜':'var(--em700)','骨干':'var(--pr)','胜任':'var(--ac700)','待观察':'var(--c6)'};
+  var gradeBg={'远超预期':'var(--ro50)','超出预期':'var(--em50)','超出预期+':'var(--em50)','符合预期':'var(--pr50)','符合预期+':'var(--ac50)','符合预期-':'var(--vi50)','低于预期':'var(--c1)','高潜':'var(--em50)','骨干':'var(--pr50)','胜任':'var(--ac50)','待观察':'var(--c1)'};
+  return '<span style="font:500 12px/1 var(--f);padding:2px 8px;border-radius:4px;color:'+(gradeColor[v]||'var(--c7)')+';background:'+(gradeBg[v]||'var(--c1)')+';white-space:nowrap">'+v+'</span>';
+}
+function getEmpDeptFull(emp){return DEPT_FULL_MAP[emp.dept]||emp.dept||'—';}
+function getEmpBox9(emp,a){
+  if(!a||!a.hasInventory) return {ability:'',abilityFinal:'',box:'',boxFinal:''};
+  return BOX9_MOCK[emp.emp]||{ability:'胜任',abilityFinal:'胜任',box:'5',boxFinal:'5'};
+}
+function getEmpCurrentFlow(emp,a){
+  if(emp.forceEnded||emp.status==='已终止') return emp.forceEndStage||getCurrentStageName(a)||'—';
+  var stages=getActivityStageOrder(a);
+  var i,last='';
+  for(i=0;i<stages.length;i++){
+    var st=getStageDetailStatus(emp,a,stages[i]);
+    if(st==='进行中'||st==='流程开启中') return stages[i];
+    if(st==='已完成'||st==='导入完成') last=stages[i];
+  }
+  return last||getCurrentStageName(a)||'—';
+}
+function empProgressSuffix(text){
+  return text?'<span class="emp-stg-node">｜'+text+'</span>':'';
+}
+function renderEmpProgressCell(emp,a){
+  var st=getParticipantStageStatus(emp,a);
+  var suffix='';
+  var stages=getActivityStageOrder(a);
+  if(st==='进行中'){
+    var progStage='', progNode='';
+    for(var si=0;si<stages.length;si++){
+      if(getStageDetailStatus(emp,a,stages[si])!=='进行中') continue;
+      progStage=stages[si];
+      var n=getEmpStageNodeLine(emp,a,stages[si]);
+      if(n.line) progNode=n.line;
+      break;
+    }
+    if(!progStage) progStage=getCurrentStageName(a)||'目标制定';
+    suffix=empProgressSuffix(progStage+(progNode?'·'+progNode:''));
+  }else if(st==='已完成'||st==='导入完成'){
+    var doneStage='';
+    if(st==='导入完成') doneStage=getCurrentStageName(a);
+    else{
+      for(var di=0;di<stages.length;di++){
+        if(getStageDetailStatus(emp,a,stages[di])==='已完成') doneStage=stages[di];
+      }
+    }
+    if(!doneStage) doneStage=getCurrentStageName(a);
+    suffix=empProgressSuffix(doneStage);
+  }else if(st==='已终止'){
+    var endStage=emp.forceEndStage||getCurrentStageName(a)||'目标制定';
+    if(emp.forceEndAt==='node'&&emp.forceEndNode){
+      suffix=empProgressSuffix(endStage+'·'+shortNodeName(emp.forceEndNode));
+    }else{
+      suffix=empProgressSuffix(endStage);
+    }
+  }else if(st==='流程开启中'){
+    suffix=empProgressSuffix(getCurrentStageName(a)||'目标制定');
+  }
+  return '<div class="emp-stg-cell">'+empStatusTag(st)+suffix+'</div>';
+}
+function normalizeEmpAssessStatus(v){
+  if(!v||v==='-'||v==='正常'||v==='未开启') return '正常考核';
+  return v;
+}
+function renderEmpAssessStatus(emp){
+  var v=normalizeEmpAssessStatus(emp.exception);
+  var cls=emp.exceptionCls;
+  if(v==='正常考核') cls='color:var(--em700);background:var(--em50)';
+  else if(!cls){
+    cls=v==='终止考核'
+      ?'color:var(--ro);background:var(--ro50)'
+      :v==='无需考核'
+        ?'color:var(--c6);background:var(--c1)'
+        :'color:var(--ac700);background:var(--ac50)';
+  }
+  return '<span style="font:500 12px/1 var(--f);padding:2px 8px;border-radius:4px;white-space:nowrap;'+cls+'">'+v+'</span>';
+}
+function renderEmpProgressSummary(emp,a){
+  var stages=getActivityStageOrder(a);
+  var text=stages.map(function(s){return s+' '+getStageDetailStatus(emp,a,s);}).join(' · ');
+  return '<div class="emp-progress-sum" title="'+text+'">'+text+'</div>';
+}
+function empColPanelHtml(){
+  var items=EMP_COL_DEFS.map(function(d){
+    var on=empColOn(d.k);
+    return '<div class="emp-col-item'+(d.lock?' lock':'')+'" '+(d.lock?'':'onclick="toggleEmpColumn(\''+d.k+'\',event)"')+'><div class="ck'+(on?' on':'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="5 12 10 17 19 7"/></svg></div>'+d.l+'</div>';
+  }).join('');
+  return '<div class="emp-col-panel-t">列设置</div>'+items;
+}
+function toggleEmpColPanel(ev){
+  if(ev) ev.stopPropagation();
+  var p=document.getElementById('empColPanel');
+  if(!p) return;
+  p.classList.toggle('show');
+}
+function toggleEmpColumn(key,ev){
+  if(ev) ev.stopPropagation();
+  if(key==='emp') return;
+  empColSettings[key]=!empColSettings[key];
+  try{localStorage.setItem(EMP_COL_KEY,JSON.stringify(empColSettings));}catch(e){}
+  renderApp();
+  setTimeout(function(){
+    var p=document.getElementById('empColPanel');
+    if(p) p.classList.add('show');
+  },0);
+}
+EMPLOYEE_LIST.forEach(function(emp){
+  const state=PERSONAL_FLOW_STATE[emp.emp]||{};
+  emp.node=5;
+  emp.nodeName=state.flowNode||'员工确认';
+  emp.status=state.status||'进行中';
+  emp.handler=state.handler===undefined?emp.handler:state.handler;
+  emp.exception=normalizeEmpAssessStatus(state.exception||emp.exception);
+  emp.exceptionCls=emp.exception==='终止考核'
+    ?'color:var(--ro);background:var(--ro50)'
+    :emp.exception==='无需考核'
+      ?'color:var(--c6);background:var(--c1)'
+      :'color:var(--em700);background:var(--em50)';
+  emp.forceEnded=!!state.forceEnded;
+  emp.confirmAppealPending=!!state.confirmAppealPending;
+  emp.confirmStatus=normalizeConfirmStatus(state.confirmStatus);
+  emp.goalApproval=normalizeGoalStatus(state.goalApproval);
+  emp.interviewStatus=normalizeStageStatus(state.interviewStatus);
+  emp.evalStatus=normalizeStageStatus(state.evalStatus);
+  emp.reviewStatus=normalizeStageStatus(state.reviewStatus);
+  emp.goalNode=state.goalNode||'';
+  emp.evalNode=state.evalNode||'';
+  emp.interviewNode=state.interviewNode||'';
+  emp.forceEndAt=state.forceEndAt||'';
+  emp.forceEndStage=state.forceEndStage||'';
+  emp.forceEndNode=state.forceEndNode||'';
+  emp.importCompletedStages=Array.isArray(state.importCompletedStages)?state.importCompletedStages.slice():[];
+  emp.todoCreated=emp.status!=='未开始';
+  if(emp.totalScore===null)emp.totalScore=75;
+  if(emp.grade==='-')emp.grade='符合预期';
+  if(emp.approveGrade==='-')emp.approveGrade=emp.grade;
+});
+
+const EMPLOYEE_DETAIL = [
+  {name:'张三',emp:'EMP001',dept:'技术部',position:'高级工程师',level:'P6',assessor:'李四'},
+  {name:'李四',emp:'EMP002',dept:'产品部',position:'产品经理',level:'P5',assessor:'王五'},
+  {name:'王五',emp:'EMP003',dept:'技术部',position:'财务总监',level:'M4',assessor:'李四'},
+  {name:'赵六',emp:'EMP004',dept:'设计部',position:'渠道经理',level:'P6',assessor:'孙七'},
+  {name:'孙七',emp:'EMP005',dept:'技术部',position:'前端工程师',level:'P4',assessor:'李四'},
+  {name:'周八',emp:'EMP006',dept:'人力资源部',position:'HRBP',level:'P5',assessor:'吴九'},
+  {name:'钱十',emp:'EMP007',dept:'市场部',position:'市场经理',level:'P7',assessor:'郑十一'},
+  {name:'陈十一',emp:'EMP008',dept:'运营部',position:'运营专员',level:'P3',assessor:'郑十二'},
+  {name:'吴九',emp:'EMP010',dept:'财务部',position:'财务经理',level:'P6',assessor:'郑十二'},
+  {name:'郑十二',emp:'EMP011',dept:'运营部',position:'运营总监',level:'M3',assessor:'-'},
+  {name:'林十三',emp:'EMP012',dept:'技术部',position:'后端工程师',level:'P5',assessor:'李四'},
+  {name:'蒋十四',emp:'EMP013',dept:'市场部',position:'市场专员',level:'P4',assessor:'郑十一'},
+  {name:'韩十五',emp:'EMP014',dept:'产品部',position:'产品经理',level:'P6',assessor:'王五'},
+];
+EMPLOYEE_LIST.forEach(function(emp){
+  var d=EMPLOYEE_DETAIL.filter(function(item){return item.emp===emp.emp;})[0];
+  emp.position=d&&d.position?d.position:'员工';
+  emp.level=d&&d.level?d.level:'—';
+});
+
+function buildPersonalFlowNodes(emp){
+  if(emp.forceEnded){
+    return [{node:'方案强制结束',handler:'系统',status:'系统结束',time:emp.updateTime,submitAction:'按方案配置写入等级 '+emp.approveGrade,form:'结果详情'}];
+  }
+  if(emp.confirmStatus==='已申诉'){
+    return [
+      {node:'员工申诉',handler:emp.name,status:'已完成',time:emp.updateTime,submitAction:'申诉',form:'申诉记录'},
+      {node:'申诉终态',handler:'系统',status:'已申诉',time:emp.updateTime,submitAction:'不可逆',form:'结果详情'},
+      {node:'HRBP 查看',handler:'HRBP（只读）',status:'只读',time:'-',submitAction:'不产生流程动作',form:'申诉记录'},
+    ];
+  }
+  if(emp.confirmStatus==='已确认'){
+    return [
+      {node:'员工确认',handler:emp.name,status:'已完成',time:emp.updateTime,submitAction:'确认',form:'结果确认表'},
+      {node:'确认终态',handler:'系统',status:'已确认',time:emp.updateTime,submitAction:'不可逆',form:'结果详情'},
+    ];
+  }
+  if(emp.confirmAppealPending){
+    return [
+      {node:'员工申诉',handler:emp.name,status:'进行中',time:'-',submitAction:'申诉',form:'申诉表'},
+      {node:'申诉终态',handler:'系统',status:'未开始',time:'-',submitAction:'-',form:'结果详情'},
+      {node:'HRBP 查看',handler:'HRBP（只读）',status:'只读',time:'-',submitAction:'不产生流程动作',form:'申诉记录'},
+    ];
+  }
+  return [
+    {node:'员工确认',handler:emp.name,status:emp.status==='未开始'?'未开始':emp.status==='已暂停'?'已暂停':'进行中',time:'-',submitAction:'确认或申诉',form:'结果确认表'},
+    {node:'结果终态',handler:'系统',status:'未开始',time:'-',submitAction:'-',form:'结果详情'},
+  ];
+}
+
+function getStageBoard(a){
+  const assessCount=EMPLOYEE_LIST.length;
+  const inProgressCount=EMPLOYEE_LIST.filter(r=>getParticipantStageStatus(r,a)==='进行中').length;
+  const completedCount=EMPLOYEE_LIST.filter(r=>getParticipantStageStatus(r,a)==='已完成').length;
+  const flowExceptionCount=EMPLOYEE_LIST.filter(r=>r.flowOpeningException).length;
+  const notStartedCount=EMPLOYEE_LIST.filter(r=>getParticipantStageStatus(r,a)==='未开始').length;
+  const stageCompletionRate=(function(){
+    if(!assessCount) return '0.00';
+    var bp=Math.round(completedCount/assessCount*10000);
+    return Math.floor(bp/100)+'.'+('0'+(bp%100)).slice(-2);
+  })();
+  const exceptionCount=EMPLOYEE_LIST.filter(r=>r.exception!=='正常考核').length;
+  const stageNames=getActivityStageOrder(a);
+  const stageColors=['var(--pr)','var(--vi)','var(--ac)','var(--em)','var(--ro)'];
+  const currentStageIdx=Math.max(0,stageNames.indexOf(a.currentStage));
+  const stageStats=stageNames.map((name,idx)=>{
+    const total=EMPLOYEE_LIST.length;
+    const done=idx<currentStageIdx?total:idx===currentStageIdx?EMPLOYEE_LIST.filter(e=>e.status==='已完成').length:0;
+    const active=idx===currentStageIdx?EMPLOYEE_LIST.filter(e=>e.status!=='已完成'&&e.status!=='未开始').length:0;
+    const pending=idx>currentStageIdx?total:idx===currentStageIdx?total-done-active:0;
+    const exception=idx===currentStageIdx?exceptionCount:0;
+    return {name,total,done,active,pending,exception,pct:Math.round(done/total*100),color:stageColors[idx]};
+  });
+  return {assessCount,inProgressCount,completedCount,flowExceptionCount,notStartedCount,stageCompletionRate,stageNames,stageColors,currentStageIdx,stageStats};
+}
+function stageMgmtItem(opts){
+  var color=opts.off?'var(--c4)':(opts.color||'var(--c7)');
+  var cls=opts.off?'stage-mgmt-item is-off':'stage-mgmt-item';
+  var click=opts.off?'':opts.onclick;
+  return '<div class="'+cls+'" style="display:flex;align-items:center;gap:8px;padding:8px 14px;font:400 13px/1 var(--f);color:'+color+';cursor:'+(opts.off?'not-allowed':'pointer')+(opts.bold?';font-weight:500':'')+'" '+(click?'onclick="'+click+'"':'')+'><span style="width:16px;text-align:center;font-size:12px">'+opts.icon+'</span><span>'+opts.label+'</span></div>';
+}
+function getGroupNextStageName(a, g){
+  var order=getActivityStageOrder(a);
+  if(!g||!g.currentStage) return order[0]||'目标制定';
+  var idx=order.indexOf(g.currentStage);
+  return idx>=0&&idx<order.length-1?order[idx+1]:'';
+}
+function stageMgmtGroupItems(ddId, a, g, withTitle){
+  var grain=activityStageTimeGrain(g.currentStage, g);
+  var names=activityStageNodeNames(g.currentStage);
+  var ni=activityCurrentNodeIndex(g);
+  var nextNode=grain==='node'&&ni<names.length-1?names[ni+1]:'';
+  var nextStageName=getGroupNextStageName(a, g);
+  var nodesDone=g.stageStatus==='已结束'||g.stageStatus==='已完成'||!g.currentStage;
+  var openOff=!nextStageName||(!!g.currentStage&&!nodesDone);
+  var gidArg="'"+(g.id||'')+"'";
+  var titleHtml=withTitle&&g.name?'<div class="stage-mgmt-title">'+escAct(g.name)+'</div>':'';
+  var openItem=stageMgmtItem({
+    icon:'▶',
+    label:nextStageName?'开启'+nextStageName+'环节':'已无下一环节',
+    color:openOff?'var(--c4)':'var(--pr)',
+    bold:!openOff,
+    off:openOff,
+    onclick:openOff?'':"openNextStage('"+nextStageName+"',"+gidArg+");toggleEmpDropdown('"+ddId+"')"
+  });
+  var flowItem=nextNode?stageMgmtItem({
+    icon:'→',
+    label:'流转至下一节点（'+nextNode+'）',
+    onclick:"showAdvanceNodeDlg("+gidArg+");toggleEmpDropdown('"+ddId+"')"
+  }):'';
+  var endItem=stageMgmtItem({icon:'■',label:'结束当前环节',onclick:"showForceEndStageDlg("+gidArg+");toggleEmpDropdown('"+ddId+"')"});
+  if(withTitle) return titleHtml+openItem+flowItem+endItem;
+  return openItem+flowItem+'<div class="stage-mgmt-sep"></div>'+endItem;
+}
+function stageMgmtPauseItem(ddId){
+  return stageMgmtItem({icon:'⏸',label:'暂停',onclick:"pauseWholeActivity();toggleEmpDropdown('"+ddId+"')"});
+}
+function stageMgmtShell(ddId, innerHtml){
+  return '<div class="stage-mgmt">'+
+    '<button type="button" class="stage-mgmt-btn" onclick="toggleEmpDropdown(\''+ddId+'\')" aria-haspopup="menu">'+
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>'+
+      '环节管理 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'+
+    '</button>'+
+    '<div id="'+ddId+'" class="stage-mgmt-menu" style="display:none">'+innerHtml+'</div></div>';
+}
+function stageMgmtMarkup(ddId, groupId){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a) return '';
+  if(a.status==='paused'){
+    return '<div class="stage-mgmt"><button type="button" class="stage-mgmt-btn" onclick="resumeWholeActivity()">继续</button></div>';
+  }
+  if(!(a.status==='active'||a.status==='not_started')) return '';
+  var g=getActivityGroupState(a, groupId);
+  var withTitle=isActivitySplit(a)&&!!g.name;
+  return stageMgmtShell(ddId, stageMgmtGroupItems(ddId, a, g, withTitle)+'<div class="stage-mgmt-sep"></div>'+stageMgmtPauseItem(ddId));
+}
+function stageMgmtSetsMarkup(ddId){
+  ddId=ddId||'empStageDd';
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a) return '';
+  if(a.status==='paused') return stageMgmtMarkup(ddId);
+  if(!(a.status==='active'||a.status==='not_started')) return '';
+  if(!isActivitySplit(a)) return stageMgmtMarkup(ddId);
+  var groups=getActivityGroupStates(a);
+  var sections=groups.map(function(g){
+    return '<div class="stage-mgmt-section">'+stageMgmtGroupItems(ddId, a, g, true)+'</div>';
+  }).join('');
+  return stageMgmtShell(ddId, sections+'<div class="stage-mgmt-global">'+stageMgmtPauseItem(ddId)+'</div>');
+}
+function stageMgmtMenuInner(ddId){
+  ddId=ddId||'actHdMoreDd';
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a) return '';
+  if(a.status==='paused'){
+    return '<div class="act-hd-more-item" onclick="resumeWholeActivity()">继续</div>';
+  }
+  if(!(a.status==='active'||a.status==='not_started')) return '';
+  if(!isActivitySplit(a)){
+    var g=getActivityGroupState(a);
+    return stageMgmtGroupItems(ddId, a, g, false)+'<div class="stage-mgmt-sep"></div>'+stageMgmtPauseItem(ddId);
+  }
+  var groups=getActivityGroupStates(a);
+  var sections=groups.map(function(g){
+    return '<div class="stage-mgmt-section">'+stageMgmtGroupItems(ddId, a, g, true)+'</div>';
+  }).join('');
+  return sections+'<div class="stage-mgmt-global">'+stageMgmtPauseItem(ddId)+'</div>';
+}
+function empExportMenuInner(){
+  return ['导出名单','导出目标','导出考核结果','导出审定结果','导出面谈结果'].map(function(name){
+    return '<div class="act-hd-more-item" onclick="GHR_NAV.showToast(\''+name+'\');toggleEmpDropdown(\'actHdMoreDd\')">'+name+'</div>';
+  }).join('');
+}
+function toggleActHdSub(ev, key){
+  if(ev) ev.stopPropagation();
+  var wrap=document.getElementById('actHdMoreDd');
+  if(!wrap) return;
+  wrap.querySelectorAll('.act-hd-sub').forEach(function(el){
+    if(el.getAttribute('data-sub')===key) el.classList.toggle('open');
+    else el.classList.remove('open');
+  });
+}
+function actHdMoreMenuHtml(a){
+  var chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+  var html='<div class="act-hd-more-item" onclick="viewSchemeDetail()">活动详情</div>'
+    +'<div class="act-hd-more-item" onclick="viewOpLog()">操作日志</div>';
+  var showMgmt=a.status==='active'||a.status==='not_started'||a.status==='paused';
+  var canToolbar=a.status==='active'||a.status==='not_started';
+  if(showMgmt||canToolbar) html+='<div style="height:1px;background:var(--dv);margin:4px 0"></div>';
+  if(showMgmt){
+    html+='<div class="act-hd-sub" data-sub="stage"><div class="act-hd-sub-lab" onclick="toggleActHdSub(event,\'stage\')">环节管理'+chev+'</div><div class="act-hd-sub-menu">'+stageMgmtMenuInner('actHdMoreDd')+'</div></div>';
+  }
+  if(canToolbar){
+    html+='<div class="act-hd-sub" data-sub="export"><div class="act-hd-sub-lab" onclick="toggleActHdSub(event,\'export\')">导出'+chev+'</div><div class="act-hd-sub-menu">'+empExportMenuInner()+'</div></div>';
+  }
+  if(a.status==='ended'){
+    html+='<div style="height:1px;background:var(--dv);margin:4px 0"></div><div class="act-hd-more-item is-em" onclick="showArchiveDlg()">归档</div>';
+  }
+  return html;
+}
+function activityCurrentNodeOf(a, group){
+  var g=group||getActivityGroupState(a);
+  var stages=buildActivityStages(a, g);
+  var si=getActivityStageOrder(a).indexOf(g.currentStage);
+  var st=si>=0?stages[si]:null;
+  if(!st||!st.nodes||!st.nodes.length) return null;
+  var ni=activityCurrentNodeIndex(g);
+  return st.nodes[ni]||st.nodes[0];
+}
+function activityExecNow(a, group){
+  var node=activityCurrentNodeOf(a, group);
+  if(!node) return null;
+  var startMs=parseActivityClockMs(node.start);
+  if(startMs==null) return null;
+  return activityDemoNow(startMs);
+}
+function activityNodeShownExec(startMs, endMs, startAuto, endAuto, now){
+  if(startMs!=null&&(now==null||startMs>now)) return {ms:startMs, auto:!!startAuto, open:true};
+  if(endMs!=null) return {ms:endMs, auto:!!endAuto, open:false};
+  return null;
+}
+function activityNextNodeExec(a, group){
+  var g=group||getActivityGroupState(a);
+  var now=activityExecNow(a, g);
+  if(now==null) return null;
+  var stages=buildActivityStages(a, g);
+  var auto=activityAutoOn(a);
+  var i,j,st,nodes,n,startMs,endMs;
+  var si=getActivityStageOrder(a).indexOf(g.currentStage);
+  var ni=activityCurrentNodeIndex(g);
+  for(i=Math.max(0,si);i<stages.length;i++){
+    st=stages[i];
+    nodes=st.nodes||[];
+    for(j=(i===si?ni:0);j<nodes.length;j++){
+      n=nodes[j];
+      startMs=parseActivityClockMs(n.start);
+      endMs=parseActivityClockMs(n.end);
+      if(startMs!=null&&startMs>now) return {name:n.name, ms:startMs, auto:auto, open:true};
+      if(endMs!=null&&endMs>now&&(startMs==null||startMs<=now)) return {name:n.name, ms:endMs, auto:auto, open:false};
+    }
+  }
+  return null;
+}
+function activityNodeExecHtml(item, now){
+  if(!item||!item.name||item.ms==null) return '';
+  var due=!item.auto&&now!=null&&item.ms<=now;
+  var time='<span class="act-cal-brief-time'+(due?' is-due':'')+'">'+escAct(formatNextExecWhen(item.ms))+'</span>';
+  var name=escAct(item.name);
+  var verb=item.open?'开启':'结束';
+  var mode=activityTimeModeLabel(item.auto);
+  if(item.auto) return name+'将在 '+time+' '+mode+verb;
+  return '请在 '+time+' '+mode+verb+name;
+}
+function activityNextExecHtml(a, group){
+  var g=group||getActivityGroupState(a);
+  var next=activityNextNodeExec(a, g);
+  return next?activityNodeExecHtml(next, activityExecNow(a, g)):'';
+}
+function activityBannerNextHtml(a){
+  if(!isActivitySplit(a)) return activityNextExecHtml(a);
+  var items=getActivityGroupStates(a).map(function(g){
+    var next=activityNextNodeExec(a, g);
+    if(!next) return null;
+    return {name:g.name, next:next, now:activityExecNow(a, g)};
+  }).filter(Boolean);
+  if(!items.length) return '';
+  items.sort(function(x,y){return x.next.ms-y.next.ms;});
+  var first=items[0];
+  var same=items.every(function(it){return it.next.ms===first.next.ms;});
+  var body=activityNodeExecHtml(first.next, first.now);
+  if(same) return body;
+  return escAct(first.name)+' '+body;
+}
+function activityCalBriefInner(key){
+  var d=activityCalDetailMap[key];
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  var group=getActivityGroupState(a, d&&d.groupId);
+  var body='';
+  if(!d||d.run) body=activityNextExecHtml(a, group);
+  else{
+    var now=activityExecNow(a, group);
+    var shown=activityNodeShownExec(d.startMs, d.endMs, d.startAuto, d.endAuto, now);
+    if(!shown) return '';
+    shown.name=d.name;
+    body=activityNodeExecHtml(shown, now);
+  }
+  if(!body) return '';
+  if(isActivitySplit(a)&&d&&d.groupName) return escAct(d.groupName)+' '+body;
+  return body;
+}
+function activityDoneColumnHtml(a){
+  var board=getStageBoard(a);
+  return '<div class="act-cal-summary">'
+    +'<div class="act-cal-metrics">'
+    +'<span class="act-cal-metric"><span class="act-cal-metric-num">'+board.assessCount+'</span><span class="act-cal-metric-label">考核人数</span></span>'
+    +'<span class="act-cal-metric"><span class="act-cal-metric-num is-em">'+board.completedCount+'</span><span class="act-cal-metric-label">已完成</span></span>'
+    +'<span class="act-cal-metric"><span class="act-cal-metric-num is-em">'+board.stageCompletionRate+'%</span><span class="act-cal-metric-label">完成率</span></span>'
+    +'</div>'
+    +'<div class="act-cal-filters">'+activityCalGroupTabsHtml(a)+'</div></div>';
+}
+function renderEmployeeList(){
+  const a=ACTIVITIES.find(x=>x.id===currentDetailId);
+  if(!a) return '';
+  const st=STATUS_MAP[a.status];
+  const canOperate=a.status==='active';
+  const canUseToolbar=canOperate||a.status==='not_started';
+  const showStageMgmt=canUseToolbar||a.status==='paused';
+  const canAddParticipant=a.status==='not_started'||(canOperate&&a.currentStage==='目标制定');
+  const showStageImport=!!getStageImportLabel(a.currentStage);
+  const board=getStageBoard(a);
+  const assessCount=board.assessCount;
+  const completedCount=board.completedCount;
+  const stageCompletionRate=board.stageCompletionRate;
+  const stageColors=board.stageColors;
+  const currentStageIdx=board.currentStageIdx;
+  const displayedEmployees=getDisplayedEmployees();
+  const selectedEmployeeCount=employeeSelection.ids.size;
+  const allCurrentPageSelected=displayedEmployees.length>0&&displayedEmployees.every(function(e){return employeeSelection.ids.has(e.emp);});
+  const currentStageName=activityCurrentLabel(a);
+  const nextExecHtml=activityBannerNextHtml(a);
+  const flowStatusOptions=PARTICIPANT_STAGE_STATUSES;
+  const hdMeta='考核周期：'+a.cycle+' | 考核关系：'+(a.dynamicAssessment==='dynamic'?'动态':'锁定');
+
+  return `<div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;font:400 13px/1 var(--f);color:var(--c6)">
+      <a href="javascript:void(0)" onclick="backToList()" style="color:var(--pr);text-decoration:none;cursor:pointer">← 返回</a>
+      <span style="color:var(--c4)">|</span><span>活动管理</span><span style="color:var(--c4)">/</span><span>${a.name}</span>
+    </div>
+    <div class="act-hd-card">
+      <div class="act-hd">
+        <div class="act-hd-title">${a.name}<span class="cell-status ${st.cls}">${st.label}</span></div>
+        <div class="act-hd-right">
+          <div class="act-hd-meta" title="${hdMeta}">${hdMeta}</div>
+          <div class="act-hd-more">
+            <button type="button" class="act-hd-more-btn" onclick="toggleEmpDropdown('actHdMoreDd')" title="更多" aria-label="更多" aria-haspopup="menu">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+            </button>
+            <div id="actHdMoreDd" style="display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--sf);border:1px solid var(--c3);border-radius:var(--r1);box-shadow:0 10px 40px rgba(0,0,0,.12);min-width:160px;z-index:300;padding:4px 0">${actHdMoreMenuHtml(a)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="act-hd-filters">
+      <span style="font:400 13px/1 var(--f);color:var(--c6)">当前进度</span>
+      <select id="empFlowStatusFilter" onchange="updateEmpFilter('flowStatus',this.value)" style="height:32px;padding:0 28px 0 10px;border:1px solid var(--c3);border-radius:var(--r1);font:400 13px/1 var(--f);color:var(--c7);background:var(--sf);appearance:none;cursor:pointer"><option value=""${empFilter.flowStatus===''?' selected':''}>全部</option>${flowStatusOptions.map(function(v){return '<option value="'+v+'"'+(empFilter.flowStatus===v?' selected':'')+'>'+v+'</option>';}).join('')}</select>
+      <span style="font:400 13px/1 var(--f);color:var(--c6)">考核状态</span>
+      <select id="empExceptionFilter" onchange="updateEmpFilter('exception',this.value)" style="height:32px;padding:0 28px 0 10px;border:1px solid var(--c3);border-radius:var(--r1);font:400 13px/1 var(--f);color:var(--c7);background:var(--sf);appearance:none;cursor:pointer"><option value=""${empFilter.exception===''?' selected':''}>全部</option>${EXCEPTION_STATUSES.map(function(v){return '<option value="'+v+'"'+(empFilter.exception===v?' selected':'')+'>'+v+'</option>';}).join('')}</select>
+      <span style="font:400 13px/1 var(--f);color:var(--c6)">考核组</span>
+      <select id="empGroupFilter" onchange="updateEmpFilter('group',this.value)" style="height:32px;padding:0 28px 0 10px;border:1px solid var(--c3);border-radius:var(--r1);font:400 13px/1 var(--f);color:var(--c7);background:var(--sf);appearance:none;cursor:pointer"><option value=""${empFilter.group===''?' selected':''}>全部</option>${['管理层组','员工组','默认组'].map(function(v){return '<option value="'+v+'"'+(empFilter.group===v?' selected':'')+'>'+v+'</option>';}).join('')}</select>
+      <span style="font:400 13px/1 var(--f);color:var(--c6)">部门</span>
+      <select id="empDeptFilter" onchange="updateEmpFilter('dept',this.value)" style="height:32px;padding:0 28px 0 10px;border:1px solid var(--c3);border-radius:var(--r1);font:400 13px/1 var(--f);color:var(--c7);background:var(--sf);appearance:none;cursor:pointer"><option value=""${empFilter.dept===''?' selected':''}>全部</option>${Array.from(new Set(EMPLOYEE_LIST.map(function(e){return e.dept;}))).map(function(v){return '<option value="'+v+'"'+(empFilter.dept===v?' selected':'')+'>'+v+'</option>';}).join('')}</select>
+      <input id="empSearch" type="text" placeholder="搜索姓名、工号、部门、处理人" value="${empFilter.search}" oninput="updateEmpFilter('search',this.value)" style="height:32px;border:1px solid var(--c3);border-radius:var(--r1);padding:0 10px;font:400 13px/1 var(--f);color:var(--c7);outline:none;width:200px" />
+      <button style="font:500 13px/1 var(--f);color:var(--c6);cursor:pointer;background:none;border:none;font-family:var(--f);display:flex;align-items:center;gap:4px" onclick="resetEmpFilters()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>重置</button>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap">
+      <!-- 左：当前环节统计 + 环节管理（同一卡片） -->
+      <div class="stage-current">
+        <button type="button" class="stage-current-info" id="actStatusOpenBtn" onclick="openActivityStatusModal()" aria-haspopup="dialog" aria-label="查看日历、活动状态和完成情况">
+          <span style="font:500 12px/1 var(--f);color:var(--c5)">当前</span>
+          <span style="font:600 14px/1 var(--f);color:${stageColors[currentStageIdx]}">${currentStageName}</span>
+          <span class="stage-current-sep"></span>
+          <span class="stage-current-stats">
+            <span class="stat-num"><span style="color:var(--em700)">${completedCount}</span><span style="color:var(--c9)">/${assessCount}</span> <span style="color:var(--em700)">${stageCompletionRate}%</span></span>
+          </span>
+          ${nextExecHtml?`<span class="stage-current-sep"></span><span class="stage-end-hint">${nextExecHtml}</span>`:''}
+        </button>
+      </div>
+
+      <span style="flex:1"></span>
+
+      <!-- 右：功能栏。换行后仍靠右，和原来的操作区对齐 -->
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto">
+        ${canUseToolbar?`
+        <!-- 添加人员 -->
+        <div style="position:relative;display:inline-flex">
+          <button class="btn btn-s" onclick="${canAddParticipant?"toggleEmpDropdown('empAddDd')":"GHR_NAV.showToast('首个环节已结束，参与人已冻结；请新建同方案同周期的关联补充活动')"}" style="gap:6px;${canAddParticipant?'':'opacity:.55'}" title="${canAddParticipant?'仅在首个环节未开始或处理中，且未暂停、未过原截止时间时可补加':'首个环节结束后禁止补加'}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            添加人员 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="empAddDd" style="display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--sf);border:1px solid var(--c3);border-radius:var(--r1);box-shadow:0 6px 16px rgba(0,0,0,.08);min-width:180px;z-index:100;padding:4px 0">
+            <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="GHR_NAV.showToast('校验唯一考核组后，补加人员从首环节首节点启动并继承原截止时间');toggleEmpDropdown('empAddDd')">按考核组规则补加</div>
+            <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="openManualAddParticipantModal();toggleEmpDropdown('empAddDd')">手动添加</div>
+            <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="GHR_NAV.showToast('导入仅产生暂存结果，正式提交时逐人校验');toggleEmpDropdown('empAddDd')">导入补加</div>
+          </div>
+        </div>
+
+        ${showStageImport?`<button type="button" class="btn btn-s" title="仅导入当前环节" onclick="openStageImportModal()" style="gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>导入</button>`:''}
+
+        <!-- 批量操作 -->
+        <div style="position:relative;display:inline-flex">
+          <button class="btn btn-s" onclick="toggleEmpDropdown('empBatchDd')" style="gap:6px">
+            批量操作 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="empBatchDd" style="display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--sf);border:1px solid var(--c3);border-radius:var(--r1);box-shadow:0 6px 16px rgba(0,0,0,.08);min-width:120px;z-index:100;padding:4px 0">
+            <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--pr);cursor:pointer" onclick="batchEmployeeAction('开启');toggleEmpDropdown('empBatchDd')">开启</div>
+            <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="batchEmployeeAction('催办');toggleEmpDropdown('empBatchDd')">催办</div>
+            <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="batchEmployeeAction('转交');toggleEmpDropdown('empBatchDd')">转交</div>
+            <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="batchEmployeeAction('暂停');toggleEmpDropdown('empBatchDd')">暂停</div>
+            <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="batchEmployeeAction('继续');toggleEmpDropdown('empBatchDd')">继续</div>
+            <div style="height:1px;background:var(--dv);margin:4px 0"></div>
+            <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--ro);cursor:pointer" onclick="batchEmployeeAction('终止');toggleEmpDropdown('empBatchDd')">终止</div>
+            <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--ro);cursor:pointer" onclick="batchEmployeeAction('移除');toggleEmpDropdown('empBatchDd')">移除</div>
+          </div>
+        </div>
+        `:''}
+        <div style="position:relative;display:inline-flex">
+          <button type="button" class="emp-col-btn" onclick="toggleEmpColPanel(event)" title="列设置">${I.gear}<span>列设置</span></button>
+          <div class="emp-col-panel" id="empColPanel" onclick="event.stopPropagation()">${empColPanelHtml()}</div>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--sf);border:1px solid var(--c3);border-radius:var(--r2);box-shadow:var(--shadow-card);overflow-x:auto">
+      <table style="border-collapse:collapse;width:100%">
+        <thead><tr>
+          ${empTh('<div class="ck'+(allCurrentPageSelected?' on':'')+'" role="checkbox" aria-checked="'+allCurrentPageSelected+'" aria-label="'+(allCurrentPageSelected?'取消选择本页':'选择本页')+'" title="'+(allCurrentPageSelected?'取消选择本页':'选择本页')+'" onclick="toggleCurrentEmployeePage()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="5 12 10 17 19 7"/></svg></div>').replace('<th ','<th class="col-ck" ')}
+          ${empColOn('emp')?empTh('员工'):''}
+          ${empColOn('dept')?empTh('部门'):''}
+          ${empColOn('position')?empTh('职位'):''}
+          ${empColOn('level')?empTh('职级'):''}
+          ${empColOn('deptFull')?empTh('部门全称'):''}
+          ${empColOn('assessStatus')?empTh('考核状态'):''}
+          ${empColOn('group')?empTh('考核组'):''}
+          ${empColOn('flow')?empTh('当前流程'):''}
+          ${empColOn('progress')?empTh('当前进度'):''}
+          ${empColOn('progressDetail')?empTh('进度明细'):''}
+          ${empColOn('handler')?empTh('当前处理人'):''}
+          ${empColOn('score')?empTh('考核总分'):''}
+          ${empColOn('perfGrade')?empTh('绩效初评等级'):''}
+          ${empColOn('perfFinal')?empTh('绩效最终等级'):''}
+          ${empColOn('abilityGrade')?empTh('能力初评等级'):''}
+          ${empColOn('abilityFinal')?empTh('能力最终等级'):''}
+          ${empColOn('boxDraft')?empTh('初评格子'):''}
+          ${empColOn('boxFinal')?empTh('最终格子'):''}
+          ${empColOn('updateTime')?empTh('更新时间'):''}
+          ${empTh('操作')}
+        </tr></thead>
+        <tbody>
+          ${displayedEmployees.length?displayedEmployees.map((r,i)=>{
+            const originalIndex=EMPLOYEE_LIST.indexOf(r);
+            const stageImportDone=hasImportCompletedForStage(r,a.currentStage);
+            const canStart=canOperate&&stageAllowsPersonalOpen(a)&&r.status==='未开始'&&!stageImportDone&&!r.todoCreated;
+            const rowSelected=employeeSelection.ids.has(r.emp);
+            const box=getEmpBox9(r,a);
+            return `<tr>
+            ${empTd('<div class="ck'+(rowSelected?' on':'')+'" role="checkbox" aria-checked="'+rowSelected+'" aria-label="'+(rowSelected?'取消选择':'选择')+r.name+'" onclick="toggleEmployeeSelection(\''+r.emp+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="5 12 10 17 19 7"/></svg></div>')}
+            ${empColOn('emp')?empTd('<a class="emp-name" href="javascript:void(0)" onclick="viewEmployeeDetail('+originalIndex+')">'+r.name+'</a><span class="emp-no">'+r.emp+'</span>'):''}
+            ${empColOn('dept')?empTd(r.dept,';white-space:nowrap'):''}
+            ${empColOn('position')?empTd(r.position||'—',';white-space:nowrap'):''}
+            ${empColOn('level')?empTd(r.level||'—',';white-space:nowrap'):''}
+            ${empColOn('deptFull')?empTd(getEmpDeptFull(r),';white-space:nowrap'):''}
+            ${empColOn('assessStatus')?empTd(renderEmpAssessStatus(r)):''}
+            ${empColOn('group')?empTd(getEmpGroup(r),';white-space:nowrap'):''}
+            ${empColOn('flow')?empTd(getEmpCurrentFlow(r,a),';white-space:nowrap'):''}
+            ${empColOn('progress')?empTd(renderEmpProgressCell(r,a)):''}
+            ${empColOn('progressDetail')?empTd(renderEmpProgressSummary(r,a)):''}
+            ${empColOn('handler')?empTd(r.handler,';white-space:nowrap'):''}
+            ${empColOn('score')?empTd('<span style="font:600 13px/1 var(--m);color:'+(r.totalScore===null?'var(--c4)':'var(--c8)')+'">'+(r.totalScore===null?'—':r.totalScore)+'</span>',';text-align:center'):''}
+            ${empColOn('perfGrade')?empTd(empGradeChip(r.grade)):''}
+            ${empColOn('perfFinal')?empTd(empGradeChip(r.approveGrade)):''}
+            ${empColOn('abilityGrade')?empTd(box.ability?empGradeChip(box.ability):'<span style="color:var(--c4)">—</span>'):''}
+            ${empColOn('abilityFinal')?empTd(box.abilityFinal?empGradeChip(box.abilityFinal):'<span style="color:var(--c4)">—</span>'):''}
+            ${empColOn('boxDraft')?empTd(box.box||'<span style="color:var(--c4)">—</span>'):''}
+            ${empColOn('boxFinal')?empTd(box.boxFinal||'<span style="color:var(--c4)">—</span>'):''}
+            ${empColOn('updateTime')?empTd(r.updateTime,';font:400 12px/1 var(--f);color:var(--c6);white-space:nowrap'):''}
+            ${empTd(`
+              <div style="display:flex;align-items:center;gap:2px;white-space:nowrap">
+                <a href="javascript:void(0)" onclick="viewEmployeeDetail(${originalIndex})" style="font:500 13px/1 var(--f);color:var(--c7);text-decoration:none;cursor:pointer">查看</a>
+                ${r.status!=='已完成'||stageImportDone||canStart?`<span style="color:var(--c3);margin:0 2px">|</span>
+                <div style="position:relative">
+                  <button class="btn btn-t" onclick="toggleEmpDropdown('empOp${i}')" style="font-size:12px;gap:3px">更多 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  <div id="empOp${i}" style="display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--sf);border:1px solid var(--c3);border-radius:var(--r1);box-shadow:0 6px 16px rgba(0,0,0,.08);min-width:140px;z-index:100;padding:4px 0">
+                    ${stageImportDone?`<div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--c4);cursor:default" title="当前环节已有导入结果，无需启动个人流程">手动开启（导入完成）</div>`:
+                    canStart?`<div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--pr);cursor:pointer;font-weight:500" onclick="startPersonalFlow(${originalIndex});toggleEmpDropdown('empOp${i}')">手动开启</div>`:
+                    r.status==='未开始'?`<div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--c4);cursor:not-allowed" title="环节状态不允许或活动不可操作">手动开启（当前不可用）</div>`:
+                    r.status==='已暂停'?
+                    `<div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--pr);cursor:pointer" onclick="GHR_NAV.showToast('已继续');toggleEmpDropdown('empOp${i}')">继续</div>
+                     <div style="height:1px;background:var(--dv);margin:3px 0"></div>
+                     <div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--ro);cursor:pointer" onclick="GHR_NAV.showToast('已终止');toggleEmpDropdown('empOp${i}')">终止</div>`:
+                    r.status!=='已完成'?
+                    `<div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--c7);cursor:pointer" onclick="GHR_NAV.showToast('已发送催办');toggleEmpDropdown('empOp${i}')">催办</div>
+                     <div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--c7);cursor:pointer" onclick="GHR_NAV.showToast('转交');toggleEmpDropdown('empOp${i}')">转交</div>
+                     <div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--c7);cursor:pointer" onclick="GHR_NAV.showToast('已暂停');toggleEmpDropdown('empOp${i}')">暂停</div>
+                     <div style="height:1px;background:var(--dv);margin:3px 0"></div>
+                     <div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--ro);cursor:pointer" onclick="GHR_NAV.showToast('已终止');toggleEmpDropdown('empOp${i}')">终止</div>`:
+                    `<div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--c4)">无更多操作</div>`}
+                  </div>
+                </div>`:''}
+              </div>
+            `)}
+          </tr>`;}).join(''):`<tr><td colspan="${2+EMP_COL_DEFS.filter(function(d){return empColOn(d.k);}).length}" style="text-align:center;padding:40px;color:var(--c4);font-size:13px">暂无匹配的参与人</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+    <div style="background:var(--sf);border:1px solid var(--c3);border-radius:var(--r2);box-shadow:var(--shadow-card);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-top:16px">
+      <div class="employee-select-bar">
+        <span>已选 <span style="font-weight:600">${selectedEmployeeCount}</span> 人</span>
+        <span class="employee-select-sep">|</span>
+        <button class="employee-select-action" onclick="selectCurrentEmployeePage()">全选本页</button>
+        <span class="employee-select-sep">|</span>
+        <button class="employee-select-action is-primary" onclick="selectAllFilteredEmployees()">全选所有</button>
+        <span class="employee-select-sep">|</span>
+        <button class="employee-select-action" onclick="clearEmployeeSelection()" ${selectedEmployeeCount?'':'disabled'}>清空选择</button>
+        ${employeeSelection.allFiltered?`<span class="employee-select-all-state">已选当前筛选下全部 ${displayedEmployees.length} 人</span>`:''}
+      </div>
+      <div style="display:flex;align-items:center;gap:16px"><span style="font:400 13px/1 var(--f);color:var(--c6)">共 ${displayedEmployees.length} 条</span><div style="display:flex;align-items:center;gap:4px"><button style="min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:var(--r1);font:500 13px/1 var(--f);color:var(--c5);border:1px solid var(--dv);background:var(--sf);cursor:not-allowed">&lt;</button><button style="min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:var(--r1);font:500 13px/1 var(--f);color:#FFF;border:1px solid var(--pr);background:var(--pr)">1</button><button style="min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:var(--r1);font:500 13px/1 var(--f);color:var(--c7);border:1px solid var(--c3);background:var(--sf);cursor:not-allowed">&gt;</button></div></div>
+    </div>
+  </div>`;
+}
+
+function renderEmployeeDetail(){
+  const emp=EMPLOYEE_LIST[currentEmployeeIdx];
+  if(!emp) return '';
+  const activity=ACTIVITIES.find(x=>x.id===currentDetailId);
+  const currentStageIndex=Math.max(0,STAGE_ORDER.indexOf(activity&&activity.currentStage));
+  const d=EMPLOYEE_DETAIL.find(function(item){return item.emp===emp.emp;})||{
+    name:emp.name,emp:emp.emp,dept:emp.dept,position:'员工',level:'—',assessor:emp.handler,
+  };
+  const personalStages=STAGE_ORDER.map(function(name,index){
+    const status=index<currentStageIndex?'done':index>currentStageIndex?'pending':emp.status==='已完成'?'done':emp.status==='未开始'?'pending':'active';
+    return {name:name,status:status};
+  });
+  const nodes=buildPersonalFlowNodes(emp);
+  const statusStyle={
+    '进行中':'color:var(--pr);background:var(--pr50)','已完成':'color:var(--em700);background:var(--em50)',
+    '已确认':'color:var(--em700);background:var(--em50)','已申诉':'color:var(--ac700);background:var(--ac50)',
+    '系统结束':'color:var(--vi);background:var(--vi50)','已暂停':'color:var(--ac700);background:var(--ac50)',
+    '只读':'color:var(--c6);background:var(--c1)','未开始':'color:var(--c5);background:var(--c2)'
+  };
+  return `<div style="max-width:1120px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;font:400 13px/1 var(--f);color:var(--c6)">
+      <a href="javascript:void(0)" onclick="backToEmployees()" style="color:var(--pr);text-decoration:none;cursor:pointer">← 返回</a>
+      <span style="color:var(--c4)">|</span><span>活动详情</span><span style="color:var(--c4)">/</span><span>员工详情</span>
+    </div>
+    <div style="background:var(--sf);border:1px solid var(--c3);border-radius:var(--r3);box-shadow:var(--shadow-card);padding:24px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px">
+        <div>
+          <div style="font:700 20px/1.3 var(--f);color:var(--c9);display:flex;align-items:center;gap:10px">${d.name}（${d.emp}）<span style="font:500 12px/1 var(--f);padding:2px 10px;border-radius:4px;color:var(--em700);background:var(--em50)">${emp.status}</span></div>
+          <div style="font:400 13px/1 var(--f);color:var(--c6);margin-top:6px">${d.dept}<span style="margin:0 6px;color:var(--c4)">/</span>${d.position}<span style="margin:0 6px;color:var(--c4)">/</span>${getEmpGroup(emp)}</div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="btn btn-s" onclick="GHR_NAV.showToast('已发送催办提醒')">催办</button><button class="btn btn-s" onclick="showTransferDlg()">转交</button></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;position:relative;margin:24px 0;padding:0 20px">
+        <div style="position:absolute;top:18px;left:60px;right:60px;height:3px;background:var(--c3);z-index:0"></div>
+        ${personalStages.map((s,i)=>{
+          const dotCls=s.status==='done'?'done':s.status==='active'?'active':'pending';
+          const dotContent=s.status==='done'?'✓':i+1;
+          const statusLabel=s.status==='done'?'已完成':s.status==='active'?'进行中':'未开始';
+          const nodeInfo=s.status==='active'?getEmpStageNodeLine(emp,activity,s.name):{line:''};
+          const dateText=s.status==='done'?'2026-01-0'+(i+1):nodeInfo.line||'';
+          return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1">
+            <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 13px/1 var(--f);margin-bottom:10px;border:3px solid var(--sf);${dotCls==='done'?'background:var(--em);color:#FFF':dotCls==='active'?'background:var(--pr);color:#FFF;box-shadow:0 0 0 4px var(--pr50)':'background:var(--c2);color:var(--c5)'}">${dotContent}</div>
+            <div style="font:600 13px/1 var(--f);color:var(--c9);margin-bottom:6px">${s.name}</div>
+            <span style="font:500 12px/1 var(--f);padding:2px 8px;border-radius:4px;${dotCls==='done'?'color:var(--em700);background:var(--em50)':dotCls==='active'?'color:var(--pr);background:var(--pr50)':'color:var(--c5);background:var(--c2)'}">${statusLabel}</span>
+            ${dateText?`<div style="font:400 12px/1 var(--f);color:var(--c5);margin-top:4px">${dateText}</div>`:''}
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="display:inline-flex;font:600 14px/1 var(--f);color:var(--pr);padding-bottom:10px;border-bottom:2px solid var(--pr);margin-bottom:20px">${activity&&activity.currentStage||'当前环节'} · ${emp.nodeName}</div>
+      <div style="font:600 15px/1.3 var(--f);color:var(--c9);margin-bottom:14px">节点处理明细</div>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:24px">
+        <thead><tr>
+          <th style="background:var(--c1);font:600 13px/1 var(--f);color:var(--c6);text-align:left;padding:12px 16px;border-bottom:1px solid var(--dv)">节点</th>
+          <th style="background:var(--c1);font:600 13px/1 var(--f);color:var(--c6);text-align:left;padding:12px 16px;border-bottom:1px solid var(--dv)">处理人</th>
+          <th style="background:var(--c1);font:600 13px/1 var(--f);color:var(--c6);text-align:left;padding:12px 16px;border-bottom:1px solid var(--dv)">处理状态</th>
+          <th style="background:var(--c1);font:600 13px/1 var(--f);color:var(--c6);text-align:left;padding:12px 16px;border-bottom:1px solid var(--dv)">提交时间</th>
+          <th style="background:var(--c1);font:600 13px/1 var(--f);color:var(--c6);text-align:left;padding:12px 16px;border-bottom:1px solid var(--dv)">提交原因</th>
+          <th style="background:var(--c1);font:600 13px/1 var(--f);color:var(--c6);text-align:left;padding:12px 16px;border-bottom:1px solid var(--dv)">相关表单</th>
+        </tr></thead>
+        <tbody>
+          ${nodes.map(n=>`<tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--dv);font:400 13px/1.3 var(--f);color:var(--c7);font-weight:500">${n.node}</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--dv);font:400 13px/1.3 var(--f);color:var(--c7)">${n.handler}</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--dv)"><span style="font:500 12px/1 var(--f);padding:2px 10px;border-radius:4px;${statusStyle[n.status]||''}">${n.status}</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--dv);font:400 13px/1.3 var(--f);color:var(--c7)">${n.time}</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--dv)">${n.submitAction==='-'?'<span style="color:var(--c5)">-</span>':`<span style="font:500 12px/1 var(--f);padding:2px 10px;border-radius:4px;color:var(--c7);background:var(--c1)">${n.submitAction}</span>`}</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--dv)"><a style="color:var(--pr);cursor:pointer;font:500 13px/1 var(--f);text-decoration:none" onclick="GHR_NAV.showToast('查看${n.form}')">${n.form}</a></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderApp(){
+  if(document.getElementById('actCalModal')) closeActivityCalModal({silent:true});
+  const ct=document.getElementById('ct') || document.getElementById('app');
+  if(!ct) return;
+  if(!ACTIVITIES.some(function(a){return a.id===currentDetailId;})){
+    ct.innerHTML='<div style="background:var(--sf);border:1px solid var(--c3);border-radius:var(--r3);padding:48px;text-align:center"><div style="font:600 16px/1.4 var(--f);color:var(--c8);margin-bottom:12px">未找到该考核活动</div><a href="perf-activity.html" class="btn btn-s" style="text-decoration:none">返回活动列表</a></div>';
+    return;
+  }
+  if(currentView==='employees')ct.innerHTML=renderEmployeeList();
+  else if(currentView==='employeeDetail')ct.innerHTML=renderEmployeeDetail();
+  else if(currentView==='scheme')ct.innerHTML=renderSchemeDetailPage();
+  else if(currentView==='oplog')ct.innerHTML=renderOpLogPage();
+}
+
+let currentView='employees'; // 独立详情页默认展示参与人
+/* 默认落地 id=5；无参/非法 id 也回落到可演示活动 */
+let currentDetailId=parseInt(new URLSearchParams(window.location.search).get('id'),10);
+if(!Number.isFinite(currentDetailId)||!ACTIVITIES.some(function(a){return a.id===currentDetailId;})) currentDetailId=5;
+let currentEmployeeIdx=null;
+let empFilter={flowStatus:'',exception:'',group:'',dept:'',search:''};
+let employeeSelection={allFiltered:false,ids:new Set()};
+let manualAddParticipantState={group:'默认组',search:'',selected:new Set()};
+const EMP_FILTER_KEY='perf-activity-detail-filters-'+currentDetailId;
+try{
+  const saved=sessionStorage.getItem(EMP_FILTER_KEY);
+  if(saved){
+    const parsed=JSON.parse(saved)||{};
+    empFilter={
+      flowStatus:parsed.flowStatus||'',
+      exception:parsed.exception||'',
+      group:parsed.group||'',
+      dept:parsed.dept||'',
+      search:parsed.search||''
+    };
+  }
+}catch(e){}
+
+function getEmpGroup(e){
+  if(e.assessmentGroup)return e.assessmentGroup;
+  if(['王五','吴九','郑十二'].indexOf(e.name)>=0)return '管理层组';
+  if(['技术部','产品部'].indexOf(e.dept)>=0)return '默认组';
+  return '员工组';
+}
+function getExistingParticipantGroup(empId){
+  const existing=EMPLOYEE_LIST.find(function(e){return e.emp===empId;});
+  return existing?getEmpGroup(existing):'';
+}
+function getManualAddCandidates(){
+  const q=manualAddParticipantState.search.trim().toLowerCase();
+  return PARTICIPANT_CANDIDATES.filter(function(candidate){
+    if(candidate.assessmentGroup!==manualAddParticipantState.group)return false;
+    if(!q)return true;
+    return [candidate.name,candidate.emp,candidate.dept].join(' ').toLowerCase().indexOf(q)>=0;
+  });
+}
+function renderManualAddCandidateList(){
+  const list=document.getElementById('manualAddCandidateList');
+  const count=document.getElementById('manualAddSelectedCount');
+  if(!list)return;
+  const candidates=getManualAddCandidates();
+  list.innerHTML=candidates.length?candidates.map(function(candidate){
+    const existingGroup=getExistingParticipantGroup(candidate.emp);
+    const duplicated=!!existingGroup;
+    const checked=manualAddParticipantState.selected.has(candidate.emp);
+    return '<label class="manual-add-row'+(duplicated?' disabled':'')+'">'
+      +'<input type="checkbox" value="'+candidate.emp+'" '+(checked?'checked ':'')+(duplicated?'disabled ':'')
+      +'onchange="toggleManualAddCandidate(\''+candidate.emp+'\',this.checked)">'
+      +'<span style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:'+(duplicated?'var(--c2)':'var(--pr50)')+';color:'+(duplicated?'var(--c5)':'var(--pr)')+';font:600 12px/1 var(--f);flex-shrink:0">'+candidate.name.slice(-1)+'</span>'
+      +'<span style="min-width:0;flex:1"><span style="display:block;font:500 13px/1.3 var(--f);color:var(--c8)">'+candidate.name+'（'+candidate.emp+'）</span>'
+      +'<span style="display:block;margin-top:4px;font:400 12px/1 var(--f);color:var(--c5)">'+candidate.dept+' · 系统匹配 '+candidate.assessmentGroup+'</span></span>'
+      +(duplicated?'<span style="font:500 11px/1 var(--f);padding:3px 7px;border-radius:4px;color:var(--c6);background:var(--c2);white-space:nowrap">已在'+existingGroup+'</span>':'')
+      +'</label>';
+  }).join(''):'<div class="manual-add-empty">未找到符合该考核组规则的人员</div>';
+  if(count)count.textContent='已选 '+manualAddParticipantState.selected.size+' 人';
+}
+function toggleManualAddCandidate(empId,checked){
+  if(getExistingParticipantGroup(empId)){
+    manualAddParticipantState.selected.delete(empId);
+    renderManualAddCandidateList();
+    return;
+  }
+  if(checked)manualAddParticipantState.selected.add(empId);
+  else manualAddParticipantState.selected.delete(empId);
+  const count=document.getElementById('manualAddSelectedCount');
+  if(count)count.textContent='已选 '+manualAddParticipantState.selected.size+' 人';
+  const err=document.getElementById('manualAddError');
+  if(err)err.classList.remove('show');
+}
+function changeManualAddGroup(group){
+  manualAddParticipantState.group=group;
+  manualAddParticipantState.search='';
+  manualAddParticipantState.selected.clear();
+  const search=document.getElementById('manualAddSearch');
+  if(search)search.value='';
+  const err=document.getElementById('manualAddError');
+  if(err)err.classList.remove('show');
+  renderManualAddCandidateList();
+}
+function searchManualAddCandidates(value){
+  manualAddParticipantState.search=value;
+  renderManualAddCandidateList();
+}
+function closeManualAddParticipantModal(){
+  const overlay=document.getElementById('manualAddParticipantModal');
+  if(overlay)overlay.remove();
+}
+function openManualAddParticipantModal(){
+  const activity=ACTIVITIES.find(function(a){return a.id===currentDetailId;});
+  const allowed=activity&&(activity.status==='not_started'||(activity.status==='active'&&activity.currentStage==='目标制定'));
+  if(!allowed){
+    GHR_NAV.showToast('首个环节已结束，参与人已冻结；请新建同方案同周期的关联补充活动');
+    return;
+  }
+  closeManualAddParticipantModal();
+  manualAddParticipantState={group:'默认组',search:'',selected:new Set()};
+  const overlay=document.createElement('div');
+  overlay.id='manualAddParticipantModal';
+  overlay.className='modal-ov on';
+  overlay.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="manualAddTitle" style="width:620px">'
+    +'<div class="modal-hd"><div id="manualAddTitle" class="modal-hd-t">手动添加人员</div>'
+    +'<button class="modal-close" aria-label="关闭" onclick="closeManualAddParticipantModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>'
+    +'<div class="modal-bd" style="max-height:68vh;overflow:auto">'
+    +'<div class="form-row"><div class="modal-label">考核组<span class="req">*</span></div>'
+    +'<select id="manualAddGroup" class="modal-input" onchange="changeManualAddGroup(this.value)">'+PARTICIPANT_GROUPS.map(function(group){return '<option value="'+group+'">'+group+'</option>';}).join('')+'</select>'
+    +'<div class="manual-add-tip">考核组仅用于筛选系统按活动快照唯一匹配到该组的人员，不会修改人员归组。</div></div>'
+    +'<div class="form-row"><div class="modal-label">选择人员<span class="req">*</span></div>'
+    +'<input id="manualAddSearch" class="modal-input" type="search" placeholder="搜索姓名、工号、部门" oninput="searchManualAddCandidates(this.value)">'
+    +'<div id="manualAddCandidateList" class="manual-add-list"></div>'
+    +'<div id="manualAddError" class="form-err">请选择至少一名可添加的人员</div></div></div>'
+    +'<div class="modal-ft" style="align-items:center"><span id="manualAddSelectedCount" style="margin-right:auto;font:400 12px/1 var(--f);color:var(--c5)">已选 0 人</span>'
+    +'<button class="btn btn-s" onclick="closeManualAddParticipantModal()">取消</button>'
+    +'<button class="btn btn-p" onclick="submitManualAddParticipants()">确认添加</button></div></div>';
+  overlay.addEventListener('click',function(e){if(e.target===overlay)closeManualAddParticipantModal();});
+  document.body.appendChild(overlay);
+  renderManualAddCandidateList();
+  const groupSelect=document.getElementById('manualAddGroup');
+  if(groupSelect)groupSelect.focus();
+}
+function submitManualAddParticipants(){
+  const activity=ACTIVITIES.find(function(a){return a.id===currentDetailId;});
+  const error=document.getElementById('manualAddError');
+  const allowed=activity&&(activity.status==='not_started'||(activity.status==='active'&&activity.currentStage==='目标制定'));
+  if(!allowed){
+    if(error){error.textContent='当前活动已不允许补加人员';error.classList.add('show');}
+    return;
+  }
+  const selected=PARTICIPANT_CANDIDATES.filter(function(candidate){
+    return manualAddParticipantState.selected.has(candidate.emp)&&candidate.assessmentGroup===manualAddParticipantState.group;
+  });
+  if(!selected.length){
+    if(error){error.textContent='请选择至少一名可添加的人员';error.classList.add('show');}
+    return;
+  }
+  const duplicated=selected.filter(function(candidate){return !!getExistingParticipantGroup(candidate.emp);});
+  if(duplicated.length){
+    duplicated.forEach(function(candidate){manualAddParticipantState.selected.delete(candidate.emp);});
+    if(error){
+      error.textContent=duplicated.map(function(candidate){return candidate.name;}).join('、')+' 已在考核组中，不能重复添加';
+      error.classList.add('show');
+    }
+    renderManualAddCandidateList();
+    return;
+  }
+  const isExecuting=activity.status==='active';
+  const now=formatTime(new Date()).replace(/\//g,'-').slice(0,16);
+  selected.forEach(function(candidate){
+    EMPLOYEE_LIST.push({
+      name:candidate.name,emp:candidate.emp,dept:candidate.dept,assessmentGroup:candidate.assessmentGroup,
+      handler:isExecuting?candidate.name:'-',node:1,nodeName:'目标制定',
+      status:isExecuting?'进行中':'未开始',exception:'正常考核',
+      exceptionCls:'color:var(--em700);background:var(--em50)',
+      totalScore:75,grade:'符合预期',approveGrade:'符合预期',confirmStatus:'未开始',
+      updateTime:now,forceEnded:false,confirmAppealPending:false,goalApproval:isExecuting?'进行中':'未开始',
+      interviewStatus:'未开始',evalStatus:'未开始',reviewStatus:'未开始',
+      importCompletedStages:[],todoCreated:isExecuting,flowOpeningException:false
+    });
+  });
+  activity.empCount=(activity.empCount||0)+selected.length;
+  activity.updater='当前用户';
+  activity.updateTime=now;
+  OP_LOGS.unshift({
+    time:now,operator:'当前用户',operatorId:'EMP0000',type:'补加人员',typeGroup:'人员管理',
+    target:selected.map(function(candidate){return candidate.name+'（'+candidate.emp+'）';}).join('、'),
+    detail:'手动添加至'+manualAddParticipantState.group+'；系统按活动快照校验唯一考核组、重复参与和流程门禁'
+      +(isExecuting?'，并从首环节首节点启动个人流程':'，将在首环节开启时进入个人流程'),
+    result:'成功',todoResult:isExecuting?'已创建'+selected.length:'尚未创建',notifyResult:isExecuting?'已发送'+selected.length:'无需通知'
+  });
+  closeManualAddParticipantModal();
+  renderApp();
+  GHR_NAV.showToast(isExecuting?'已添加 '+selected.length+' 人，个人流程与待办已创建':'已添加 '+selected.length+' 人，将在首环节开启时进入流程');
+}
+function getDisplayedEmployees(){
+  const activity=ACTIVITIES.find(function(a){return a.id===currentDetailId;});
+  return EMPLOYEE_LIST.filter(function(e){
+    if(empFilter.flowStatus&&getParticipantStageStatus(e,activity)!==empFilter.flowStatus)return false;
+    if(empFilter.exception&&e.exception!==empFilter.exception)return false;
+    if(empFilter.group&&getEmpGroup(e)!==empFilter.group)return false;
+    if(empFilter.dept&&e.dept!==empFilter.dept)return false;
+    if(empFilter.search){const q=empFilter.search.toLowerCase();if([e.name,e.emp,e.dept,e.handler].join(' ').toLowerCase().indexOf(q)<0)return false;}
+    return true;
+  });
+}
+function clearEmployeeSelection(shouldRender){
+  employeeSelection.allFiltered=false;
+  employeeSelection.ids.clear();
+  if(shouldRender!==false)renderApp();
+}
+function selectCurrentEmployeePage(){
+  getDisplayedEmployees().forEach(function(e){employeeSelection.ids.add(e.emp);});
+  employeeSelection.allFiltered=false;
+  renderApp();
+}
+function selectAllFilteredEmployees(){
+  const filtered=getDisplayedEmployees();
+  employeeSelection.ids=new Set(filtered.map(function(e){return e.emp;}));
+  employeeSelection.allFiltered=true;
+  renderApp();
+}
+function toggleCurrentEmployeePage(){
+  const currentPage=getDisplayedEmployees();
+  const allSelected=currentPage.length>0&&currentPage.every(function(e){return employeeSelection.ids.has(e.emp);});
+  currentPage.forEach(function(e){
+    if(allSelected)employeeSelection.ids.delete(e.emp);
+    else employeeSelection.ids.add(e.emp);
+  });
+  employeeSelection.allFiltered=false;
+  renderApp();
+}
+function toggleEmployeeSelection(empId){
+  if(employeeSelection.ids.has(empId))employeeSelection.ids.delete(empId);
+  else employeeSelection.ids.add(empId);
+  employeeSelection.allFiltered=false;
+  renderApp();
+}
+function batchEmployeeAction(action){
+  const count=employeeSelection.ids.size;
+  if(!count){
+    GHR_NAV.showToast('请先选择人员');
+    return;
+  }
+  const resultText={开启:'已提交',催办:'已发送',转交:'已提交',暂停:'已执行',继续:'已执行',终止:'已执行',移除:'已提交'};
+  GHR_NAV.showToast('已对 '+count+' 人批量'+action+(resultText[action]||''));
+}
+function updateEmpFilter(key,value){
+  empFilter[key]=value;
+  sessionStorage.setItem(EMP_FILTER_KEY,JSON.stringify(empFilter));
+  clearEmployeeSelection(false);
+  renderApp();
+}
+function resetEmpFilters(){empFilter={flowStatus:'',exception:'',group:'',dept:'',search:''};sessionStorage.setItem(EMP_FILTER_KEY,JSON.stringify(empFilter));clearEmployeeSelection(false);renderApp();}
+
+function viewActivity(id){
+  currentDetailId=id;
+  currentView='employees';
+  renderApp();
+}
+
+function backToList(){
+  window.location.href='perf-activity.html';
+}
+
+function backToEmployees(){
+  currentView='employees';
+  currentEmployeeIdx=null;
+  renderApp();
+}
+
+function viewSchemeDetail(){
+  currentView='scheme';
+  renderApp();
+}
+
+function backToEmployeesFromScheme(){
+  currentView='employees';
+  renderApp();
+}
+
+function viewOpLog(){
+  currentView='oplog';
+  renderApp();
+}
+
+function backToEmployeesFromOplog(){
+  currentView='employees';
+  renderApp();
+}
+
+const OP_LOGS=[
+  {time:'2026-07-21 10:20',operator:'系统',operatorId:'SYSTEM',type:'自动创建活动',typeGroup:'活动管理',target:'2026年Q2标准季度考核方案',detail:'按规则生成名称「年份+周期名称+方案名称」；方案「标准季度考核方案」，周期 2026年Q2',result:'成功',todoResult:'—',notifyResult:'无需通知'},
+  {time:'2026-07-21 10:18',operator:'赵敏',operatorId:'EMP0088',type:'删除活动',typeGroup:'活动管理',target:'2026年8月员工月度绩效考核',detail:'未进入执行且无正式业务记录，二次确认后删除',result:'成功',todoResult:'—',notifyResult:'无需通知'},
+  {time:'2026-07-21 10:15',operator:'王总监',operatorId:'EMP0012',type:'开启个人流程',typeGroup:'人员操作',target:'结果确认 - 刘十二',detail:'当前全局环节内手动开启；已创建首节点待办并触发任务到达通知',result:'成功',todoResult:'已创建',notifyResult:'已发送'},
+  {time:'2026-07-21 10:12',operator:'王总监',operatorId:'EMP0012',type:'开启环节',typeGroup:'环节管理',target:'目标制定 - 全部适用人员',detail:'开启目标制定环节；成功 120 人创建流程与待办，跳过导入完成 8 人',result:'成功',todoResult:'已创建120/跳过8',notifyResult:'已发送120'},
+  {time:'2026-07-21 10:10',operator:'Kim',operatorId:'EMP0088',type:'导入完成跳过',typeGroup:'环节管理',target:'目标制定 - 钱十',detail:'开启时因目标制定环节已有导入结果跳过个人流程与待办创建',result:'已跳过',todoResult:'因导入完成跳过',notifyResult:'无需通知',related:'IMP-2026-0710'},
+  {time:'2026-07-21 09:50',operator:'Kim',operatorId:'EMP0088',type:'导入更新',typeGroup:'数据操作',target:'目标数据 - 张三',detail:'按工号+目标名称匹配更新；保留操作追溯，未制造重复有效记录',result:'成功',todoResult:'—',notifyResult:'无需通知',related:'IMP-2026-0709'},
+  {time:'2026-06-27 09:15',operator:'Kim',operatorId:'EMP0088',type:'创建活动',typeGroup:'活动管理',target:'仓储部补录考核',detail:'手动补充活动，自定义名称「仓储部补录考核」'},
+  {time:'2026-06-24 10:00',operator:'Kim',operatorId:'EMP0088',type:'暂停活动',typeGroup:'活动管理',target:'2026年Q2标准季度考核方案',detail:'暂停整个活动，所有进行中的环节冻结'},
+  {time:'2026-06-23 18:00',operator:'Kim',operatorId:'EMP0088',type:'恢复执行',typeGroup:'活动管理',target:'2026年Q2标准季度考核方案',detail:'恢复活动，所有环节继续执行'},
+  {time:'2026-06-22 15:00',operator:'张经理',operatorId:'EMP0012',type:'正常结束',typeGroup:'活动管理',target:'2025年度绩效方案 v1',detail:'年度考核全部完成，确认归档，数据锁定'},
+  {time:'2026-06-20 14:00',operator:'Kim',operatorId:'EMP0088',type:'结束环节',typeGroup:'环节管理',target:'目标制定 - 全部',detail:'手动结束目标制定环节'},
+  {time:'2026-06-19 11:00',operator:'李主管',operatorId:'EMP0025',type:'暂停环节',typeGroup:'环节管理',target:'目标制定 - 全部适用人员',detail:'暂停当前全局业务环节下全部未终态个人流程'},
+  {time:'2026-06-18 16:30',operator:'李主管',operatorId:'EMP0025',type:'继续环节',typeGroup:'环节管理',target:'目标制定 - 全部适用人员',detail:'恢复当前全局业务环节下全部未终态个人流程'},
+  {time:'2026-06-17 10:00',operator:'系统',operatorId:'SYSTEM',type:'强制结束环节',typeGroup:'环节管理',target:'绩效面谈 - 12人未完成',detail:'撤销当前待办，12人按方案强制结束规则处理'},
+  {time:'2026-06-16 14:00',operator:'Kim',operatorId:'EMP0088',type:'催办',typeGroup:'人员操作',target:'绩效考核 - 张三、王五等5人',detail:'发送催办通知'},
+  {time:'2026-06-14 16:00',operator:'Kim',operatorId:'EMP0088',type:'转交',typeGroup:'人员操作',target:'钱七 → 孙八',detail:'原处理人钱七离职，管理员将当前待办人工转交孙八；不改变参与人和考核组'},
+  {time:'2026-06-12 15:00',operator:'Kim',operatorId:'EMP0088',type:'暂停人员',typeGroup:'人员操作',target:'目标制定 - 孙七',detail:'暂停孙七的目标制定环节'},
+  {time:'2026-06-11 09:30',operator:'Kim',operatorId:'EMP0088',type:'继续人员',typeGroup:'人员操作',target:'目标制定 - 孙七',detail:'恢复孙七的目标制定环节'},
+  {time:'2026-06-10 14:00',operator:'张经理',operatorId:'EMP0012',type:'终止人员',typeGroup:'人员操作',target:'绩效考核 - 王五',detail:'终止王五的绩效考核流程'},
+  {time:'2026-06-09 11:00',operator:'Kim',operatorId:'EMP0088',type:'批量催办',typeGroup:'批量操作',target:'绩效考核 - 15人',detail:'批量发送催办通知'},
+  {time:'2026-06-08 16:00',operator:'李主管',operatorId:'EMP0025',type:'批量转交',typeGroup:'批量操作',target:'目标制定 - 3人',detail:'批量转交3名员工的考核任务给新处理人'},
+  {time:'2026-06-04 15:00',operator:'Kim',operatorId:'EMP0088',type:'导入数据',typeGroup:'数据操作',target:'目标数据 - 128条',detail:'活动级导入，成功125条，失败3条；导入完成人员后续开启跳过流程'},
+  {time:'2026-06-03 14:00',operator:'张经理',operatorId:'EMP0012',type:'导入数据',typeGroup:'数据操作',target:'考核结果 - 96条',detail:'批量导入考核结果，成功96条'},
+  {time:'2026-06-02 11:00',operator:'Kim',operatorId:'EMP0088',type:'导出数据',typeGroup:'数据操作',target:'结果数据 - 128条',detail:'导出Q2绩效考核结果数据（Excel格式）'},
+  {time:'2026-05-31 16:00',operator:'Kim',operatorId:'EMP0088',type:'补加人员',typeGroup:'人员管理',target:'新增 - 陈十二（EMP009）',detail:'首环节处理中补加；唯一匹配考核组，从首节点启动并继承活动原截止时间'},
+  {time:'2026-05-30 10:00',operator:'系统',operatorId:'SYSTEM',type:'离职异常',typeGroup:'人员管理',target:'刘十三（EMP0015）',detail:'检测到员工离职，保留活动参与关系并生成异常'},
+  {time:'2026-05-28 11:00',operator:'李主管',operatorId:'EMP0025',type:'驳回',typeGroup:'流程处理',target:'目标制定 - 孙七',detail:'孙七提交的目标不符合要求，驳回重填'},
+  {time:'2026-05-27 16:00',operator:'张经理',operatorId:'EMP0012',type:'审批通过',typeGroup:'流程处理',target:'结果审定 - 管理层组',detail:'管理层组审定结果审批通过'},
+];
+
+function getFilteredOperationLogs(){
+  return OP_LOGS.filter(function(l){
+    if(oplogFilter.type&&l.type!==oplogFilter.type)return false;
+    if(oplogFilter.search){
+      var q=oplogFilter.search.toLowerCase();
+      if(!l.operator.toLowerCase().includes(q)&&!l.operatorId.toLowerCase().includes(q)&&!l.target.toLowerCase().includes(q)&&!l.detail.toLowerCase().includes(q))return false;
+    }
+    return true;
+  });
+}
+
+function exportOperationLogs(){
+  var rows=getFilteredOperationLogs();
+  var csvCell=function(value){return '"'+String(value||'').replace(/"/g,'""')+'"';};
+  var csv=[['时间','操作人','操作类型','操作对象'].map(csvCell).join(',')].concat(rows.map(function(l){
+    return [l.time,l.operator,l.type,l.target].map(csvCell).join(',');
+  })).join('\r\n');
+  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var link=document.createElement('a');
+  link.href=url;
+  link.download='活动操作日志-'+currentDetailId+'.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},0);
+  GHR_NAV.showToast('操作日志已导出，共 '+rows.length+' 条');
+}
+
+function renderSchemeDetailPage(){
+  const a=ACTIVITIES.find(x=>x.id===currentDetailId);
+  if(!a) return '';
+  const embeddedVersion=(a.schemeName.match(/\s(v\d+)$/i)||[])[1];
+  const schemeVersion=embeddedVersion||(a.schemeName==='标准季度考核方案'?'v2':'v1');
+  const schemeDisplayName=a.schemeName.replace(/\s(v\d+)$/i,'');
+  const schemeDetailUrl='perf-scheme-detail.html?scheme='+encodeURIComponent(schemeDisplayName)+'&version='+encodeURIComponent(schemeVersion);
+  const admins=(a.admins||[a.admin||a.creator]).map(function(id){
+    var found=ADMIN_LIST.find(function(x){return x.id===id;});
+    return found?found.name:id;
+  }).join('、');
+  return `<div style="max-width:1120px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;font:400 13px/1 var(--f);color:var(--c6)">
+      <a href="javascript:void(0)" onclick="backToEmployeesFromScheme()" style="color:var(--pr);text-decoration:none;cursor:pointer">← 返回</a>
+      <span style="color:var(--c4)">|</span><span>活动管理</span><span style="color:var(--c4)">/</span><span>${a.name}</span><span style="color:var(--c4)">/</span><span>活动详情</span>
+    </div>
+
+    <div style="background:var(--sf);border:1px solid var(--c3);border-radius:var(--r3);box-shadow:var(--shadow-card);padding:20px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px"><span style="width:3px;height:14px;background:var(--pr);border-radius:2px;flex-shrink:0"></span><span style="font:600 14px/1.3 var(--f);color:var(--c9)">活动信息</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px 24px">
+        <div><div class="info-item-label">活动名称</div><div class="info-item-value">${a.name}</div></div>
+        <div><div class="info-item-label">创建方式</div><div class="info-item-value">${a.creationSource==='auto'?'自动创建':'手动补充'}</div></div>
+        <div><div class="info-item-label">考核周期</div><div class="info-item-value">${a.cycle}</div></div>
+        <div><div class="info-item-label">考核关系</div><div class="info-item-value"><span style="font:500 12px/1 var(--f);padding:2px 8px;border-radius:4px;${a.dynamicAssessment==='dynamic'?'color:var(--pr);background:var(--pr50)':'color:var(--c6);background:var(--c1)'}">${a.dynamicAssessment==='dynamic'?'动态':'锁定'}</span></div></div>
+        <div>
+          <div class="info-item-label">关联方案&amp;版本</div>
+          <div class="info-item-value"><a href="${schemeDetailUrl}" style="color:var(--pr);text-decoration:none;font-weight:500">${schemeDisplayName}</a><span style="margin-left:8px;font:500 11px/1 var(--m);color:var(--vi);background:var(--vi50);padding:2px 7px;border-radius:4px">${schemeVersion}</span></div>
+        </div>
+        <div><div class="info-item-label">活动管理员</div><div class="info-item-value">${admins}</div></div>
+        <div style="grid-column:1/-1"><div class="info-item-label">活动说明</div><div class="info-item-value">${a.description||'—'}</div></div>
+        <div><div class="info-item-label">创建人</div><div class="info-item-value">${a.creator}</div></div>
+        <div><div class="info-item-label">创建时间</div><div class="info-item-value" style="font-family:var(--m);font-size:12px">${a.createTime}</div></div>
+        <div><div class="info-item-label">最近修改人</div><div class="info-item-value">${a.updater||'—'}</div></div>
+        <div><div class="info-item-label">最近修改时间</div><div class="info-item-value" style="font-family:var(--m);font-size:12px">${a.updateTime||'—'}</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderOpLogPage(){
+  const typeCls={
+    '创建活动':'color:var(--pr);background:var(--pr50)','自动创建活动':'color:var(--pr);background:var(--pr50)','编辑活动':'color:var(--pr);background:var(--pr50)','删除活动':'color:var(--ro);background:var(--ro50)',
+    '暂停活动':'color:var(--ac700);background:var(--ac50)','恢复执行':'color:var(--em700);background:var(--em50)','正常结束':'color:var(--vi);background:var(--vi50)',
+    '开启环节':'color:var(--pr);background:var(--pr50)','结束环节':'color:var(--em700);background:var(--em50)',
+    '暂停环节':'color:var(--ac700);background:var(--ac50)','继续环节':'color:var(--em700);background:var(--em50)','强制结束环节':'color:var(--ro);background:var(--ro50)',
+    '开启个人流程':'color:var(--pr);background:var(--pr50)','导入完成跳过':'color:var(--c6);background:var(--c1)','导入更新':'color:var(--vi);background:var(--vi50)',
+    '催办':'color:var(--pr);background:var(--pr50)','转交':'color:var(--vi);background:var(--vi50)',
+    '暂停人员':'color:var(--ac700);background:var(--ac50)','继续人员':'color:var(--em700);background:var(--em50)','终止人员':'color:var(--ro);background:var(--ro50)',
+    '批量催办':'color:var(--pr);background:var(--pr50)','批量转交':'color:var(--vi);background:var(--vi50)',
+    '批量暂停':'color:var(--ac700);background:var(--ac50)','批量继续':'color:var(--em700);background:var(--em50)','批量终止':'color:var(--ro);background:var(--ro50)',
+    '导入数据':'color:var(--vi);background:var(--vi50)','导出数据':'color:var(--vi);background:var(--vi50)',
+    '补加人员':'color:var(--em700);background:var(--em50)','离职异常':'color:var(--ac700);background:var(--ac50)',
+    '驳回':'color:var(--ac700);background:var(--ac50)','审批通过':'color:var(--em700);background:var(--em50)',
+  };
+
+  // 筛选逻辑
+  const filtered=getFilteredOperationLogs();
+
+  // 类型分组
+  const arrowSvg='<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+  function g(key,label,types){
+    const arr=oplogTreeExpanded[key];
+    return `<div class="oplog-type-group"><div class="oplog-type-group-label" onclick="oplogTreeExpanded['${key}']=!oplogTreeExpanded['${key}'];renderApp()">${arrowSvg.replace('class="arrow"',arr?'class="arrow open"':'class="arrow"')}${label}<span style="margin-left:auto;font:400 11px/1 var(--f);color:var(--c4)">${types.length}</span></div>${arr?types.map(t=>`<div class="oplog-type-item${oplogFilter.type===t?' active':''}" onclick="oplogFilter.type='${t}';renderApp()"><span class="dot"></span>${t}</div>`).join(''):''}</div>`;
+  }
+
+  const typeMenu=`
+    <div id="oplogTypeDd" style="display:none;position:absolute;top:calc(100% + 4px);left:0;background:var(--sf);border:1px solid var(--c3);border-radius:var(--r1);box-shadow:var(--shadow-dropdown);min-width:220px;z-index:100;padding:4px 0;max-height:400px;overflow-y:auto">
+      <div class="oplog-type-item${oplogFilter.type===''?' active':''}" onclick="oplogFilter.type='';renderApp()"><span class="dot"></span>全部类型</div>
+      <div class="oplog-tree-sep"></div>
+      ${g('act','活动管理',['自动创建活动','创建活动','编辑活动','删除活动','暂停活动','恢复执行','正常结束'])}
+      <div class="oplog-tree-sep"></div>
+      ${g('stage','环节管理',['开启环节','结束环节','暂停环节','继续环节','强制结束环节','导入完成跳过'])}
+      <div class="oplog-tree-sep"></div>
+      ${g('person','人员操作',['开启个人流程','催办','转交','暂停人员','继续人员','终止人员'])}
+      <div class="oplog-tree-sep"></div>
+      ${g('batch','批量操作',['批量催办','批量转交','批量暂停','批量继续','批量终止'])}
+      <div class="oplog-tree-sep"></div>
+      ${g('data','数据操作',['导入数据','导入更新','导出数据'])}
+      <div class="oplog-tree-sep"></div>
+      ${g('mgmt','人员管理',['补加人员','离职异常'])}
+      <div class="oplog-tree-sep"></div>
+      ${g('flow','流程处理',['驳回','审批通过'])}
+    </div>`;
+
+  return `<div style="max-width:1120px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;font:400 13px/1 var(--f);color:var(--c6)">
+      <a href="javascript:void(0)" onclick="backToEmployeesFromOplog()" style="color:var(--pr);text-decoration:none;cursor:pointer">← 返回</a>
+      <span style="color:var(--c4)">|</span><span>活动详情</span><span style="color:var(--c4)">/</span><span>操作日志</span>
+    </div>
+
+    <!-- 筛选栏 -->
+    <div class="fl-bar" style="margin-bottom:16px">
+      <div style="position:relative;display:inline-flex">
+        <button class="btn btn-s" onclick="toggleEmpDropdown('oplogTypeDd')" style="gap:6px;min-width:140px;justify-content:space-between">
+          <span>${oplogFilter.type||'全部类型'}</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        ${typeMenu}
+      </div>
+      <div class="fl-search" style="min-width:280px">
+        ${I.search}
+        <input id="oplogSearch" placeholder="搜索操作人姓名、工号、操作对象…" value="${oplogFilter.search}" oninput="oplogFilter.search=this.value;renderApp()" />
+      </div>
+      <div class="fl-actions">
+        <button class="btn btn-s" onclick="exportOperationLogs()">导出</button>
+        <button class="btn btn-s" onclick="oplogFilter={type:'',search:''};renderApp()">${I.x} 重置</button>
+      </div>
+    </div>
+
+    <div style="background:var(--sf);border:1px solid var(--c3);border-radius:var(--r2);box-shadow:var(--shadow-card);overflow:hidden">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr>
+          <th style="font:600 12px/1 var(--f);color:var(--c5);text-align:left;padding:10px 14px;border-bottom:1px solid var(--dv);background:var(--c0);white-space:nowrap;letter-spacing:.2px;text-transform:uppercase">时间</th>
+          <th style="font:600 12px/1 var(--f);color:var(--c5);text-align:left;padding:10px 14px;border-bottom:1px solid var(--dv);background:var(--c0);white-space:nowrap;letter-spacing:.2px;text-transform:uppercase">操作人</th>
+          <th style="font:600 12px/1 var(--f);color:var(--c5);text-align:left;padding:10px 14px;border-bottom:1px solid var(--dv);background:var(--c0);white-space:nowrap;letter-spacing:.2px;text-transform:uppercase">操作类型</th>
+          <th style="font:600 12px/1 var(--f);color:var(--c5);text-align:left;padding:10px 14px;border-bottom:1px solid var(--dv);background:var(--c0);white-space:nowrap;letter-spacing:.2px;text-transform:uppercase">操作对象</th>
+        </tr></thead>
+        <tbody>
+          ${filtered.length?filtered.map(l=>`<tr>
+            <td style="padding:12px 14px;border-bottom:1px solid #F1F5F9;font:400 12px/1 var(--f);color:var(--c6);font-family:'SF Mono','JetBrains Mono',monospace;white-space:nowrap">${l.time}</td>
+            <td style="padding:12px 14px;border-bottom:1px solid #F1F5F9"><span style="font:500 13px/1 var(--f);color:var(--c9)">${l.operator}</span></td>
+            <td style="padding:12px 14px;border-bottom:1px solid #F1F5F9"><span style="font:500 12px/1 var(--f);padding:2px 10px;border-radius:4px;${typeCls[l.type]||''}">${l.type}</span></td>
+            <td style="padding:12px 14px;border-bottom:1px solid #F1F5F9;max-width:480px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${l.target}">${l.target}</td>
+          </tr>`).join(''):`<tr><td colspan="4" style="text-align:center;padding:40px;color:var(--c4);font-size:13px">暂无匹配的操作日志</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+    <div style="padding:12px 0;font:400 13px/1 var(--f);color:var(--c6)">共 ${filtered.length} 条操作日志${oplogFilter.type||oplogFilter.search?`（已筛选，共 ${OP_LOGS.length} 条）`:''}</div>
+  </div>`;
+}
+
+function viewEmployeeDetail(idx){
+  currentEmployeeIdx=idx;
+  currentView='employeeDetail';
+  renderApp();
+}
+
+function toggleEmpDropdown(id){
+  const dd=document.getElementById(id);
+  if(!dd) return;
+  const wasOpen=dd.style.display==='block';
+  document.querySelectorAll('[id$="Dd"],[id^="empOp"]').forEach(el=>{if(el.tagName==='DIV')el.style.display='none';});
+  document.querySelectorAll('.act-hd-sub.open').forEach(function(el){el.classList.remove('open');});
+  if(!wasOpen) dd.style.display='block';
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('[onclick*="toggleEmpDropdown"]')&&!e.target.closest('[id$="Dd"]')&&!e.target.closest('[id^="empOp"]')){
+    document.querySelectorAll('[id$="Dd"],[id^="empOp"]').forEach(el=>{if(el.tagName==='DIV')el.style.display='none';});
+  }
+  if(!e.target.closest('#empColPanel')&&!e.target.closest('.emp-col-btn')){
+    var panel=document.getElementById('empColPanel');
+    if(panel) panel.classList.remove('show');
+  }
+});
+
+function showTransferDlg(){
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:2100;display:flex;align-items:center;justify-content:center';
+  ov.innerHTML=`<div style="background:var(--sf);border-radius:var(--r3);box-shadow:0 20px 60px rgba(0,0,0,.2);width:400px;padding:24px">
+    <div style="font:600 15px/1.3 var(--f);color:var(--c9);margin-bottom:16px">转交流程</div>
+    <div style="margin-bottom:20px"><input style="width:100%;height:36px;padding:0 12px;border:1px solid var(--c3);border-radius:var(--r1);font:400 13px/1 var(--f);color:var(--c7);outline:none" placeholder="请输入转交人姓名" /></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn btn-s" onclick="this.closest('div[style]').parentElement.remove()">取消</button>
+      <button class="btn btn-p" onclick="GHR_NAV.showToast('已转交');this.closest('div[style]').parentElement.remove()">确认转交</button>
+    </div>
+  </div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+}
+
+function showForceEndStageDlg(groupId){
+  const activity=ACTIVITIES.find(x=>x.id===currentDetailId);
+  const g=getActivityGroupState(activity, groupId);
+  const unfinishedList=EMPLOYEE_LIST.filter(e=>e.status!=='已完成');
+  const unfinishedNames=unfinishedList.map(e=>e.name);
+  const unfinished=unfinishedList.length;
+  const rule=formatForceEndText(g&&g.forceEnd);
+  const stageName=(g&&g.currentStage)||'-';
+  const ov=document.createElement('div');
+  ov.className='force-end-stage-ov';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:2100;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box';
+  ov.innerHTML=`<div style="background:var(--sf);border-radius:var(--r4);box-shadow:0 20px 60px rgba(0,0,0,.25);width:520px;max-width:100%;max-height:min(80vh,640px);padding:24px;display:flex;flex-direction:column;box-sizing:border-box">
+    <div style="font:600 16px/1.3 var(--f);color:var(--c9);margin-bottom:12px;flex-shrink:0">是否结束${stageName}环节？</div>
+    <div style="padding:12px 14px;background:var(--ac50);border:1px solid var(--ac100);border-radius:var(--r1);font:400 13px/1.6 var(--f);color:var(--ac700);margin-bottom:16px;max-height:42vh;overflow-y:auto;flex:1 1 auto;min-height:0">
+      <div>当前环节：${stageName}${g&&g.name?'（'+g.name+'）':''}；以下 ${unfinished} 人未完成：</div>
+      <div style="margin:8px 0 0;font:500 13px/1.8 var(--f)">${unfinishedNames.length?unfinishedNames.join('、'):'无'}</div>
+    </div>
+    <div style="font:400 13px/1.7 var(--f);color:var(--c7);margin-bottom:20px;flex-shrink:0">
+      将按方案强制结束规则处理未完成人员：${rule}。
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-shrink:0">
+      <button class="btn btn-s" onclick="this.closest('.force-end-stage-ov').remove()">取消</button>
+      <button class="btn btn-p" onclick="confirmForceEndStage('${g&&g.id||''}');this.closest('.force-end-stage-ov').remove()">确认终止</button>
+    </div>
+  </div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+}
+function confirmForceEndStage(groupId){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a) return;
+  var g=getActivityGroupState(a, groupId);
+  g.stageStatus='已结束';
+  if(!isActivitySplit(a)) a.stageStatus='已结束';
+  GHR_NAV.showToast('已按方案规则强制结束未完成人员：'+formatForceEndText(g.forceEnd));
+  renderApp();
+}
+function showAdvanceNodeDlg(groupId){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a) return;
+  var g=getActivityGroupState(a, groupId);
+  var names=activityStageNodeNames(g.currentStage);
+  var ni=activityCurrentNodeIndex(g);
+  var nextNode=names[ni+1];
+  if(!nextNode){ showForceEndStageDlg(groupId); return; }
+  var rule=formatForceEndText(g.forceEnd);
+  var ov=document.createElement('div');
+  ov.className='force-end-stage-ov';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:2100;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box';
+  ov.innerHTML='<div style="background:var(--sf);border-radius:var(--r4);box-shadow:0 20px 60px rgba(0,0,0,.25);width:520px;max-width:100%;padding:24px">'+
+    '<div style="font:600 16px/1.3 var(--f);color:var(--c9);margin-bottom:12px">流转至下一节点（'+escAct(nextNode)+'）？</div>'+
+    '<div style="font:400 13px/1.7 var(--f);color:var(--c7);margin-bottom:20px">当前节点结束。已完成的人进入「'+escAct(nextNode)+'」；未完成并被强制结束的人立刻执行该组强制结束规则：'+escAct(rule)+'。</div>'+
+    '<div style="display:flex;justify-content:flex-end;gap:8px">'+
+      '<button class="btn btn-s" onclick="this.closest(\'.force-end-stage-ov\').remove()">取消</button>'+
+      '<button class="btn btn-p" onclick="confirmAdvanceNode(\''+(g.id||'')+'\');this.closest(\'.force-end-stage-ov\').remove()">确认流转</button>'+
+    '</div></div>';
+  ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); });
+  document.body.appendChild(ov);
+}
+function confirmAdvanceNode(groupId){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a) return;
+  var g=getActivityGroupState(a, groupId);
+  var names=activityStageNodeNames(g.currentStage);
+  var ni=activityCurrentNodeIndex(g);
+  var nextNode=names[ni+1];
+  if(!nextNode){ confirmForceEndStage(groupId); return; }
+  g.currentNode=nextNode;
+  if(!isActivitySplit(a)) a.currentNode=nextNode;
+  GHR_NAV.showToast('已流转至'+nextNode+'；未完成人员已按强制结束规则处理');
+  renderApp();
+}
+function pauseWholeActivity(){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a) return;
+  a._statusBeforePause=a.status;
+  a.status='paused';
+  GHR_NAV.showToast('已暂停整场活动');
+  renderApp();
+}
+function resumeWholeActivity(){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a) return;
+  a.status=a._statusBeforePause||'active';
+  GHR_NAV.showToast('已继续');
+  renderApp();
+}
+
+function showArchiveDlg(){
+  // 只检查活动当前唯一全局业务环节，不按个人节点推算多个业务环节。
+  const incompleteStages=[];
+  const activity=ACTIVITIES.find(x=>x.id===currentDetailId);
+  const pending=EMPLOYEE_LIST.filter(e=>e.status!=='已完成').length;
+  if(activity&&activity.currentStage&&pending>0)incompleteStages.push({name:activity.currentStage,pending:pending});
+
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:2100;display:flex;align-items:center;justify-content:center';
+
+  if(incompleteStages.length>0){
+    // 有未完成环节，提示先处理
+    ov.innerHTML=`<div style="background:var(--sf);border-radius:var(--r4);box-shadow:0 20px 60px rgba(0,0,0,.25);width:480px;padding:24px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <span style="width:32px;height:32px;border-radius:50%;background:var(--ac50);color:var(--ac700);display:flex;align-items:center;justify-content:center;font:600 16px/1 var(--f)">!</span>
+        <span style="font:600 15px/1.3 var(--f);color:var(--c9)">以下环节未完成</span>
+      </div>
+      <div style="margin-bottom:20px;padding:12px 16px;background:var(--c0);border-radius:var(--r1)">
+        ${incompleteStages.map(s=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;${s!==incompleteStages[incompleteStages.length-1]?'border-bottom:1px solid var(--dv)':''}">
+          <span style="font:500 13px/1 var(--f);color:var(--c8)">${s.name}</span>
+          <span style="font:400 12px/1 var(--f);color:var(--ac700)">${s.pending} 人未完成</span>
+        </div>`).join('')}
+      </div>
+      <div style="font:400 13px/1.5 var(--f);color:var(--c6);margin-bottom:20px">请先让人员完成当前环节，或按方案强制结束规则处理未完成人员，再进行活动归档。</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn btn-s" onclick="this.closest('div[style*=\"position:fixed\"]').remove()">关闭</button>
+        <button class="btn btn-p" onclick="GHR_NAV.showToast('跳转到环节管理');this.closest('div[style*=\"position:fixed\"]').remove()">去处理</button>
+      </div>
+    </div>`;
+  }else{
+    // 全部完成，二次确认归档
+    const completedCount=EMPLOYEE_LIST.filter(e=>e.status==='已完成').length;
+    const totalCount=EMPLOYEE_LIST.length;
+    ov.innerHTML=`<div style="background:var(--sf);border-radius:var(--r4);box-shadow:0 20px 60px rgba(0,0,0,.25);width:480px;padding:24px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <span style="width:32px;height:32px;border-radius:50%;background:var(--em50);color:var(--em700);display:flex;align-items:center;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span style="font:600 15px/1.3 var(--f);color:var(--c9)">确认归档活动</span>
+      </div>
+      <div style="padding:16px;background:var(--c0);border-radius:var(--r1);margin-bottom:20px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div><div style="font:400 12px/1 var(--f);color:var(--c5);margin-bottom:4px">活动名称</div><div style="font:500 13px/1 var(--f);color:var(--c9)">${ACTIVITIES.find(x=>x.id===currentDetailId)?.name||'-'}</div></div>
+          <div><div style="font:400 12px/1 var(--f);color:var(--c5);margin-bottom:4px">被考核人数</div><div style="font:500 13px/1 var(--f);color:var(--c9)">${totalCount} 人</div></div>
+          <div><div style="font:400 12px/1 var(--f);color:var(--c5);margin-bottom:4px">已完成</div><div style="font:500 13px/1 var(--f);color:var(--em700)">${completedCount} 人</div></div>
+          <div><div style="font:400 12px/1 var(--f);color:var(--c5);margin-bottom:4px">完成率</div><div style="font:500 13px/1 var(--f);color:var(--c9)">${totalCount>0?Math.round(completedCount/totalCount*100):0}%</div></div>
+        </div>
+      </div>
+      <div style="padding:12px 16px;background:var(--ac50);border-radius:var(--r1);margin-bottom:20px;font:400 13px/1.5 var(--f);color:var(--ac700)">
+        归档后所有数据将锁定，不可编辑。请确认数据无误。
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn btn-s" onclick="this.closest('div[style*=\"position:fixed\"]').remove()">取消</button>
+        <button class="btn btn-p" onclick="GHR_NAV.showToast('活动已归档');this.closest('div[style*=\"position:fixed\"]').remove()">确认归档</button>
+      </div>
+    </div>`;
+  }
+
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+}
+
+var STAGE_IMPORT_LABELS={
+  '目标制定':'导入目标数据',
+  '绩效考核':'导入考核结果',
+  '结果审定':'导入审定结果',
+  '绩效面谈':'导入面谈结果'
+};
+var stageImportState={type:null,stage:'',fileName:''};
+
+function getStageImportLabel(stage){
+  return STAGE_IMPORT_LABELS[stage]||'';
+}
+
+function closeStageImportModal(){
+  var ov=document.getElementById('stageImportModal');
+  if(ov)ov.remove();
+  stageImportState={type:null,stage:'',fileName:''};
+}
+
+function openStageImportModal(){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a){GHR_NAV.showToast('未找到当前活动');return;}
+  var stage=getCurrentStageName(a);
+  var title=getStageImportLabel(stage);
+  if(!title){
+    GHR_NAV.showToast((stage||'当前')+'环节不支持导入');
+    return;
+  }
+  closeStageImportModal();
+  stageImportState={type:null,stage:stage,fileName:''};
+  var ov=document.createElement('div');
+  ov.id='stageImportModal';
+  ov.className='modal-ov on';
+  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="stageImportTitle" style="width:640px;max-width:90vw">'
+    +'<div class="modal-hd"><div id="stageImportTitle" class="modal-hd-t">'+title+'</div>'
+    +'<button class="modal-close" aria-label="关闭" onclick="closeStageImportModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>'
+    +'<div class="modal-bd">'
+    +'<div class="modal-label">选择导入方式<span class="req">*</span></div>'
+    +'<div style="display:flex;flex-direction:row;align-items:flex-start;gap:12px;margin-bottom:16px">'
+    +'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">'
+    +'<label id="stageImportOptResult" onclick="selectStageImportType(\'result\')" style="min-height:120px;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:18px 16px;border:1px solid var(--c2);border-radius:var(--r1);cursor:pointer;background:var(--sf)">'
+    +'<span style="display:flex;align-items:center;gap:10px"><input type="radio" name="stageImportType" value="result" style="accent-color:var(--pr)" />'
+    +'<span style="flex:1;min-width:0;font:500 13px/1.3 var(--f);color:var(--c8)">导入结果数据</span></span>'
+    +'<span style="display:flex;justify-content:center;line-height:0"><svg width="72" height="56" viewBox="0 0 72 56" aria-hidden="true" style="width:72px;height:56px;display:block"><rect x="2" y="4" width="68" height="48" rx="10" fill="#E8F2FF"/><rect x="8" y="10" width="30" height="36" rx="4" fill="#fff"/><rect x="8" y="10" width="30" height="9" rx="4" fill="#2563EB"/><rect x="8" y="15" width="30" height="4" fill="#2563EB"/><rect x="12" y="24" width="9" height="3.5" rx="1.5" fill="#93C5FD"/><rect x="23" y="24" width="11" height="3.5" rx="1.5" fill="#6EE7B7"/><rect x="12" y="31" width="9" height="3.5" rx="1.5" fill="#60A5FA"/><rect x="23" y="31" width="11" height="3.5" rx="1.5" fill="#34D399"/><rect x="12" y="38" width="9" height="3.5" rx="1.5" fill="#93C5FD"/><rect x="23" y="38" width="11" height="3.5" rx="1.5" fill="#10B981"/><rect x="44" y="40" width="6" height="6" rx="1.5" fill="#BFDBFE"/><rect x="52" y="30" width="6" height="16" rx="1.5" fill="#2563EB"/><rect x="60" y="18" width="6" height="28" rx="1.5" fill="#10B981"/></svg></span>'
+    +'</label>'
+    +'<div style="font:400 12px/1.5 var(--f);color:var(--c5);text-align:center">仅可导入'+stage+'环节未开始/已终止状态</div></div>'
+    +'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">'
+    +'<label id="stageImportOptForm" onclick="selectStageImportType(\'form\')" style="min-height:120px;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:18px 16px;border:1px solid var(--c2);border-radius:var(--r1);cursor:pointer;background:var(--sf)">'
+    +'<span style="display:flex;align-items:center;gap:10px"><input type="radio" name="stageImportType" value="form" style="accent-color:var(--pr)" />'
+    +'<span style="flex:1;min-width:0;font:500 13px/1.3 var(--f);color:var(--c8)">导入当前表单</span></span>'
+    +'<span style="display:flex;justify-content:center;line-height:0"><svg width="72" height="56" viewBox="0 0 72 56" aria-hidden="true" style="width:72px;height:56px;display:block"><rect x="6" y="4" width="60" height="48" rx="10" fill="#F3E8FF"/><rect x="16" y="8" width="40" height="40" rx="6" fill="#fff"/><rect x="22" y="14" width="16" height="5" rx="2.5" fill="#7C3AED"/><circle cx="26" cy="28" r="4.5" fill="#8B5CF6"/><path d="M24 28.2l1.5 1.5 3-3.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="25.5" width="16" height="5" rx="2.5" fill="#DDD6FE"/><circle cx="26" cy="39" r="4.5" fill="#2563EB"/><path d="M24 39.2l1.5 1.5 3-3.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="36.5" width="12" height="5" rx="2.5" fill="#BFDBFE"/></svg></span>'
+    +'</label>'
+    +'<div style="font:400 12px/1.5 var(--f);color:var(--c5);text-align:center">仅可导入'+stage+'环节当前表单，已处理节点不作更新</div></div>'
+    +'</div>'
+    +'<div style="display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-bottom:8px">'
+    +'<div class="modal-label" style="margin-bottom:0">上传文件<span class="req">*</span></div>'
+    +'<button type="button" onclick="downloadStageImportTemplate(event)" style="flex-shrink:0;padding:0;border:none;background:transparent;font:500 13px/1 var(--f);color:var(--pr);cursor:pointer">下载模板</button></div>'
+    +'<div style="display:flex;align-items:center;gap:10px">'
+    +'<button type="button" id="stageImportPickBtn" class="btn btn-s" onclick="pickStageImportFile()" disabled style="opacity:.45;cursor:not-allowed">选择文件</button>'
+    +'<span id="stageImportFileName" style="font:400 12px/1.4 var(--f);color:var(--c5)">请先选择导入类型</span>'
+    +'<input type="file" id="stageImportFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="onStageImportFileChange(event)" />'
+    +'</div></div>'
+    +'<div class="modal-ft">'
+    +'<button type="button" id="stageImportConfirmBtn" class="btn btn-p" onclick="confirmStageImport()" disabled style="opacity:.45;cursor:not-allowed">确认</button>'
+    +'<button class="btn btn-s" onclick="closeStageImportModal()">取消</button>'
+    +'</div></div>';
+  ov.addEventListener('click',function(e){if(e.target===ov)closeStageImportModal();});
+  document.body.appendChild(ov);
+}
+
+function selectStageImportType(type){
+  stageImportState.type=type;
+  var resultEl=document.getElementById('stageImportOptResult');
+  var formEl=document.getElementById('stageImportOptForm');
+  var pickBtn=document.getElementById('stageImportPickBtn');
+  var resultOn=type==='result';
+  if(resultEl){
+    resultEl.style.borderColor=resultOn?'var(--pr)':'var(--c2)';
+    resultEl.style.background=resultOn?'var(--pr50)':'var(--sf)';
+    var r=resultEl.querySelector('input');if(r)r.checked=resultOn;
+  }
+  if(formEl){
+    formEl.style.borderColor=!resultOn?'var(--pr)':'var(--c2)';
+    formEl.style.background=!resultOn?'var(--pr50)':'var(--sf)';
+    var f=formEl.querySelector('input');if(f)f.checked=!resultOn;
+  }
+  if(pickBtn){
+    pickBtn.disabled=false;
+    pickBtn.style.opacity='1';
+    pickBtn.style.cursor='pointer';
+    pickBtn.className='btn btn-p';
+  }
+  markStageImportFile('');
+}
+
+function markStageImportFile(name){
+  stageImportState.fileName=name||'';
+  var nameEl=document.getElementById('stageImportFileName');
+  var confirmBtn=document.getElementById('stageImportConfirmBtn');
+  if(nameEl){
+    nameEl.textContent=name||(stageImportState.type?'未选择文件':'请先选择导入类型');
+    nameEl.style.color=name?'var(--c8)':'var(--c5)';
+  }
+  if(confirmBtn){
+    var ready=!!name;
+    confirmBtn.disabled=!ready;
+    confirmBtn.style.opacity=ready?'1':'.45';
+    confirmBtn.style.cursor=ready?'pointer':'not-allowed';
+  }
+}
+
+function downloadStageImportTemplate(kind,ev){
+  if(kind&&kind.preventDefault){ev=kind;kind=null;}
+  if(ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+  if(!kind)kind=stageImportState.type;
+  if(kind!=='result'&&kind!=='form'){
+    GHR_NAV.showToast('请先选择导入类型');
+    return;
+  }
+  var isForm=kind==='form';
+  var fileName=isForm?'当前表单模板.csv':'结果数据模板.csv';
+  var header=isForm?'工号,姓名,指标名称,完成情况':'工号,姓名,考核得分,等级';
+  var blob=new Blob(['\uFEFF'+header+'\r\n'],{type:'text/csv;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var link=document.createElement('a');
+  link.href=url;
+  link.download=fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},0);
+}
+
+function pickStageImportFile(){
+  if(!stageImportState.type){
+    GHR_NAV.showToast('请先选择导入类型');
+    return;
+  }
+  markStageImportFile((stageImportState.stage||'当前环节')+'导入.xlsx');
+  var input=document.getElementById('stageImportFile');
+  if(input){
+    input.value='';
+    input.click();
+  }
+}
+
+function onStageImportFileChange(e){
+  var file=e&&e.target&&e.target.files&&e.target.files[0];
+  if(!file)return;
+  if(!stageImportState.type){
+    GHR_NAV.showToast('请先选择导入类型');
+    e.target.value='';
+    return;
+  }
+  markStageImportFile(file.name);
+}
+
+function confirmStageImport(){
+  if(!stageImportState.type){
+    GHR_NAV.showToast('请先选择导入类型');
+    return;
+  }
+  if(!stageImportState.fileName){
+    GHR_NAV.showToast('请先选择文件');
+    return;
+  }
+  closeStageImportModal();
+  GHR_NAV.showToast('文件已上传，请留意右上方消息中心提示导入结果～');
+}
+
+// 个人流程开启成功后，按当前全局业务环节同步对应阶段展示字段为「进行中」；终态不覆盖。
+function syncStageStatusOnPersonalOpen(emp,stage){
+  if(!emp||!stage)return;
+  var field=stage==='目标制定'?'goalApproval':stage==='绩效面谈'?'interviewStatus':stage==='绩效考核'?'evalStatus':stage==='结果审定'?'reviewStatus':stage==='结果确认'?'confirmStatus':null;
+  if(!field)return;
+  var cur=emp[field];
+  if(field==='confirmStatus'){
+    if(cur==='已确认'||cur==='已申诉')return;
+  }else if(cur==='已完成'){
+    return;
+  }
+  emp[field]='进行中';
+}
+
+function startPersonalFlow(idx){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  var emp=EMPLOYEE_LIST[idx];
+  if(!a||!emp)return;
+  if(a.status==='paused'){GHR_NAV.showToast('活动已暂停，无法手动开启');return;}
+  if(a.status==='ended_normal'||a.status==='ended_early'||a.status==='not_started'){GHR_NAV.showToast('活动非执行中，无法开启个人流程');return;}
+  if(a.status!=='active'){GHR_NAV.showToast('活动非执行中，无法开启个人流程');return;}
+  if(a.stageStatus==='结束中'||a.stageStatus==='已结束'||a.stageStatus==='已终止'||a.stageStatus==='已暂停'){GHR_NAV.showToast('当前环节状态为'+a.stageStatus+'，禁止开启个人流程');return;}
+  if(!stageAllowsPersonalOpen(a)){GHR_NAV.showToast('当前环节状态为'+(a.stageStatus||'未知')+'，禁止开启个人流程');return;}
+  if(hasImportCompletedForStage(emp,a.currentStage)){GHR_NAV.showToast('该员工当前环节已有导入完成结果，无需启动个人流程');return;}
+  if(emp.status==='已完成'||emp.status==='已终止'||emp.status==='已暂停'||emp.status==='进行中'){GHR_NAV.showToast('个人流程已开启或不可开启，操作已拒绝');return;}
+  if(emp.status!=='未开始'){GHR_NAV.showToast('个人流程已开启或不可开启，操作已拒绝');return;}
+  if(emp.todoCreated){GHR_NAV.showToast('待办已存在，重复开启已拒绝');return;}
+  var now=formatTime(new Date()).replace(/\//g,'-');
+  emp.status='进行中';
+  emp.nodeName='员工确认';
+  emp.handler=emp.name;
+  emp.updateTime=now.slice(0,16);
+  emp.todoCreated=true;
+  emp.exception='正常考核';
+  emp.exceptionCls='color:var(--em700);background:var(--em50)';
+  syncStageStatusOnPersonalOpen(emp,a.currentStage);
+  OP_LOGS.unshift({
+    time:now.slice(0,16),operator:'当前用户',operatorId:'EMP0000',type:'开启个人流程',typeGroup:'人员操作',
+    target:(a.currentStage||'当前环节')+' - '+emp.name,
+    detail:'当前全局环节内手动开启；已创建首节点待办并触发任务到达通知',
+    result:'成功',todoResult:'已创建',notifyResult:'已发送'
+  });
+  GHR_NAV.showToast('个人流程已开启，待办已发送');
+  renderApp();
+}
+
+function openNextStage(stageName, groupId){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a||!stageName){GHR_NAV.showToast('当前活动已无下一环节');return;}
+  if(a.status==='paused'){GHR_NAV.showToast('活动已暂停，无法开启下一环节');return;}
+  if(a.status==='ended_normal'||a.status==='ended_early'){GHR_NAV.showToast('活动已结束，无法开启下一环节');return;}
+  var g=getActivityGroupState(a, groupId);
+  if(g.currentStage&&g.stageStatus!=='已结束'&&g.stageStatus!=='已完成'){
+    GHR_NAV.showToast('请先结束'+g.currentStage+'环节');
+    return;
+  }
+  var now=formatTime(new Date()).replace(/\//g,'-').slice(0,16);
+  var skipped=0;
+  a.status='active';
+  g.currentStage=stageName;
+  g.currentNode=activityStageNodeNames(stageName)[0]||stageName;
+  g.stageStatus='处理中';
+  if(!isActivitySplit(a)){
+    a.currentStage=stageName;
+    a.currentNode=g.currentNode;
+    a.stageStatus='处理中';
+  }
+  a.stageProgress=(getActivityStageOrder(a).indexOf(stageName)+1)+'/'+getActivityStageOrder(a).length;
+  a.updateTime=now;
+  EMPLOYEE_LIST.forEach(function(emp){
+    if(hasImportCompletedForStage(emp,stageName)){
+      emp.status='导入完成';
+      emp.handler='-';
+      emp.todoCreated=false;
+      skipped++;
+      return;
+    }
+    emp.status='进行中';
+    emp.handler=emp.name;
+    emp.todoCreated=true;
+    emp.updateTime=now;
+    syncStageStatusOnPersonalOpen(emp,stageName);
+  });
+  OP_LOGS.unshift({
+    time:now,operator:'当前用户',operatorId:'EMP0000',type:'开启环节',typeGroup:'环节管理',
+    target:stageName+' - 全部适用人员',detail:'开启'+stageName+'环节；同步创建个人流程与首节点待办，跳过导入完成 '+skipped+' 人',
+    result:'成功',todoResult:'已创建'+(EMPLOYEE_LIST.length-skipped)+'/跳过'+skipped,notifyResult:'已发送'+(EMPLOYEE_LIST.length-skipped)
+  });
+  GHR_NAV.showToast('已开启'+stageName+'环节');
+  renderApp();
+}
+
+function formatTime(d){
+  return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
+}
+
+function updateAdminSelectionAct(cb){
+  var row=cb.closest('label');
+  if(cb.checked){
+    row.style.background='var(--pr50)';
+  }else{
+    row.style.background='';
+  }
+  updateAdminCountAct();
+}
+
+function filterAdminListAct(q){
+  var s=q.toLowerCase();
+  var items=document.querySelectorAll('#fAdminList label');
+  items.forEach(function(item){
+    var text=(item.textContent||'').toLowerCase();
+    item.style.display=!s||text.indexOf(s)>=0?'flex':'none';
+  });
+}
+
+function updateAdminCountAct(){
+  var cbs=document.querySelectorAll('#fAdminList input[type="checkbox"]:checked');
+  var el=document.getElementById('fAdminCount');
+  if(el) el.textContent='已选 '+cbs.length+' 人';
+}
+
+function onPlanChange(planName){
+  var inherited=SCHEME_ADMINS[planName]||[];
+  var container=document.getElementById('fAdminList');
+  if(container){
+    var cbs=container.querySelectorAll('input[type="checkbox"]');
+    cbs.forEach(function(cb){
+      cb.checked=inherited.includes(cb.value);
+      var row=cb.closest('label');
+      if(row) row.style.background=cb.checked?'var(--pr50)':'';
+    });
+  }
+  var hint=document.getElementById('fAdminHint');
+  if(hint){
+    hint.textContent=inherited.length>0?'已从方案带入 '+inherited.length+' 位管理员，可修改':'方案未预设管理员，请手动选择';
+    hint.style.display='block';
+  }
+  updateAdminCountAct();
+}
+
+function submitForm(){
+  // 清除错误
+  ['errName','errPlan','errCycle','errAdmin'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.remove('show');
+  });
+  document.querySelectorAll('.modal-input').forEach(el=>el.classList.remove('err'));
+
+  const name=document.getElementById('fName').value.trim();
+  const plan=document.getElementById('fPlan').value;
+  const cycleEl=document.getElementById('fCycle');
+  const cycleOpt=cycleEl.selectedOptions[0];
+  const cycleLabel=cycleEl.value;
+  const cycle=cycleLabel?cycleLabel+'（'+cycleOpt.dataset.start+' - '+cycleOpt.dataset.end+'）':'';
+  const dynamicEl=document.querySelector('input[name="fDynamic"]:checked');
+  const dynamicAssessment=dynamicEl?dynamicEl.value:'locked';
+  const adminCbs=document.querySelectorAll('#fAdminList input[type="checkbox"]:checked');
+  const admins=Array.from(adminCbs).map(function(cb){return cb.value;});
+  const admin=admins.length>0?admins[0]:'';
+  const desc=document.getElementById('fDesc').value.trim();
+
+  let hasErr=false;
+  if(!name){showErr('errName','fName');hasErr=true}
+  if(!plan){showErr('errPlan');hasErr=true}
+  if(!cycle){showErr('errCycle','fCycle');hasErr=true}
+  if(admins.length===0){showErr('errAdmin');hasErr=true}
+  if(hasErr) return;
+
+  const now=new Date();
+  const timeStr=formatTime(now);
+
+  if(modalState.type==='create'){
+    const newId=ACTIVITIES.length?Math.max(...ACTIVITIES.map(a=>a.id))+1:1;
+    ACTIVITIES.unshift({
+      id:newId,name:name,plan:plan,cycle:cycle,dynamicAssessment:dynamicAssessment,empCount:0,
+      status:'not_started',updater:'当前用户',updateTime:timeStr,description:desc,
+      creator:'当前用户',createTime:timeStr,admin:admin,admins:admins
+    });
+    modalState={type:null,data:null};
+    viewActivity(newId);
+    return;
+  }else if(modalState.type==='edit'){
+    const a=ACTIVITIES.find(x=>x.id===modalState.data.id);
+    if(a){
+      a.name=name;a.plan=plan;a.cycle=cycle;a.dynamicAssessment=dynamicAssessment;a.description=desc;
+      a.admin=admin;
+      a.admins=admins;
+      a.updater='当前用户';a.updateTime=timeStr;
+    }
+  }
+
+  const wasEdit=modalState.type==='edit';
+  modalState={type:null,data:null};
+  renderApp();
+  if(wasEdit) GHR_NAV.showToast('编辑成功');
+}
+
+function showErr(errId,inputId){
+  const errEl=document.getElementById(errId);
+  if(errEl) errEl.classList.add('show');
+  if(inputId){
+    const inputEl=document.getElementById(inputId);
+    if(inputEl) inputEl.classList.add('err');
+  }
+}
+
+function closeModal(){
+  modalState={type:null,data:null};
+  renderApp();
+}
+
+function onModalOverlayClick(e){
+  if(e.target===e.currentTarget) closeModal();
+}
+
+// ESC 关闭弹窗
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(document.querySelector('.force-end-stage-ov')) document.querySelector('.force-end-stage-ov').remove();
+    else if(document.getElementById('actCalModal')) closeActivityCalModal();
+    else if(document.getElementById('manualAddParticipantModal'))closeManualAddParticipantModal();
+    else if(modalState.type)closeModal();
+  }
+});
+
+// ═══ 初始化 ═══
+GHR_NAV.init('perf','活动管理');
+renderAll();
+</script>
+</body>
+</html>
