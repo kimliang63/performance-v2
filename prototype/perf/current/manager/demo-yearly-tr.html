@@ -44,6 +44,19 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
   box-sizing:border-box;
 }
 .ct>nav{flex-shrink:0;margin-bottom:6px !important}
+.eval-list-hd{order:0}
+.unreached-banner{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;margin-bottom:8px;background:var(--ac50);border:1px solid var(--ac100);border-radius:var(--r2);color:var(--ac700);font:500 12px/1.4 var(--f);flex-shrink:0;order:1}
+.list-tabs-row{order:2}
+.eval-list-split{order:3}
+.unreached-banner[hidden]{display:none!important}
+.unreached-banner svg{width:16px;height:16px;flex:0 0 auto}
+.unreached-banner .unreached-count{font-family:var(--m);font-weight:600}
+.unreached-view-btn{height:24px;padding:0 10px;margin-left:auto;border:1px solid var(--ac100);border-radius:var(--r1);background:var(--sf);color:var(--ac700);font:500 12px/1 var(--f);cursor:pointer;transition:background-color .12s,border-color .12s}
+.unreached-view-btn:hover,.unreached-view-btn:focus-visible{background:var(--ac100);border-color:var(--ac100);outline:none}
+.unreached-close{width:22px;height:22px;margin-left:auto;padding:0;border:0;border-radius:var(--r1);background:transparent;color:var(--ac700);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .12s}
+.unreached-banner .unreached-view-btn+.unreached-close{margin-left:2px}
+.unreached-close:hover,.unreached-close:focus-visible{background:var(--ac100);outline:none}
+.unreached-close svg{width:14px;height:14px}
 .ct>.pg-hd-top{
   flex-shrink:0;
   margin-bottom:8px;
@@ -1223,10 +1236,22 @@ select.edit-cell:focus{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr50)}
         <div class="filter-divider"></div>
         <span class="filter-label" id="statusFilterLabel">提交状态</span>
         <div class="filter-actions" id="statusFilter"></div>
+        <div class="filter-divider"></div>
+        <span class="filter-label" id="stepFilterLabel">绩效等级</span>
+        <div class="filter-actions" id="stepFilter"></div>
         <div class="filter-divider" id="fillFilterDivider"></div>
         <div class="filter-actions" id="fillFilter" role="group" aria-label="快速筛选"></div>
         </div>
       </div>
+    </div>
+    <!-- 原型说明: 列表加载时根据 reached=false 实时判断未到达人数；关闭后本次停留不再展示，刷新后重新判断 -->
+    <div class="unreached-banner" id="unreachedBanner" role="status" aria-live="polite" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+      <span>当前有 <span class="unreached-count" id="unreachedCount">0</span> 人暂未到达，不可提交</span>
+      <button class="unreached-view-btn" type="button" onclick="viewUnreachedMembers()">查看</button>
+      <button class="unreached-close" type="button" aria-label="关闭未到达提示" onclick="closeUnreachedBanner()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
     <div class="list-tabs-row">
       <div class="list-tabs" id="groupFilter" role="tablist" aria-label="考核组"></div>
@@ -1895,6 +1920,7 @@ var currentGroup='全部'; /* 列表筛选；右侧按组列始终全部展示 *
 var currentStatus='待提交'; /* 默认待提交：只筛左侧名单；右侧统计仍全量 */
 var currentGrade=null;
 var currentCap=null;
+var currentBox='';
 var currentKeyword='';
 var currentDepartments=[];
 var currentPage=1;
@@ -2352,6 +2378,7 @@ function getFilteredMembers(){
       if(gNow!==currentGrade)return false;
     }
     if(currentCap&&m.capability!==currentCap)return false;
+    if(currentStep===3&&currentBox&&boxKeyOf(m)!==currentBox)return false;
     if(currentKeyword&&m.name.indexOf(currentKeyword)===-1&&m.employeeId.toLowerCase().indexOf(currentKeyword.toLowerCase())===-1)return false;
     if(currentDepartments.length&&currentDepartments.indexOf(m.dept)===-1)return false;
     if(currentLevel&&m.level!==currentLevel)return false;
@@ -4211,6 +4238,46 @@ function syncLevelRoleFilters(){
   if(roleBox)roleBox.innerHTML=filterSelectHtml('roleFilterSelect','roleFilterLabel',currentRole,memberFieldOptions('role'),'filterRole','dim-role');
   if(regionBox)regionBox.innerHTML=filterSelectHtml('regionFilterSelect','regionFilterLabel',currentRegion,[{v:'',t:'全部'}].concat(REGION_OPTIONS.map(function(v){return {v:v,t:v};})),'filterRegion','dim-region');
 }
+
+function syncStepFilter(){
+  var label=document.getElementById('stepFilterLabel');
+  var box=document.getElementById('stepFilter');
+  if(!label||!box)return;
+  var value=currentGrade||'';
+  var options=[];
+  if(currentStep===1){
+    label.textContent='绩效等级';
+    options=[{v:'',t:'全部'}].concat(GRADE_OPTIONS.map(function(v){return {v:v,t:v};}));
+    value=currentGrade||'';
+  }else if(currentStep===2){
+    label.textContent='能力';
+    options=[{v:'',t:'全部'}].concat(CAP_OPTIONS.map(function(v){return {v:v,t:v};}));
+    value=currentCap||'';
+  }else{
+    label.textContent='格子';
+    options=[{v:'',t:'全部'}];
+    PERF_ROWS.forEach(function(p){
+      CAP_COLS.forEach(function(c){
+        var key=p+'-'+c;
+        options.push({v:key,t:boxFieldText(key)});
+      });
+    });
+    value=currentBox||'';
+  }
+  box.innerHTML=filterSelectHtml('stepFilterSelect','stepFilterLabel',value,options,'filterStepMetric','');
+}
+
+function filterStepMetric(value){
+  if(currentStep===1){
+    currentGrade=value||'';
+  }else if(currentStep===2){
+    currentCap=value||'';
+  }else{
+    currentBox=value||'';
+  }
+  currentPage=1;
+  renderAll();
+}
 function filterRegion(v){
   currentRegion=v||'';
   currentPage=1;
@@ -4876,6 +4943,7 @@ function goStep(step){
   currentStep=step;
   currentGrade=null;
   currentCap=null;
+  currentBox='';
   currentPage=1;
   isDistCollapsed=false;
   if(step===2)currentStatus='已提交';
@@ -5782,6 +5850,7 @@ function renderAll(){
   renderGroupFilter();
   syncStatusFilter();
   syncLevelRoleFilters();
+  syncStepFilter();
   var list=document.getElementById('evalList');
   var box=document.getElementById('boxPanel');
   var dist=document.getElementById('distOverview');
@@ -5804,6 +5873,24 @@ function renderAll(){
   }
   syncSplitPaneHeight();
   placeFieldBtn();
+}
+
+function updateUnreachedBanner(){
+  var banner=document.getElementById('unreachedBanner');
+  var countEl=document.getElementById('unreachedCount');
+  if(!banner||!countEl)return;
+  var count=MEMBERS.filter(function(m){return m&&m.reached===false;}).length;
+  countEl.textContent=count;
+  banner.hidden=count===0;
+}
+
+function closeUnreachedBanner(){
+  var banner=document.getElementById('unreachedBanner');
+  if(banner)banner.hidden=true;
+}
+
+function viewUnreachedMembers(){
+  filterStatus('未到达');
 }
 
 var BOX_CHIP_LIMIT=6;
@@ -6566,6 +6653,9 @@ function hideChipTip(){
 applyApproveMode();
 if(APPROVE_MODE)goStep(3);
 else renderAll();
+
+/* 每次进入/刷新页面时重新判断未到达人数；关闭提示不影响当前会话内的其他操作 */
+updateUnreachedBanner();
 
 /* 演示：?showUnfilledModal=1 清空若干人调整等级并弹出「未填写」提示卡（仅 query 生效） */
 (function demoShowUnfilledModal(){
