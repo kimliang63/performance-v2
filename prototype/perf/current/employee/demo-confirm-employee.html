@@ -139,9 +139,15 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
 .modal-ft .btn-primary:hover{background:var(--pr700)}
 .modal-ft .btn-danger{background:var(--ro);color:#FFF}
 .modal-ft .btn-danger:hover{background:#E11D48}
+.modal-ft .btn-danger:disabled{opacity:.6;cursor:wait}
 
 /* ═══ APPEAL ITEMS IN MODAL ═══ */
 .appeal-label{font:500 12px/1 var(--f);color:var(--c6);margin-bottom:8px;display:block}
+.appeal-item-options{max-height:170px;overflow-y:auto;border:1px solid var(--c2);border-radius:var(--r1);padding:4px 10px}
+.appeal-item-option{display:flex;align-items:flex-start;gap:8px;padding:8px 2px;font:400 12px/1.4 var(--f);color:var(--c7);cursor:pointer}
+.appeal-item-option+.appeal-item-option{border-top:1px solid var(--dv)}
+.appeal-item-option input{margin-top:2px;accent-color:var(--pr)}
+.appeal-item-module{color:var(--c5);margin-right:6px}
 .appeal-textarea{width:100%;min-height:90px;border:1px solid var(--c2);border-radius:var(--r1);padding:10px 12px;font:400 13px/1.5 var(--f);color:var(--c8);outline:none;resize:vertical;transition:border-color .15s;font-family:var(--f)}
 .appeal-textarea:focus{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr50)}
 .appeal-err{font:400 11px/1 var(--f);color:var(--ro);margin-top:4px;display:none}
@@ -227,7 +233,7 @@ body.chat-open .ai-toggle{display:none}
   </div>
 
   <!-- Confirm Result Card -->
-  <div class="card" style="margin-bottom:var(--sp-lg)">
+  <div class="card" id="appealResult" data-emp-id="EMP0001" data-period="2026年Q2" style="margin-bottom:var(--sp-lg)">
     <div class="card-bd" style="display:flex;align-items:center;gap:0">
       <!-- Col 1: 等级 -->
       <div style="flex:2;text-align:center;padding:0 var(--sp-lg)">
@@ -252,7 +258,7 @@ body.chat-open .ai-toggle{display:none}
           <div class="confirm-btn confirm-btn-disagree" onclick="openAppealModal()">
             <div class="confirm-btn-icon">✗ 有异议，申请申诉</div>
           </div>
-          <div class="confirm-btn-hint">请填写申诉原因；提交后通知 HRBP 线下处理，最终结果保持锁定。</div>
+          <div class="confirm-btn-hint">可选择有异议的考核项并填写申诉内容；提交后通知 HRBP 线下处理。</div>
         </div>
       </div>
     </div>
@@ -277,7 +283,7 @@ body.chat-open .ai-toggle{display:none}
       <span class="dc-hd-s">员工已提交 · 只读</span>
     </div>
 
-    <div class="dc-sec">
+    <div class="dc-sec" data-appeal-module="KPI">
       <div class="dc-sec-t">KPI · 30%</div>
       <table class="detail-table">
         <colgroup><col style="width:24%"><col style="width:8%"><col style="width:34%"><col style="width:18%"><col style="width:16%"></colgroup>
@@ -308,7 +314,7 @@ body.chat-open .ai-toggle{display:none}
       </table>
     </div>
 
-    <div class="dc-sec">
+    <div class="dc-sec" data-appeal-module="KPA">
       <div class="dc-sec-t">KPA · 70%</div>
       <table class="detail-table">
         <colgroup><col style="width:24%"><col style="width:8%"><col style="width:34%"><col style="width:18%"><col style="width:16%"></colgroup>
@@ -412,7 +418,11 @@ body.chat-open .ai-toggle{display:none}
     </div>
     <div class="modal-bd">
       <div style="margin-bottom:14px">
-        <label class="appeal-label">申诉原因 <span style="color:var(--ro)">*</span></label>
+        <div class="appeal-label" id="appealItemsLabel">申诉考核项（选填，可多选）</div>
+        <div class="appeal-item-options" id="appealItems" role="group" aria-labelledby="appealItemsLabel"></div>
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="appeal-label" for="appealReason">申诉内容 <span style="color:var(--ro)">*</span></label>
         <textarea class="appeal-textarea" id="appealReason" placeholder="请说明不同意的原因，至少10个字..."></textarea>
         <div class="appeal-err" id="appealReasonErr">请至少输入 10 个字</div>
       </div>
@@ -432,11 +442,13 @@ body.chat-open .ai-toggle{display:none}
 <div class="validate-toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span id="toastMsg"></span></div>
 
 <script src="../navigation.js?v=20261010-logo"></script>
+<script src="../shared/appeal-files.js"></script>
 <script>
 GHR_NAV.init('perf', '结果确认');
 
 // ═══ 申诉数据 ═══
 var uploadedFiles = [null, null, null, null, null];
+var APPEAL_STORAGE_PREFIX = 'hrone-perf-appeal:';
 
 // ═══ 二次确认 Modal ═══
 function openConfirmModal() {
@@ -455,11 +467,37 @@ function openAppealModal() {
   uploadedFiles = [null, null, null, null, null];
   document.getElementById('appealReason').value = '';
   document.getElementById('appealReasonErr').style.display = 'none';
+  renderAppealItems();
   renderAppealFiles();
   document.getElementById('appealModal').classList.add('show');
 }
 function closeAppealModal() {
   document.getElementById('appealModal').classList.remove('show');
+}
+
+function renderAppealItems() {
+  var container = document.getElementById('appealItems');
+  container.replaceChildren();
+  document.querySelectorAll('.detail-card .dc-sec[data-appeal-module]').forEach(function(section) {
+    section.querySelectorAll('.detail-table tbody tr').forEach(function(row) {
+      var name = row.cells[0].querySelector('div').textContent.trim();
+      var label = document.createElement('label');
+      label.className = 'appeal-item-option';
+      var input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = name;
+      input.dataset.module = section.dataset.appealModule;
+      var text = document.createElement('span');
+      var module = document.createElement('span');
+      module.className = 'appeal-item-module';
+      module.textContent = section.dataset.appealModule;
+      text.appendChild(module);
+      text.appendChild(document.createTextNode(name));
+      label.appendChild(input);
+      label.appendChild(text);
+      container.appendChild(label);
+    });
+  });
 }
 
 // ═══ 文件上传 ═══
@@ -499,9 +537,35 @@ function submitAppeal() {
     return;
   }
   document.getElementById('appealReasonErr').style.display = 'none';
-  var fileCount = uploadedFiles.filter(Boolean).length;
-  closeAppealModal();
-  showToast('已提交申诉' + (fileCount > 0 ? ' · ' + fileCount + ' 份材料' : '') + ' · 已通知HRBP线下处理', 'warn');
+  var items = Array.from(document.querySelectorAll('#appealItems input:checked')).map(function(input) {
+    return { module: input.dataset.module, name: input.value };
+  });
+  var files = uploadedFiles.filter(Boolean);
+  var attachments = files.map(function(file) { return file.name; });
+  var target = document.getElementById('appealResult');
+  var now = new Date();
+  function pad(n) { return String(n).padStart(2, '0'); }
+  var submittedAt = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+  var appeal = { empId: target.dataset.empId, period: target.dataset.period, items: items, reason: reason, time: submittedAt, attachments: attachments };
+  var submitButton = document.querySelector('#appealModal .btn-danger');
+  submitButton.disabled = true;
+  var saveFiles = HRONE_APPEAL_FILES.save(appeal.empId, appeal.period, files);
+  if (!files.length) saveFiles = saveFiles.catch(function() {});
+  saveFiles.then(function() {
+    try {
+      localStorage.setItem(APPEAL_STORAGE_PREFIX + appeal.empId + ':' + appeal.period, JSON.stringify(appeal));
+    } catch (err) {
+      showToast('申诉内容未能保存，请重试', 'warn');
+      return;
+    } finally {
+      submitButton.disabled = false;
+    }
+    closeAppealModal();
+    showToast('已提交申诉' + (attachments.length > 0 ? ' · ' + attachments.length + ' 份材料' : '') + ' · 已通知HRBP线下处理', 'warn');
+  }, function() {
+    submitButton.disabled = false;
+    showToast('附件未能保存，请重试', 'warn');
+  });
 }
 
 // ═══ AI CHAT ═══
@@ -560,7 +624,7 @@ function handleAiAction(action){
         ],actions:['分析我的绩效','有异议怎么办']});
         break;
       case '有异议怎么办':
-        AI_MSGS.push({role:'bot',text:'❓ 如果你对绩效结果有异议：\n\n1. 点击「有异议，申请申诉」\n2. 填写申诉原因（至少10个字）\n3. 可选上传佐证材料\n4. 点击提交，系统通知HRBP线下处理\n\n💡 建议：\n• 先冷静分析，确认是否有误解\n• 准备具体数据或事实依据\n• 申诉不会自动修改或解锁最终绩效结果',time:aiNow(),cards:[
+        AI_MSGS.push({role:'bot',text:'❓ 如果你对绩效结果有异议：\n\n1. 点击「有异议，申请申诉」\n2. 可选择有异议的考核项\n3. 填写申诉内容（至少10个字）\n4. 可选上传佐证材料并提交\n\n💡 建议：\n• 先冷静分析，确认是否有误解\n• 准备具体数据或事实依据\n• 申诉不会自动修改或解锁最终绩效结果',time:aiNow(),cards:[
           {t:'申诉指引',d:'提交后通知HRBP线下处理',tag:'流程说明',tc:'pr'}
         ],actions:['分析我的绩效','查看成长趋势']});
         break;

@@ -36,55 +36,96 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
 .section-icon svg{width:14px;height:14px;color:#FFF}
 .section-title{font:600 14px/1 var(--f);color:var(--c9)}
 
-/* ═══ CYCLE CARDS ═══ */
-.cycle-cards{display:flex;gap:8px;flex-wrap:wrap}
-.cycle-card{width:140px;flex-shrink:0;border:1px solid var(--c2);border-radius:var(--r2);padding:14px 12px;text-align:center;transition:all .12s;cursor:pointer;background:var(--sf)}
-.cycle-card:hover{border-color:var(--pr200);box-shadow:0 2px 8px rgba(37,99,235,.08)}
-.cycle-card.active{border-color:var(--pr);background:var(--pr50)}
-.cycle-card-period{font:500 12px/1 var(--f);color:var(--c5);margin-bottom:10px}
-.cycle-card.active .cycle-card-period{color:var(--pr);font-weight:600}
-.cycle-card-grade{display:inline-block;padding:6px 14px;border-radius:var(--r1);font:600 14px/1 var(--f)}
-.cycle-card-grade.excellent{background:var(--em50);color:var(--em700)}
-.cycle-card-grade.good{background:var(--pr50);color:var(--pr)}
-.cycle-card-grade.normal{background:var(--c1);color:var(--c6)}
-.cycle-card-grade.poor{background:var(--ac50);color:var(--ac700)}
-.cycle-card-grade.bad{background:var(--ro50);color:var(--ro)}
+/* ═══ CYCLE HISTORY ═══ */
+.cycle-history{container-type:inline-size}
+.mp-period-head,.mp-year-row{display:grid;grid-template-columns:72px 88px minmax(0,1fr);gap:12px}
+.mp-period-head{align-items:end;padding-bottom:4px}
+.mp-head-label{font:500 12px/1.2 var(--f);color:var(--c5);text-align:center;white-space:nowrap}
+.mp-head-annual{width:88px}
+.mp-head-labels,.mp-periods{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.mp-head-label,.mp-period{flex:0 0 74px;text-align:center}
+.mp-year{display:flex;align-items:center;font:600 16px/1.2 var(--f);color:var(--c8)}
+.mp-year-select{width:100%;min-width:0;padding:4px 0;border:0;border-radius:var(--r1);background:transparent;font:600 16px/1.2 var(--f);color:var(--c8);cursor:pointer}
+.mp-year-select:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.mp-annual{position:relative;min-height:34px}
+.mp-annual .mp-period{margin:0 auto}
+.mp-annual::after{content:'';position:absolute;top:0;bottom:0;right:0;width:1px;background:var(--c2)}
+.mp-period{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:34px;padding:2px;border:1px solid transparent;border-radius:var(--r1);background:transparent;font-family:var(--f);cursor:pointer}
+.mp-periods .mp-period:not(:first-child)::before{content:'';position:absolute;top:0;bottom:0;left:-4px;width:1px;background:var(--c2);pointer-events:none}
+.mp-period-label{display:none;font:500 12px/1.2 var(--f);color:var(--c5);margin-bottom:6px;white-space:nowrap}
+.mp-grade{display:inline-block;padding:4px 8px;border-radius:var(--r1);font:600 12px/1.2 var(--f);white-space:nowrap}
+.mp-grade.excellent{background:var(--em50);color:var(--em700)}
+.mp-grade.good{background:var(--pr50);color:var(--pr)}
+.mp-grade.normal{background:var(--c1);color:var(--c6)}
+.mp-grade.poor{background:var(--ac50);color:var(--ac700)}
+.mp-grade.bad{background:var(--ro50);color:var(--ro)}
+.mp-period:not(.active):hover{background:var(--c1)}
+.mp-period.active{background:var(--pr);border-color:var(--pr)}
+.mp-period.active .mp-grade{background:transparent;color:#FFF}
+.mp-period.active:hover{background:var(--pr700);border-color:var(--pr700)}
+.mp-period:focus-visible{outline:2px solid var(--pr);outline-offset:2px;border-radius:var(--r1)}
+@container (max-width:1124px){
+  .mp-period-head{display:none}
+  .mp-period-label{display:block}
+  .mp-period{min-height:58px;padding:6px 0}
+  .mp-period.active .mp-period-label{color:#FFF}
+}
+@container (max-width:600px){
+  .mp-year-row{grid-template-columns:72px 72px minmax(0,1fr);gap:8px}
+}
+@media (max-width:900px){
+  .pg-hd-top{flex-wrap:wrap;gap:12px}
+  .pg-hd-top>div{flex-wrap:wrap;min-width:0}
+}
+@media (max-width:600px){
+  body .hdr{padding:0 12px;gap:8px}
+  body .hdr-l{gap:8px}
+  body .hdr-c{display:none}
+  body .hdr-r{margin-left:auto}
+  body .hdr .logo img{height:21px}
+  body .menu-btn{padding:5px 6px}
+  body #ct{padding:16px 12px}
+  body .ct.fade-in{padding:0}
+  .pg-hd,.section{padding-left:16px;padding-right:16px}
+  .mp-year-row{grid-template-columns:72px 72px minmax(0,1fr);gap:6px}
+  .mp-period{flex-basis:70px}
+}
 
-/* ═══ STATUS BADGES ═══ */
-.status-pending{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--r1);font:500 11px/1 var(--f);background:var(--ac50);color:var(--ac700)}
-.status-pending::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ac);animation:pulse 2s ease-in-out infinite}
-.status-confirmed{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--r1);font:500 11px/1 var(--f);background:var(--em50);color:var(--em700)}
-.status-confirmed::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--em)}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-
-/* ═══ RESULT TABLE ═══ */
-.result-table{width:100%;border-collapse:collapse}
-.result-table th{background:var(--c0);padding:10px 14px;font:600 11px/1 var(--f);color:var(--c5);text-align:left;border-bottom:1px solid var(--dv);letter-spacing:.3px;white-space:nowrap}
-.result-table td{font:400 13px/1.4 var(--f);color:var(--c7);padding:12px 14px;border-bottom:1px solid var(--dv);vertical-align:middle}
-.result-table tr:hover td{background:var(--c0)}
-.mod-row td{background:var(--c0);padding:10px 14px;border-bottom:1px solid var(--dv)}
-.mod-row:hover td{background:var(--c0)}
-.mod-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.mod-name{font:600 13px/1 var(--f);color:var(--c8)}
-.mod-weight{font:500 12px/1 var(--m);color:var(--c5);background:var(--c1);padding:2px 8px;border-radius:4px}
-
-/* ═══ TAGS ═══ */
-.eval-tag{display:inline-block;padding:2px 8px;border-radius:3px;font:500 11px/1 var(--f)}
-.eval-tag.excellent{background:var(--em50);color:var(--em700)}
-.eval-tag.good{background:var(--pr50);color:var(--pr)}
-.type-tag{display:inline-block;padding:2px 6px;border-radius:3px;font:500 11px/1 var(--f);white-space:nowrap}
-.type-tag.quant{background:var(--pr50);color:var(--pr)}
-.type-tag.qual{background:var(--em50);color:var(--em700)}
+/* ═══ ASSESSMENT DETAIL ═══ */
+.assessment-section{margin-bottom:16px;border:1px solid var(--dv);border-radius:var(--r2);overflow:hidden;background:var(--sf)}
+.assessment-module-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--dv);background:var(--c0)}
+.assessment-module-name{font:600 14px/1 var(--f);color:var(--c9)}
+.assessment-module-meta{font:400 12px/1.3 var(--f);color:var(--c5)}
+.assessment-table-wrap{overflow-x:auto}
+.assessment-table{width:100%;min-width:680px;border-collapse:collapse;table-layout:fixed}
+.assessment-table th{padding:8px 10px;background:var(--sf);border-bottom:1px solid var(--dv);font:600 11px/1.2 var(--f);color:var(--c5);text-align:left;white-space:nowrap}
+.assessment-table td{padding:9px 10px;border-bottom:1px solid var(--dv);font:400 12px/1.55 var(--f);color:var(--c7);vertical-align:top;overflow-wrap:anywhere}
+.assessment-table tbody tr:last-child td{border-bottom:none}
+.assessment-goal-name{font-weight:500;color:var(--c8)}
+.assessment-goal-indicator{margin-top:3px;font:400 11px/1.2 var(--f);color:var(--c4)}
+.assessment-comments{display:grid;gap:10px}
+.assessment-comment{padding:12px;background:var(--sf);border:1px solid var(--dv);border-radius:var(--r2)}
+.assessment-comment-label{font:500 12px/1 var(--f);color:var(--c8);margin-bottom:6px}
+.assessment-comment-text{font:400 12px/1.65 var(--f);color:var(--c7);white-space:pre-wrap}
+.import-notice{padding:10px 12px;background:var(--pr50);border:1px solid var(--pr100);border-radius:var(--r1);font:400 12px/1.5 var(--f);color:var(--pr700)}
 
 /* ═══ INTERVIEW ═══ */
-.iv-section{padding:16px 0;border-bottom:1px solid var(--dv)}
-.iv-section:last-child{border-bottom:none}
-.iv-section-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.iv-section-icon{width:24px;height:24px;border-radius:var(--r1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.iv-section-icon svg{width:12px;height:12px;color:#FFF}
-.iv-section-title{font:600 13px/1 var(--f);color:var(--c9)}
-.iv-section-body{font:400 13px/1.6 var(--f);color:var(--c7);line-height:1.8}
-.iv-section-body div{margin-bottom:2px}
+.iv-form-section{padding:20px 0;border-bottom:1px solid var(--dv)}
+.iv-form-section:first-child{padding-top:4px}
+.iv-form-section:last-child{border-bottom:none;padding-bottom:0}
+.iv-form-hd{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.iv-form-icon{width:28px;height:28px;border-radius:var(--r1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.iv-form-icon svg{width:14px;height:14px;color:#FFF}
+.iv-form-title{font:600 14px/1 var(--f);color:var(--c9)}
+.iv-form-desc{font:400 12px/1 var(--f);color:var(--c5);margin-left:8px}
+.iv-tip{display:flex;align-items:flex-start;gap:8px;padding:10px 14px;background:var(--pr50);border-radius:var(--r1);margin-bottom:14px;font:400 12px/1.4 var(--f);color:var(--pr)}
+.iv-tip svg{width:14px;height:14px;flex-shrink:0;margin-top:1px}
+.iv-input{display:flex;align-items:center;min-height:40px;border:1px solid var(--c2);border-radius:var(--r1);padding:0 14px;font:400 13px/1.4 var(--f);color:var(--c8);background:var(--sf);overflow-wrap:anywhere}
+.iv-shot{width:100%;border:1px solid var(--c2);border-radius:var(--r2);overflow:hidden}
+.iv-shot img{display:block;width:100%;height:auto;background:var(--c0)}
+.iv-shot-meta{padding:10px 12px;border-top:1px solid var(--c2);font:500 13px/1.3 var(--f);color:var(--c8)}
+.iv-shot-meta small{display:block;margin-top:4px;font:400 12px/1 var(--f);color:var(--c5)}
+@media(max-width:600px){.iv-form-desc{margin-left:0}.iv-form-hd{flex-wrap:wrap}}
 
 /* ═══ CONFIRM BAR ═══ */
 .confirm-bar{display:flex;align-items:center;justify-content:space-between}
@@ -122,76 +163,48 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
     <div class="pg-hd-top">
       <div style="display:flex;align-items:center;gap:12px">
         <div class="pg-hd-title">我的绩效结果</div>
-        <span class="status-confirmed" id="statusBadge">已确认</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
-        <span style="font:400 12px/1 var(--f);color:var(--c5)">仅可查看，不可导入</span>
         <button class="btn btn-s" type="button" onclick="exportMyResult()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           导出
         </button>
       </div>
     </div>
-    <div class="detail-pills" style="display:flex;align-items:center;gap:0">
-      <select id="yearSelect" style="height:28px;padding:0 24px 0 8px;border:1px solid var(--c2);border-radius:var(--r1);font:400 12px/1 var(--f);color:var(--c7);background:var(--sf) url('data:image/svg+xml,%3Csvg width=%2710%27 height=%276%27 viewBox=%270 0 10 6%27 fill=%27none%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cpath d=%27M1 1L5 5L9 1%27 stroke=%27%23A1A1AA%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3C/svg%3E') no-repeat right 6px center;appearance:none;cursor:pointer;outline:none" onchange="switchYear(this.value)">
-        <option value="2026">2026</option>
-        <option value="2025">2025</option>
-        <option value="2024">2024</option>
-      </select>
-    </div>
-    <div class="cycle-cards" id="cycleCards"></div>
+    <div class="cycle-history" id="cycleHistory"></div>
   </div>
 
-  <!-- 得分明细 -->
-  <div style="background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-card);margin-bottom:16px;overflow:hidden">
+  <!-- 考核明细 -->
+  <div id="scorePanel" style="background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-card);margin-bottom:16px;overflow:hidden">
     <div class="section">
       <div class="section-hd">
         <div class="section-icon" style="background:var(--pr)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
-        <span class="section-title">得分明细</span>
-        <span style="font:400 12px/1 var(--f);color:var(--c5);margin-left:8px" id="scoreLabel">总分 87.5 · 符合预期+</span>
+        <span class="section-title">考核明细</span>
       </div>
-      <div style="overflow-x:auto" id="scoreDetail"></div>
+      <div id="scoreDetail"></div>
     </div>
   </div>
 
-  <!-- 评语 -->
-  <div style="background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-card);margin-bottom:16px;overflow:hidden">
-    <div class="section">
-      <div class="section-hd">
-        <div class="section-icon" style="background:var(--em)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-        <span class="section-title">评语</span>
-      </div>
-      <div id="commentDetail"></div>
-    </div>
-  </div>
-
-  <!-- 面谈记录 -->
-  <div style="background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-card);margin-bottom:16px;overflow:hidden">
+  <!-- 面谈表单 -->
+  <div id="interviewPanel" hidden style="background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-card);margin-bottom:16px;overflow:hidden">
     <div class="section">
       <div class="section-hd">
         <div class="section-icon" style="background:var(--vi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-        <span class="section-title">面谈记录</span>
+        <span class="section-title">面谈表单</span>
       </div>
-      <!-- 点赞 -->
-      <div class="iv-section">
-        <div class="iv-section-hd"><div class="iv-section-icon" style="background:var(--em)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4"/><polyline points="18 15 22 19 18 23"/></svg></div><span class="iv-section-title">点赞</span></div>
-        <div class="iv-section-body"><div>感谢王总在产品战略方向上的清晰指导，帮助我更好地理解公司业务全局。</div><div>感谢王总在跨部门协调中的大力支持，为产品推进扫清了障碍。</div><div>感谢王总在团队管理方法上的分享，让我在带团队方面有了新的思路。</div></div>
+      <div id="interviewContent">
+        <div class="iv-form-section">
+          <div class="iv-form-hd"><div class="iv-form-icon" style="background:var(--pr)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="iv-form-title">飞书链接</div><div class="iv-form-desc">飞书面谈纪要</div></div>
+          <div class="iv-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>本次绩效面谈纪要已同步到飞书文档</div>
+          <a class="iv-input" href="https://bytedance.feishu.cn/docx/interview-2026-HR0001" target="_blank" rel="noopener" style="color:var(--pr)">https://bytedance.feishu.cn/docx/interview-2026-HR0001</a>
+        </div>
+        <div class="iv-form-section">
+          <div class="iv-form-hd"><div class="iv-form-icon" style="background:var(--vi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><div class="iv-form-title">飞书总结截图</div><div class="iv-form-desc">面谈总结</div></div>
+          <div class="iv-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>面谈总结截图已由员工上传</div>
+          <div class="iv-shot"><img src="annual-interview-summary-preview.svg" alt="张明 2026 年度面谈总结预览"><div class="iv-shot-meta">面谈总结截图-张明-2026年度.png<small>248 KB · 已上传</small></div></div>
+        </div>
       </div>
-      <!-- 转机 -->
-      <div class="iv-section">
-        <div class="iv-section-hd"><div class="iv-section-icon" style="background:var(--ac)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div><span class="iv-section-title">转机</span></div>
-        <div class="iv-section-body"><div>希望在需求优先级判断上更加果断，减少反复沟通的时间成本。</div><div>希望提升数据分析能力，用数据驱动产品决策而非仅凭经验。</div><div>希望加强对行业趋势的洞察，提升产品前瞻性规划能力。</div></div>
-      </div>
-      <!-- 下阶段规划 -->
-      <div class="iv-section">
-        <div class="iv-section-hd"><div class="iv-section-icon" style="background:var(--pr)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg></div><span class="iv-section-title">下阶段规划</span></div>
-        <div class="iv-section-body"><div>1. 继续推进绩效重构项目，完成考核活动管理模块上线</div><div>2. 深化AI应用场景，完成采购侧AI应用1.2版本迭代</div><div>3. 提升需求评审及时率至98%以上</div><div>4. 加强客户满意度管理，NPS评分提升至90+</div><div>5. 完成2名下属的季度IDP辅导和评估</div></div>
-      </div>
-      <!-- 需要的支持 -->
-      <div class="iv-section">
-        <div class="iv-section-hd"><div class="iv-section-icon" style="background:var(--vi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><span class="iv-section-title">需要的支持</span></div>
-        <div class="iv-section-body"><div>1. 希望上级在跨部门协调中继续提供支持，特别是与研发团队的资源协调</div><div>2. 希望获得更多行业交流机会，提升产品视野</div><div>3. 希望上级在绩效重构项目上给予更多指导和反馈</div></div>
-      </div>
+      <div id="interviewEmpty" hidden style="padding:8px 0;color:var(--c5);font-size:13px">该年度暂无面谈表单</div>
     </div>
   </div>
 
@@ -200,6 +213,10 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
 <script src="../navigation.js?v=20261010-logo"></script>
 <script>
 GHR_NAV.init('perf', '我的绩效结果');
+if(window.innerWidth<=600){
+  var sidebar=document.querySelector('.sb');
+  if(sidebar)sidebar.classList.add('collapsed');
+}
 
 /* ═══ ICONS ═══ */
 var I={
@@ -274,7 +291,7 @@ var PERIOD_DATA={
       {name:'AI应用项目探索与落地推广',weight:'25%',type:'qual',typeLabel:'定性',detail:'按计划推进',eval:'符合预期',evalCls:'good',comment:'稳定推进'}
     ]}
   ]},
-  '2026-02':{periodLabel:'2026年2月',grade:'符合预期+',score:84.0,status:'confirmed',statusLabel:'已确认',items:[
+  '2026-02':{periodLabel:'2026年2月',grade:'符合预期+',score:84.0,status:'confirmed',statusLabel:'已确认',source:'import',items:[
     {mod:'KPI',modColor:'var(--pr)',modWeight:'30%',rows:[
       {name:'资源利用率（通用）',weight:'5%',type:'quant',typeLabel:'定量',detail:'完成值：<span style="font-family:var(--m);color:var(--c8)">105%</span>',eval:'符合预期+',evalCls:'excellent',comment:'表现优秀'},
       {name:'HRAS UAT用户验收首次通过率',weight:'10%',type:'quant',typeLabel:'定量',detail:'完成值：<span style="font-family:var(--m);color:var(--c8)">97%</span>',eval:'符合预期',evalCls:'good',comment:'接近目标'},
@@ -355,101 +372,146 @@ var PERIOD_DATA={
 };
 
 /* ═══ CYCLE SWITCH ═══ */
-var currentYear='2026',currentCycle='2026-Q2';
-var CYCLES_BY_YEAR={
-  '2026':[{v:'2026-06',t:'6月'},{v:'2026-05',t:'5月'},{v:'2026-04',t:'4月'},{v:'2026-03',t:'3月'},{v:'2026-02',t:'2月'},{v:'2026-01',t:'1月'},{v:'2026-Q2',t:'Q2'},{v:'2026-Q1',t:'Q1'},{v:'2026-H1',t:'H1'},{v:'2026',t:'全年'}],
-  '2025':[{v:'2025-12',t:'12月'},{v:'2025-11',t:'11月'},{v:'2025-10',t:'10月'},{v:'2025-09',t:'9月'},{v:'2025-08',t:'8月'},{v:'2025-07',t:'7月'},{v:'2025-06',t:'6月'},{v:'2025-05',t:'5月'},{v:'2025-04',t:'4月'},{v:'2025-03',t:'3月'},{v:'2025-02',t:'2月'},{v:'2025-01',t:'1月'},{v:'2025-Q4',t:'Q4'},{v:'2025-Q3',t:'Q3'},{v:'2025-Q2',t:'Q2'},{v:'2025-Q1',t:'Q1'},{v:'2025-H2',t:'H2'},{v:'2025-H1',t:'H1'},{v:'2025',t:'全年'}],
-  '2024':[{v:'2024-12',t:'12月'},{v:'2024-11',t:'11月'},{v:'2024-10',t:'10月'},{v:'2024-Q4',t:'Q4'},{v:'2024-Q3',t:'Q3'},{v:'2024-Q2',t:'Q2'},{v:'2024-Q1',t:'Q1'},{v:'2024-H2',t:'H2'},{v:'2024-H1',t:'H1'},{v:'2024',t:'全年'}]
+var currentYear='2026',currentCycle='2026-06';
+var HISTORY_GRADES={
+  '2025':{annual:'符合预期+',months:['符合预期','符合预期','符合预期','符合预期','符合预期+','符合预期+','符合预期+','符合预期','符合预期','符合预期','符合预期+','符合预期+']},
+  '2024':{annual:'符合预期',months:['符合预期','符合预期','符合预期','符合预期','符合预期+','符合预期+','符合预期','符合预期','符合预期','符合预期','符合预期','符合预期']}
 };
 
-function syncYearSelect(){
-  var el=document.getElementById('yearSelect');
-  if(el&&el.value!==currentYear)el.value=currentYear;
-}
-
 function switchYear(yr){
+  if(!HISTORY_GRADES[yr]&&yr!=='2026')return;
   currentYear=yr;
-  var cycles=CYCLES_BY_YEAR[yr]||[];
-  currentCycle=cycles[0].v;
+  currentCycle=yr==='2026'?'2026-06':yr;
+  renderCycleHistory();
   switchCycle(currentCycle);
-  syncYearSelect();
-  renderCards();
 }
 
 var GRADE_CLS={'远超预期':'excellent','超出预期':'excellent','符合预期+':'good','符合预期':'normal','符合预期-':'poor','低于预期':'bad','远低预期':'bad'};
 
-function renderCards(){
-  var cycles=CYCLES_BY_YEAR[currentYear]||[];
-  var h='';
-  for(var i=0;i<cycles.length;i++){
-    var c=cycles[i];
-    var data=PERIOD_DATA[c.v]||{grade:'—'};
-    var active=c.v===currentCycle?' active':'';
-    var gc=GRADE_CLS[data.grade]||'normal';
-    h+='<div class="cycle-card'+active+'" onclick="switchCycle(\''+c.v+'\',this)">';
-    h+='<div class="cycle-card-period">'+c.t+'</div>';
-    h+='<span class="cycle-card-grade '+gc+'">'+data.grade+'</span>';
-    h+='</div>';
-  }
-  document.getElementById('cycleCards').innerHTML=h;
+function getCycleResult(val){
+  if(PERIOD_DATA[val])return PERIOD_DATA[val];
+  var year=val.slice(0,4),history=HISTORY_GRADES[year];
+  if(!history)return null;
+  var month=Number(val.slice(5));
+  var grade=val===year?history.annual:history.months[month-1];
+  if(!grade)return null;
+  return {periodLabel:year+'年'+(val===year?'':month+'月'),grade:grade,status:'confirmed',statusLabel:'已确认'};
 }
 
-function switchCycle(val,el){
+function periodButton(val,label){
+  var data=getCycleResult(val);
+  if(!data)return '';
+  var grade=data.grade;
+  var active=val===currentCycle?' active':'';
+  return '<button type="button" class="mp-period'+active+'" data-cycle="'+val+'" aria-label="'+currentYear+'年'+label+' '+grade+'" aria-pressed="'+(!!active)+'" onclick="switchCycle(this.dataset.cycle)"><span class="mp-period-label">'+label+'</span><span class="mp-grade '+(GRADE_CLS[grade]||'normal')+'">'+grade+'</span></button>';
+}
+
+function renderCycleHistory(){
+  var months=[];
+  for(var i=1;i<=12;i++){
+    var val=currentYear+'-'+String(i).padStart(2,'0');
+    if(getCycleResult(val))months.push({value:val,label:i+'月'});
+  }
+  var h='<div class="mp-period-head"><div></div><div class="mp-head-label mp-head-annual">年度</div><div class="mp-head-labels">';
+  for(var month=0;month<months.length;month++)h+='<div class="mp-head-label">'+months[month].label+'</div>';
+  h+='</div></div><div class="mp-year-row"><div class="mp-year"><select id="yearSelect" class="mp-year-select" aria-label="考核年度" onchange="switchYear(this.value)"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select></div><div class="mp-annual">'+periodButton(currentYear,'年度')+'</div><div class="mp-periods">';
+  for(var j=0;j<months.length;j++)h+=periodButton(months[j].value,months[j].label);
+  h+='</div></div>';
+  document.getElementById('cycleHistory').innerHTML=h;
+  document.getElementById('yearSelect').value=currentYear;
+}
+
+function switchCycle(val){
+  var data=getCycleResult(val);
+  if(!data)return;
   currentCycle=val;
-  var cards=document.querySelectorAll('.cycle-card');
-  for(var i=0;i<cards.length;i++)cards[i].classList.remove('active');
-  if(el)el.classList.add('active');
-  var data=PERIOD_DATA[val]||PERIOD_DATA['2026-Q2'];
-  var badge=document.getElementById('statusBadge');
-  badge.textContent=data.statusLabel;
-  badge.className=data.status==='confirmed'?'status-confirmed':'status-pending';
-  document.getElementById('scoreLabel').textContent='总分 '+data.score+' · '+data.grade;
+  var periods=document.querySelectorAll('#cycleHistory .mp-period');
+  for(var i=0;i<periods.length;i++){
+    var active=periods[i].dataset.cycle===val;
+    periods[i].classList.toggle('active',active);
+    periods[i].setAttribute('aria-pressed',active);
+  }
+  var annual=val===currentYear;
+  var scorePanel=document.getElementById('scorePanel');
+  scorePanel.hidden=annual;
+  document.getElementById('interviewPanel').hidden=!annual;
+  if(annual){
+    document.getElementById('interviewContent').hidden=val!=='2026';
+    document.getElementById('interviewEmpty').hidden=val==='2026';
+    return;
+  }
   renderScoreDetail(val);
-  renderCommentDetail(val);
+}
+
+var ASSESSMENT_META={
+  '资源利用率（通用）':{indicator:'资源利用率',measure:'人员实际工作量饱和情况',challenge:'110%',target:'105%'},
+  'HRAS UAT用户验收首次通过率':{indicator:'UAT首次通过率',measure:'需求首次业务验收通过的概率',challenge:'100%',target:'98%'},
+  'HRAS需求评审及时率':{indicator:'需求评审及时率',measure:'迭代版本评审的及时性情况',challenge:'100%',target:'98%'},
+  'HRAS产品管理规范':{indicator:'产品管理规范',measure:'需求管理流程规范、产品需求规范、迭代火车管理规范、周会/月会准时完成'},
+  '日常滚动需求响应':{indicator:'日常需求响应',measure:'根据业务日会需求优先级，滚动响应日常需求，输出产品解决方案'},
+  'HR ONE 绩效重构事项推进':{indicator:'绩效重构推进',measure:'06-10 输出AI+绩效核心页面原型；06-19 完成绩效版本4需求内审；06-24 完成需求评审'},
+  'AI应用项目探索与落地推广':{indicator:'AI应用落地',measure:'06-05 完成ASSC采购侧AI应用1.0版本；06-12 对接LBU试点应用；06-26 完成1.1版本'}
+};
+var KPI_COMPLETIONS={
+  '2026-06':['108%','97%','96%'],
+  '2026-05':['103%','95%','94%'],
+  '2026-04':['106%','98%','97%'],
+  '2026-03':['102%','93%','95%'],
+  '2026-01':['101%','92%','93%']
+};
+
+function formatQuantScore(completed){
+  var value=parseFloat(completed);
+  if(isNaN(value))return '—';
+  var score=Math.round(Math.max(0,Math.min(5,value/20))*10)/10;
+  return Number.isInteger(score)?String(score):score.toFixed(1);
 }
 
 function renderScoreDetail(cycle){
-  var data=PERIOD_DATA[cycle]||PERIOD_DATA['2026-Q2'];
-  var h='<table class="result-table"><thead>';
-  h+='<tr><th style="width:200px">名称</th><th style="width:55px">权重</th><th style="width:60px">类型</th><th>完成值/完成情况</th><th>评价</th></tr></thead><tbody>';
+  var data=PERIOD_DATA[cycle];
+  if(!data){document.getElementById('scoreDetail').innerHTML='<div style="padding:8px 0;color:var(--c5);font-size:13px">该周期暂无考核明细</div>';return;}
+  if(data.source==='import'){
+    document.getElementById('scoreDetail').innerHTML='<div class="import-notice">此绩效结果由数据导入，未包含考核明细。</div>';
+    return;
+  }
+  var h='';
   for(var i=0;i<data.items.length;i++){
     var mod=data.items[i];
-    h+='<tr class="mod-row"><td colspan="5"><div style="display:flex;align-items:center;gap:8px"><div class="mod-dot" style="background:'+mod.modColor+'"></div><span class="mod-name">'+mod.mod+'</span><span class="mod-weight">'+mod.modWeight+'</span></div></td></tr>';
+    var quant=mod.mod==='KPI';
+    h+='<section class="assessment-section"><div class="assessment-module-hd"><div class="assessment-module-name">'+mod.mod+'</div><div class="assessment-module-meta">模块权重 '+mod.modWeight+' · '+mod.rows.length+' 个目标</div></div>'+
+      '<div class="assessment-table-wrap"><table class="assessment-table"><colgroup>'+
+      (quant?'<col style="width:18%"><col style="width:8%"><col style="width:32%"><col style="width:22%"><col style="width:20%">':'<col style="width:17%"><col style="width:7%"><col style="width:25%"><col style="width:18%"><col style="width:11%"><col style="width:11%"><col style="width:11%">')+
+      '</colgroup><thead><tr><th>指标名称</th><th>权重</th><th>衡量标准</th>'+
+      (quant?'<th>完成值</th><th>得分</th>':'<th>完成情况</th><th>员工自评</th><th>双线上级评价</th><th>直线上级评价</th>')+
+      '</tr></thead><tbody>';
     for(var j=0;j<mod.rows.length;j++){
       var r=mod.rows[j];
-      h+='<tr><td style="font-weight:500;color:var(--c8)">'+r.name+'</td>';
-      h+='<td style="font-family:var(--m);font-size:12px">'+r.weight+'</td>';
-      h+='<td><span class="type-tag '+r.type+'">'+r.typeLabel+'</span></td>';
-      h+='<td style="font-size:12px;color:var(--c6)">'+r.detail+'</td>';
-      h+='<td><span class="eval-tag '+r.evalCls+'">'+r.eval+'</span></td></tr>';
+      var meta=ASSESSMENT_META[r.name]||{};
+      h+='<tr><td><div class="assessment-goal-name">'+r.name+'</div><div class="assessment-goal-indicator">'+(meta.indicator||'—')+'</div></td>'+
+        '<td style="font-family:var(--m);color:var(--c6)">'+r.weight+'</td>';
+      if(quant){
+        var completed=(KPI_COMPLETIONS[cycle]||[])[j]||'—';
+        h+='<td style="color:var(--c6)">'+(meta.measure||'—')+'<br>挑战值: '+(meta.challenge||'—')+' / 目标值: '+(meta.target||'—')+'</td>'+
+          '<td style="font-family:var(--m);font-weight:600;color:var(--c8)">'+completed+'</td>'+
+          '<td style="font-family:var(--m);font-weight:500;color:var(--c8)">'+formatQuantScore(completed)+'</td>';
+      }else{
+        h+='<td style="color:var(--c6)">'+(meta.measure||'—')+'</td><td style="color:var(--c6)">'+r.detail+'</td>'+
+          '<td>'+(r.selfEval||r.eval)+'</td><td>'+r.eval+'</td><td>'+r.eval+'</td>';
+      }
+      h+='</tr>';
     }
+    h+='</tbody></table></div></section>';
   }
-  h+='</tbody></table>';
+  h+='<div class="assessment-comments">'+
+    '<div class="assessment-comment"><div class="assessment-comment-label">员工评语</div><div class="assessment-comment-text">'+data.periodLabel+'整体工作完成情况良好，KPI逐步达到目标，KPA项目均按里程碑推进。</div></div>'+
+    '<div class="assessment-comment"><div class="assessment-comment-label">双线上级评语</div><div class="assessment-comment-text">在产品规划和执行方面展现了较强能力，跨部门协作表现突出。建议进一步提升战略思维。</div></div>'+
+    '<div class="assessment-comment"><div class="assessment-comment-label">直线上级评语</div><div class="assessment-comment-text">关键目标基本完成，重点项目推进有力。建议继续关注资源利用率和需求评审及时率。</div></div>'+
+    '</div>';
   document.getElementById('scoreDetail').innerHTML=h;
 }
 
-function renderCommentDetail(cycle){
-  var data=PERIOD_DATA[cycle]||PERIOD_DATA['2026-Q2'];
-  var employeeComment=data.periodLabel+'整体工作完成情况良好。KPI方面，资源利用率达标，UAT通过率和需求评审及时率仍有提升空间；KPA方面，各项重点工作均按计划推进。';
-  var supervisorComment='张明在'+data.periodLabel+'整体表现良好，重点项目推进有力，跨部门协作表现突出。建议继续保持执行优势，并持续提升需求评审及时率。';
-  var h='<div style="padding:2px 0 16px;border-bottom:1px solid var(--dv)">'+
-    '<div style="font:500 13px/1 var(--f);color:var(--c8);margin-bottom:8px;display:flex;align-items:center;gap:6px">'+
-      '<span style="width:22px;height:22px;border-radius:50%;background:var(--em);display:flex;align-items:center;justify-content:center;font:600 10px/1 var(--f);color:#FFF;flex-shrink:0">张</span>员工自评'+
-    '</div>'+
-    '<div style="font:400 13px/1.7 var(--f);color:var(--c7);padding-left:28px">'+employeeComment+'</div>'+
-  '</div>'+
-  '<div style="padding-top:16px">'+
-    '<div style="font:500 13px/1 var(--f);color:var(--c8);margin-bottom:8px;display:flex;align-items:center;gap:6px">'+
-      '<span style="width:22px;height:22px;border-radius:50%;background:var(--pr);display:flex;align-items:center;justify-content:center;font:600 10px/1 var(--f);color:#FFF;flex-shrink:0">王</span>上级评语'+
-    '</div>'+
-    '<div style="font:400 13px/1.7 var(--f);color:var(--c7);padding-left:28px">'+supervisorComment+'</div>'+
-  '</div>';
-  document.getElementById('commentDetail').innerHTML=h;
-}
-
 /* ═══ INIT ═══ */
-syncYearSelect();
-renderCards();
+renderCycleHistory();
 switchCycle(currentCycle);
 </script>
 </body>

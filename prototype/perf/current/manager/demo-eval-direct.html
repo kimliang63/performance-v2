@@ -181,26 +181,35 @@ textarea.edit-cell::placeholder{color:var(--c4)}
   .people-group+.people-group{border-top:0;border-left:1px solid var(--dv);padding-left:8px}
 }
 
-/* ═══ HISTORY CARD（大卡片内不再套一层阴影卡） ═══ */
-.hist-card{background:transparent;border-radius:0;box-shadow:none;padding:8px 0 16px;margin-bottom:12px;border-bottom:1px solid var(--dv)}
+/* ═══ HISTORY ═══ */
+.hist-card{min-width:0;padding:8px 0 16px;margin-bottom:12px;border-bottom:1px solid var(--dv)}
 .hist-hd{font:600 14px/1 var(--f);color:var(--c9);margin-bottom:16px}
-.hist-body{display:flex;gap:16px;align-items:stretch}
-.hist-annual{width:130px;flex-shrink:0;padding:20px 16px;background:var(--pr50);border:1px solid var(--pr100);border-radius:var(--r2);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.hist-annual-year{font:500 12px/1 var(--f);color:var(--c5);margin-bottom:8px}
-.hist-annual-code{font:700 22px/1 var(--f);color:var(--pr);white-space:nowrap}
-.hist-monthly{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
-.hist-month{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;border-radius:var(--r2);text-align:center;transition:all .12s;border:1px solid var(--c2);background:var(--sf)}
-.hist-month:hover{border-color:var(--pr200);transform:translateY(-1px);box-shadow:var(--shadow-card)}
-.hist-month-label{font:500 12px/1 var(--f);color:var(--c5);margin-bottom:8px}
-.hist-month-code{font:700 22px/1 var(--f);margin-bottom:4px}
-.hist-month-grade{font:500 12px/1 var(--f)}
-/* 等级颜色 */
-.hist-month.s5{background:var(--em50);border-color:var(--em100)}  .hist-month.s5 .hist-month-code{color:var(--em700)} .hist-month.s5 .hist-month-grade{color:var(--em700)}
-.hist-month.s4{background:var(--pr50);border-color:var(--pr100)}  .hist-month.s4 .hist-month-code{color:var(--pr)}   .hist-month.s4 .hist-month-grade{color:var(--pr700)}
-.hist-month.s3{background:var(--c0);border-color:var(--c2)}      .hist-month.s3 .hist-month-code{color:var(--c7)}  .hist-month.s3 .hist-month-grade{color:var(--c6)}
-.hist-month.s2{background:var(--ac50);border-color:var(--ac100)} .hist-month.s2 .hist-month-code{color:var(--ac700)}.hist-month.s2 .hist-month-grade{color:var(--ac700)}
-.hist-month.s1{background:var(--ro50);border-color:var(--ro100)} .hist-month.s1 .hist-month-code{color:var(--ro)}   .hist-month.s1 .hist-month-grade{color:var(--ro)}
-.hist-month.s0{background:var(--c0);border-color:var(--dv)}      .hist-month.s0 .hist-month-code{color:var(--c4)}  .hist-month.s0 .hist-month-grade{color:var(--c4)}
+.mp-history{container-type:inline-size}
+.mp-period-head,.mp-year-row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px}
+.mp-period-head{align-items:end;padding-bottom:4px}
+.mp-head-label{font:500 12px/1.2 var(--f);color:var(--c5);text-align:center;white-space:nowrap}
+.mp-head-labels{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.mp-head-label{flex:0 0 74px}
+.mp-year-row{padding:2px 0 0}
+.mp-year{display:flex;align-items:center;font:600 16px/1.2 var(--f);color:var(--c8)}
+.mp-periods{display:flex;flex-wrap:wrap;align-content:start;align-items:stretch;gap:6px;min-width:0}
+.mp-period{position:relative;flex:0 0 74px;min-height:24px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center}
+.mp-periods>.mp-period:not(:last-child)::after{content:'';position:absolute;top:0;bottom:0;right:-3px;width:1px;background:var(--c2);pointer-events:none}
+.mp-period-label{display:none;font:500 12px/1.2 var(--f);color:var(--c5);margin-bottom:6px;white-space:nowrap}
+.mp-grade{display:inline-block;padding:4px 8px;border-radius:var(--r1);font:600 12px/1.2 var(--f);white-space:nowrap}
+.mp-grade.excellent{background:var(--em50);color:var(--em700)}
+.mp-grade.good,.mp-grade.normal{background:var(--ac50);color:var(--ac700)}
+.mp-grade.poor,.mp-grade.bad{background:var(--ro50);color:var(--ro)}
+@container (max-width:1124px){
+  .mp-period-head{display:none}
+  .mp-period-label{display:block}
+  .mp-period{min-height:52px;padding:6px 0}
+  .mp-periods>.mp-period::after{display:none}
+}
+@container (max-width:600px){
+  .mp-year-row{grid-template-columns:40px minmax(0,1fr);gap:6px}
+  .mp-year{align-items:flex-start;padding-top:6px}
+}
 
 .eval-type-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:3px;font:500 11px/1 var(--f);white-space:nowrap}
 .eval-type-tag.quant{background:var(--pr50);color:var(--pr)}
@@ -410,6 +419,14 @@ body.chat-open .ai-toggle{display:none}
 <script src="../shared/ai-form-assistant.js"></script>
 <script>
 GHR_NAV.init('perf', '绩效评分');
+function collapseSidebarOnMobile(){
+  if(window.innerWidth<=600){
+    var sidebar=document.querySelector('.sb');
+    if(sidebar)sidebar.classList.add('collapsed');
+  }
+}
+collapseSidebarOnMobile();
+window.addEventListener('resize',collapseSidebarOnMobile);
 
 var PEOPLE={
   notArrived:[{id:'sub3',name:'周杰',dept:'研发部',title:'高级工程师'}],
@@ -502,38 +519,23 @@ function togglePeoplePanel(){
 }
 
 // ═══ HISTORY MOCK DATA ═══
-var GRADE_S={'远超预期':'s5','超出预期':'s5','符合预期+':'s4','符合预期':'s3','符合预期-':'s2','低于预期':'s1','远低预期':'s1'};
-var ANNUAL_RESULTS=[
-  {year:'2021',grade:'符合预期'},
-  {year:'2022',grade:'符合预期+'},
-  {year:'2023',grade:'符合预期'},
-  {year:'2024',grade:'符合预期+'},
-  {year:'2025',grade:'符合预期+'},
-];
-var MONTHLY_RESULTS=[
-  {month:'1月',grade:'符合预期'},
-  {month:'2月',grade:'符合预期'},
-  {month:'3月',grade:'符合预期+'},
-  {month:'4月',grade:'符合预期+'},
-  {month:'5月',grade:'超出预期'},
-  {month:'6月',grade:''},
-];
+var HISTORY_GRADE_CLS={'远超预期':'excellent','超出预期':'excellent','符合预期+':'good','符合预期':'normal','符合预期-':'poor','低于预期':'bad','远低预期':'bad'};
+var HISTORY_RESULT={
+  year:'2026',
+  grades:['符合预期','符合预期','符合预期+','符合预期+','超出预期','超出预期','符合预期+','符合预期','符合预期+','超出预期','符合预期+','符合预期']
+};
 
 function renderHistory(){
-  var lastAnnual=ANNUAL_RESULTS[ANNUAL_RESULTS.length-1];
-  var sClass=GRADE_S[lastAnnual.grade]||'s3';
-  var html='<div class="hist-card">'+
-    '<div class="hist-hd">历史绩效统计</div>'+
-    '<div class="hist-body">'+
-    '<div class="hist-annual"><div class="hist-annual-year">'+lastAnnual.year+' 年度</div><div class="hist-annual-code">'+lastAnnual.grade+'</div></div>'+
-    '<div class="hist-monthly">';
-  for(var i=0;i<MONTHLY_RESULTS.length;i++){
-    var m=MONTHLY_RESULTS[i];
-    var sc=m.grade?(GRADE_S[m.grade]||'s3'):'s0';
-    var code=m.grade||'—';
-    html+='<div class="hist-month '+sc+'"><div class="hist-month-label">'+m.month+'</div><div class="hist-month-code">'+code+'</div></div>';
+  var history=HISTORY_RESULT;
+  var html='<div class="hist-card"><div class="hist-hd">历史绩效统计</div><div class="mp-history">'+
+    '<div class="mp-period-head"><div></div><div class="mp-head-labels">';
+  for(var i=1;i<=12;i++)html+='<div class="mp-head-label">'+i+'月</div>';
+  html+='</div></div><div class="mp-year-row"><div class="mp-year">'+history.year+'</div><div class="mp-periods">';
+  for(var j=0;j<history.grades.length;j++){
+    var grade=history.grades[j];
+    html+='<div class="mp-period"><span class="mp-period-label">'+(j+1)+'月</span><span class="mp-grade '+(HISTORY_GRADE_CLS[grade]||'normal')+'">'+grade+'</span></div>';
   }
-  html+='</div></div></div>';
+  html+='</div></div></div></div>';
   document.getElementById('histContainer').innerHTML=html;
 }
 
