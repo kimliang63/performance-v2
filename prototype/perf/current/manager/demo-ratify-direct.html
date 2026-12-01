@@ -90,6 +90,7 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
 .ratify-modal.open{display:grid}
 .ratify-modal-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.48)}
 .ratify-modal-card{position:relative;z-index:1;width:min(960px,calc(100vw - 48px));max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--sf);border-radius:var(--r3);box-shadow:0 20px 60px rgba(15,23,42,.18);overflow:hidden}
+.ratify-modal-card.import-only{width:min(520px,calc(100vw - 48px))}
 .ratify-modal-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px;border-bottom:1px solid var(--dv)}
 .ratify-modal-title{font:700 18px/1.2 var(--f);color:var(--c9)}
 .ratify-modal-sub{margin-top:6px;font:400 12px/1.4 var(--f);color:var(--c5)}
@@ -109,6 +110,7 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
 .ratify-goal-indicator{margin-top:3px;font:400 11px/1.2 var(--f);color:var(--c4)}
 .ratify-grade{font:400 12px/1.55 var(--f);color:var(--c7)}
 .ratify-initial-grade{margin-top:12px;padding:12px;background:var(--sf);border:1px solid var(--dv);border-radius:var(--r2)}
+.ratify-import-notice{padding:10px 12px;background:var(--pr50);border:1px solid var(--pr100);border-radius:var(--r1);font:400 12px/1.5 var(--f);color:var(--pr700)}
 .ratify-comments{display:grid;grid-template-columns:1fr;gap:10px}
 .ratify-comment{padding:12px;background:var(--sf);border:1px solid var(--dv);border-radius:var(--r2)}
 .ratify-comment-label{font:500 12px/1 var(--f);color:var(--c8);margin-bottom:6px}
@@ -598,7 +600,7 @@ function evalForceConstraint(c,countByGrade,total){
 
 var MEMBERS=[
   {name:'谭刚伟', dept:'产品部', role:'高级产品经理', group:'产品组', totalScore:64.6, grade:'符合预期-', indirectGrade:'符合预期', ratifyGrade:'低于预期', reached:true},
-  {name:'李洋杰', dept:'运营部', role:'运营总监', group:'运营组', totalScore:65.0, grade:'符合预期-', indirectGrade:'符合预期-', ratifyGrade:'低于预期', reached:true},
+  {name:'李洋杰', dept:'运营部', role:'运营总监', group:'运营组', totalScore:null, grade:'符合预期-', ratifyGrade:'低于预期', reached:true, source:'import'},
   {name:'秦明涛', dept:'运营部', role:'内容运营', group:'运营组', totalScore:85.0, grade:'符合预期+', indirectGrade:'符合预期+', ratifyGrade:'', reached:true},
   {name:'孙军军', dept:'产品部', role:'产品助理', group:'产品组', totalScore:81.0, grade:'符合预期+', indirectGrade:'符合预期', ratifyGrade:'符合预期', reached:true},
   {name:'许恒勇', dept:'产品部', role:'产品总监', group:'产品组', totalScore:79.8, grade:'符合预期', indirectGrade:'符合预期-', ratifyGrade:'', reached:true},
@@ -1046,10 +1048,6 @@ var RATIFY_DETAIL_META={
     employeeComment:'本季度整体工作完成情况良好，KPI达到目标但部分效率指标略低于预期，KPA项目均按里程碑推进。',indirectComment:'在产品规划和执行方面展现了较强能力，跨部门协作表现突出。建议进一步提升战略思维。',directComment:'关键目标基本完成，但资源利用率和评审及时率还有改进空间。',
     directStars:{g1:3,g2:3,g3:2,g4:3,g5:3,g6:3,g7:3}
   },
-  'HR0002':{
-    employeeComment:'本季度运营目标基本达成，活动节奏稳定，后续会加强用户分层运营。',indirectComment:'执行稳定，跨组沟通较好，建议提升关键活动的突破性。',directComment:'整体结果符合要求，但核心指标增长还不够突出。',
-    directStars:{g1:3,g2:3,g3:3,g4:3,g5:3,g6:3,g7:3}
-  },
   'HR0003':{
     employeeComment:'重点内容项目均按时上线，内容质量和转化表现较好。',indirectComment:'内容完成度高，配合顺畅，整体表现优于预期。',directComment:'产出质量稳定，跨团队反馈良好。',
     directStars:{g1:4,g2:4,g3:4,g4:4,g5:4,g6:4,g7:4}
@@ -1121,6 +1119,10 @@ function formatRatifyQuantScore(value){
 var DIRECT_STAR_GRADE={1:'低于预期',2:'符合预期-',3:'符合预期',4:'符合预期+',5:'超出预期'};
 
 function buildRatifyModalBody(m){
+  if(m.source==='import'){
+    return '<div class="ratify-import-notice">此初评等级由数据导入，未包含考核明细。</div>'+
+      '<div class="ratify-initial-grade"><div class="ratify-comment-label">初评等级</div><div class="ratify-comment-text" style="color:'+(GRADE_COLORS[m.grade]||'var(--c7)')+'">'+(m.grade||'—')+'</div></div>';
+  }
   var detail=getRatifyDetail(m);
   var html='';
 
@@ -1174,8 +1176,11 @@ function findMemberById(employeeId){
 function showRatifyDetail(employeeId){
   var m=findMemberById(employeeId);
   if(!m)return;
+  document.querySelector('#ratifyDetailModal .ratify-modal-card').classList.toggle('import-only',m.source==='import');
   document.getElementById('ratifyDetailTitle').textContent='考核明细';
-  document.getElementById('ratifyDetailSub').textContent=m.employeeId+' · '+m.dept+' · '+m.role+' · '+m.group;
+  var sub=document.getElementById('ratifyDetailSub');
+  sub.hidden=m.source==='import';
+  sub.textContent=sub.hidden?'':m.employeeId+' · '+m.dept+' · '+m.role+' · '+m.group;
   document.getElementById('ratifyDetailBody').innerHTML=buildRatifyModalBody(m);
   document.getElementById('ratifyDetailModal').classList.add('open');
   document.getElementById('ratifyDetailModal').setAttribute('aria-hidden','false');
@@ -1198,12 +1203,12 @@ function renderMembers(){
     var idx=MEMBERS.indexOf(m);
     html+='<tr class="member-row">'+
       '<td><button class="member-name" type="button" onclick="showRatifyDetail(\''+m.employeeId+'\')">'+m.name+'</button>'+
-        '<div style="margin-top:3px;font:400 10px/1 var(--m);color:var(--c4)">'+m.employeeId+'</div></td>'+
+        '<div style="margin-top:3px;font:400 10px/1 var(--m);color:var(--c4)">'+m.employeeId+(m.source==='import'?' · 导入数据':'')+'</div></td>'+
       '<td style="color:var(--c6)">'+m.dept+'</td>'+
       '<td style="color:var(--c6)">'+m.role+'</td>'+
       '<td><span style="font:500 11px/1 var(--f);padding:2px 6px;border-radius:3px;background:var(--c1);color:var(--c6)">'+m.group+'</span></td>'+
       '<td><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--r1);font:500 11px/1 var(--f);background:'+(m.reached?'var(--em50)':'var(--ac50)')+';color:'+(m.reached?'var(--em700)':'var(--ac700)')+'">'+(m.reached?'已到达':'未到达')+'</span></td>'+
-      '<td><span style="font-family:var(--m);font-weight:600;color:var(--c9)">'+m.totalScore+'</span></td>'+
+      '<td><span style="font-family:var(--m);font-weight:600;color:var(--c9)">'+(m.totalScore==null?'—':m.totalScore)+'</span></td>'+
       '<td><span style="font:400 13px/1 var(--f);color:var(--c7)">'+(m.grade||'—')+'</span></td>';
     if(m.reached){
       html+='<td><div class="star-rating" data-value="'+(m.ratifyGrade?7-GRADE_OPTIONS.indexOf(m.ratifyGrade):0)+'">';

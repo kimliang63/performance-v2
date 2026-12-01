@@ -54,14 +54,10 @@ tbody tr:last-child td{border-bottom:none}
 .tag-ac{background:var(--ac50);color:var(--ac700)}
 .tag-ro{background:var(--ro50);color:var(--ro)}
 
-.grade-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:4px;font:600 12px/1 var(--f)}
-.grade-S{background:#FEF2F2;color:#DC2626}
-.grade-A{background:#FFF7ED;color:#F97316}
-.grade-Bp{background:#FFFBEB;color:#F59E0B}
-.grade-B{background:#ECFDF5;color:#10B981}
-.grade-Bm{background:#EEF2FF;color:#6366F1}
-.grade-C{background:#F4F4F5;color:#71717A}
-.grade-D{background:#FAFAFA;color:#A1A1AA}
+.grade-S,.grade-A{--grade-fg:var(--pr);--grade-bg:var(--pr50);--grade-border:var(--pr200)}
+.grade-Bp,.grade-B{--grade-fg:var(--ac);--grade-bg:var(--ac50);--grade-border:var(--ac100)}
+.grade-Bm,.grade-C,.grade-D{--grade-fg:var(--ro);--grade-bg:var(--ro50);--grade-border:var(--ro100)}
+.grade-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:4px;font:600 12px/1 var(--f);background:var(--grade-bg);color:var(--grade-fg)}
 
 .pg-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--dv);font:400 12px/1 var(--f);color:var(--c5)}
 .pg-info{display:flex;align-items:center;gap:16px}
@@ -95,11 +91,45 @@ tbody tr:nth-child(even):hover td.op-col{background:var(--pr50)}
 .inp.err{border-color:var(--ro)}
 .field-err{display:none;margin-top:6px;font:400 12px/1.4 var(--f);color:var(--ro)}.field-err.on{display:block}
 .ro-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:16px}
-.ro-item span{display:block;font-size:11px;color:var(--c5);margin-bottom:4px}.ro-item strong{font-size:13px;color:var(--c8);font-weight:500}
+.ro-item>span{display:block;font-size:11px;color:var(--c5);margin-bottom:4px}.ro-item strong{font-size:13px;color:var(--c8);font-weight:500}
 .grade-picks{display:flex;flex-wrap:wrap;gap:8px}
-.grade-pick{border:1px solid var(--c2);background:var(--sf);padding:7px 10px;border-radius:4px;cursor:pointer;font:600 12px/1 var(--f);color:var(--c7)}
-.grade-pick:hover{border-color:var(--pr200);background:var(--pr50)}
-.grade-pick.on{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr100)}
+.grade-pick{border:1px solid var(--grade-border);background:var(--grade-bg);padding:7px 10px;border-radius:4px;cursor:pointer;font:600 12px/1 var(--f);color:var(--grade-fg)}
+.grade-pick:hover{border-color:var(--grade-fg)}
+.grade-pick.on{border-color:var(--grade-fg);box-shadow:0 0 0 2px var(--grade-border)}
+.type-picks{display:flex;flex-wrap:wrap;gap:8px}
+.fg .type-pick{display:inline-flex;align-items:center;gap:6px;margin:0;padding:8px 10px;border:1px solid var(--c2);border-radius:4px;cursor:pointer;color:var(--c7);line-height:1}
+.type-pick:has(input:checked){border-color:var(--pr);background:var(--pr50);color:var(--pr)}
+.type-pick:has(input:disabled){cursor:not-allowed;opacity:.45}
+.type-pick input{margin:0;accent-color:var(--pr)}
+.field-hint{margin-top:6px;font:400 12px/1.4 var(--f);color:var(--c5)}
+.attachment-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.attachment-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fg .attachment-btn{display:inline-flex;align-items:center;gap:5px;height:32px;margin:0;padding:0 10px;border:1px solid var(--c2);border-radius:var(--r1);background:var(--sf);color:var(--c6);cursor:pointer;font:500 12px/1 var(--f)}
+.attachment-btn:hover{border-color:var(--pr200);color:var(--pr);background:var(--pr50)}
+.attachment-btn svg,.attachment-remove svg{width:14px;height:14px}
+.attachment-name{max-width:min(320px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px/1.4 var(--f);color:var(--c5)}
+.attachment-remove{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:4px;background:transparent;color:var(--c5);cursor:pointer}
+.attachment-remove[hidden]{display:none}
+.attachment-remove:hover{background:var(--c1);color:var(--c8)}
+.attachment-input:focus-visible+.attachment-btn{outline:2px solid var(--pr);outline-offset:2px}
+.appeal-detail{margin-bottom:16px;padding:12px 0;border-top:1px solid var(--dv);border-bottom:1px solid var(--dv)}
+.appeal-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.appeal-detail-head h3{font:600 13px/1.3 var(--f);color:var(--c8)}
+.appeal-detail-time{font:400 11px/1.3 var(--f);color:var(--c5)}
+.appeal-detail-row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;margin-top:6px;font:400 12px/1.5 var(--f)}
+.appeal-detail-row>span{color:var(--c5)}
+.appeal-detail-row>div{color:var(--c7);white-space:pre-wrap;overflow-wrap:anywhere}
+.appeal-detail-items div+div{margin-top:4px}
+.appeal-file-entry{display:flex;align-items:center;gap:8px;min-width:0}
+.appeal-file-entry>span{min-width:0;overflow-wrap:anywhere}
+.appeal-file-download{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:0;border-radius:4px;background:transparent;color:var(--pr);cursor:pointer}
+.appeal-file-download:hover{background:var(--pr50)}
+.appeal-file-download:disabled{opacity:.5;cursor:wait}
+.appeal-file-download svg{width:15px;height:15px}
+.appeal-assessment-list{margin:0;padding-left:18px}
+.appeal-assessment-list li+li{margin-top:4px}
+.appeal-assessment-list li::marker,.appeal-assessment-list span{color:var(--c5)}
+.modify-fields-head{font:600 13px/1.3 var(--f);color:var(--c8);margin-bottom:12px}
 .mask{position:fixed;inset:0;background:rgba(24,24,27,.4);display:flex;align-items:center;justify-content:center;padding:24px;z-index:999}.modal{width:min(680px,100%);max-height:calc(100vh - 48px);overflow:auto;background:var(--sf);border-radius:12px;box-shadow:0 20px 55px rgba(0,0,0,.22)}.modal-head,.modal-foot{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--dv)}.modal-head h2{font-size:17px;color:var(--c9)}.modal-body{padding:20px}.modal-foot{justify-content:flex-end;border-top:1px solid var(--dv);border-bottom:0;gap:8px}.close{border:0;background:transparent;font-size:22px;color:var(--c5);cursor:pointer}.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 20px}.detail-grid dt{font-size:11px;color:var(--c5);margin-bottom:4px}.detail-grid dd{font-size:13px;color:var(--c8);font-weight:500}.result-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--dv)}.result-box{padding:12px;background:var(--c0);border:1px solid var(--c2);border-radius:var(--r2)}.result-box span{display:block;font-size:11px;color:var(--c5);margin-bottom:4px}.result-box strong{font-size:13px;color:var(--c9)}.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.checks label{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--c2);border-radius:var(--r1);font-size:12px;cursor:pointer}.checks input{accent-color:var(--pr)}.notice{margin-top:14px;padding:10px 12px;background:var(--pr50);color:var(--pr700);border-radius:var(--r1);font-size:12px}.notice.warn{background:var(--ac50);color:var(--ac700)}.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 16px;background:var(--c9);color:#fff;border-radius:var(--r1);font-size:12px;z-index:1000}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:700px){.detail-grid,.result-flow,.checks,.ro-grid,.grade-picks{grid-template-columns:1fr}.fl-search,.fl-search.activity{width:100%}}
 
@@ -111,6 +141,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div id="app"></div>
 <div id="overlay"></div><div id="toast"></div>
 <script src="navigation.js?v=20261010-logo"></script>
+<script src="shared/appeal-files.js"></script>
 <script>
 GHR_NAV.init('perf', '绩效结果');
 
@@ -155,10 +186,31 @@ for(var i=0;i<20;i++){
     empId:'EMP'+String(i+1).padStart(4,'0'),name:names[i],dept:depts[i],currentDept:org.currentDept,fullDept:org.fullDept,
     deptLevel2:org.deptLevel2,deptLevel3:org.deptLevel3,deptLevel4:org.deptLevel4,deptLevel5:org.deptLevel5,deptLevel6:org.deptLevel6,deptLevel7:org.deptLevel7,deptLevel8:org.deptLevel8,
     job:jobs[i],period:allPeriods[i],activity:allPeriods[i]+'-'+depts[i]+'考核',cycleType:'季度',rule:'七级绩效等级',personStatus:i===19?'离职':'在职',employment:['正式员工','劳务派遣','实习生'][i%3],region:region,level:['P7','P6','P6','P5','P5'][i%5],hireDate:(2020+i%5)+'-'+String(i%12+1).padStart(2,'0')+'-'+String(i%25+1).padStart(2,'0'),
-    score:scores[i],grade:grades[i],adjustedGrade:i===14?'符合预期-':grades[i],ratifyGrade:ratifyGrades[i],confirm:confirms[i],source:i===18?'报表导入':'活动更新',dataStatus:i===18?'活动管理员导入':'已完成',updated:'2026-08-'+String(10-i%7).padStart(2,'0')+' '+String(9+i%8).padStart(2,'0')+':'+String(i*7%60).padStart(2,'0'),modifyReason:'',modifyTime:'',modifyBy:''
+    score:scores[i],grade:grades[i],adjustedGrade:i===14?'符合预期-':grades[i],ratifyGrade:ratifyGrades[i],confirm:confirms[i],source:i===18?'报表导入':'活动更新',dataStatus:i===18?'活动管理员导入':'已完成',updated:'2026-08-'+String(10-i%7).padStart(2,'0')+' '+String(9+i%8).padStart(2,'0')+':'+String(i*7%60).padStart(2,'0'),modifyType:'',modifyReason:'',modifyAttachment:'',modifyAttachmentFile:null,modifyTime:'',modifyBy:'',
+    appeal:i===19?{items:[{module:'KPA',name:'社群运营工作完成情况'},{module:'KPI',name:'社群用户活跃率'}],reason:'我对本期“低于预期”的绩效等级有异议。部分已完成的社群运营工作未纳入考核评价，请复核目标完成记录和最终评级依据。',time:'2026-08-06 10:30',attachments:['Q2目标完成记录.pdf','社群运营数据截图.png'],demo:true}:null
   });
 }
 RESULT_DATA.sort(function(a,b){return b.period.localeCompare(a.period,'zh-CN')||a.empId.localeCompare(b.empId);});
+var APPEAL_STORAGE_PREFIX='hrone-perf-appeal:';
+function loadSubmittedAppeals(){
+  RESULT_DATA.forEach(function(d){
+    var saved;
+    try{saved=localStorage.getItem(APPEAL_STORAGE_PREFIX+d.empId+':'+d.period);}catch(err){return;}
+    if(!saved)return;
+    try{
+      var a=JSON.parse(saved);
+      if(!a||a.empId!==d.empId||a.period!==d.period||typeof a.reason!=='string'||!a.reason.trim())return;
+      d.confirm='已申诉';
+      d.appeal={
+        items:Array.isArray(a.items)?a.items.filter(function(item){return item&&typeof item.module==='string'&&typeof item.name==='string';}):[],
+        reason:a.reason,
+        time:typeof a.time==='string'?a.time:'',
+        attachments:Array.isArray(a.attachments)?a.attachments.filter(function(f){return typeof f==='string';}):[]
+      };
+    }catch(err){}
+  });
+}
+loadSubmittedAppeals();
 
 var DEPTS=['全部','产品部','技术部','市场部','设计部','运营部'];
 var CONFIRM_STATUSES=['全部状态','已确认','待确认','已申诉'];
@@ -169,6 +221,7 @@ var currentPage=1;
 var pageSize=10;
 var filterTimer;
 var selectedGrade='';
+var attachmentDraft=null;
 var editingIndex=-1;
 var modalReturn=null;
 var lastResultExport='';
@@ -266,7 +319,7 @@ function goPage(p){currentPage=p;render();}
 function resetFilters(){clearTimeout(filterTimer);filter={search:'',activity:'',cycle:'',dept:'',rule:'',dataStatus:'',status:''};currentPage=1;render();showToast('筛选条件已重置');}
 function showModal(title,body,foot){modalReturn=document.activeElement;document.getElementById('overlay').innerHTML='<div class="mask" onclick="if(event.target===this)closeModal()"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle">'+title+'</h2><button class="close" aria-label="关闭" onclick="closeModal()">×</button></div><div class="modal-body">'+body+'</div><div class="modal-foot">'+foot+'</div></section></div>';var closeBtn=document.querySelector('#overlay .close');if(closeBtn)closeBtn.focus();}
 function closeModal(){document.getElementById('overlay').innerHTML='';if(modalReturn&&typeof modalReturn.focus==='function'){try{modalReturn.focus();}catch(err){}}modalReturn=null;}
-var EXPORT_FIELDS=[{label:'姓名',key:'name'},{label:'工号',key:'empId'},{label:'当前部门',key:'currentDept'},{label:'全路径部门',key:'fullDept'},{label:'二级部门',key:'deptLevel2'},{label:'三级部门',key:'deptLevel3'},{label:'四级部门',key:'deptLevel4'},{label:'五级部门',key:'deptLevel5'},{label:'六级部门',key:'deptLevel6'},{label:'七级部门',key:'deptLevel7'},{label:'八级部门',key:'deptLevel8'},{label:'人员状态',key:'personStatus'},{label:'用工形式',key:'employment'},{label:'划分区域',key:'region'},{label:'岗位',key:'job'},{label:'职级',key:'level'},{label:'入职日期',key:'hireDate'},{label:'周期类型',key:'cycleType'},{label:'周期',key:'period'},{label:'绩效活动',key:'activity'},{label:'等级规则',key:'rule'},{label:'考核总分',key:'score'},{label:'初评等级',key:'adjustedGrade'},{label:'最终等级',key:'ratifyGrade'},{label:'确认状态',key:'confirm'},{label:'数据来源',key:'source'},{label:'更新时间',key:'updated'},{label:'修改原因',key:'modifyReason'},{label:'修改时间',key:'modifyTime'},{label:'修改人',key:'modifyBy'}];
+var EXPORT_FIELDS=[{label:'姓名',key:'name'},{label:'工号',key:'empId'},{label:'当前部门',key:'currentDept'},{label:'全路径部门',key:'fullDept'},{label:'二级部门',key:'deptLevel2'},{label:'三级部门',key:'deptLevel3'},{label:'四级部门',key:'deptLevel4'},{label:'五级部门',key:'deptLevel5'},{label:'六级部门',key:'deptLevel6'},{label:'七级部门',key:'deptLevel7'},{label:'八级部门',key:'deptLevel8'},{label:'人员状态',key:'personStatus'},{label:'用工形式',key:'employment'},{label:'划分区域',key:'region'},{label:'岗位',key:'job'},{label:'职级',key:'level'},{label:'入职日期',key:'hireDate'},{label:'周期类型',key:'cycleType'},{label:'周期',key:'period'},{label:'绩效活动',key:'activity'},{label:'等级规则',key:'rule'},{label:'考核总分',key:'score'},{label:'初评等级',key:'adjustedGrade'},{label:'最终等级',key:'ratifyGrade'},{label:'确认状态',key:'confirm'},{label:'数据来源',key:'source'},{label:'更新时间',key:'updated'},{label:'修改类型',key:'modifyType'},{label:'修改原因',key:'modifyReason'},{label:'附件',key:'modifyAttachment'},{label:'修改时间',key:'modifyTime'},{label:'修改人',key:'modifyBy'}];
 function handleExport(labels){
   var fields=EXPORT_FIELDS.filter(function(f){return !labels||labels.indexOf(f.label)>=0;});
   if(!fields.length)fields=EXPORT_FIELDS.slice();
@@ -323,20 +376,100 @@ function currentOperatorName(){
   var av=document.querySelector('header.hdr .av');
   return av?String(av.textContent||'').trim():'';
 }
+function renderAppealDetail(d){
+  if(d.confirm!=='已申诉')return '';
+  var a=d.appeal;
+  if(!a)return '<section class="appeal-detail" aria-labelledby="appealTitle"><div class="appeal-detail-head"><h3 id="appealTitle">员工申诉</h3></div><div class="appeal-detail-row"><span>申诉内容</span><div>暂无申诉记录</div></div></section>';
+  var itemRows=(a.items||[]).map(function(item){return '<li><span>'+esc(item.module)+' · </span>'+esc(item.name)+'</li>';}).join('');
+  var items=itemRows?'<ol class="appeal-assessment-list">'+itemRows+'</ol>':'未指定具体考核项';
+  var attachments=(a.attachments||[]).map(function(f,index){
+    return '<div class="appeal-file-entry"><span>'+esc(f)+'</span><button type="button" class="appeal-file-download" aria-label="下载附件：'+esc(f)+'" title="下载附件" data-emp-id="'+esc(d.empId)+'" data-period="'+esc(d.period)+'" data-index="'+index+'" onclick="downloadAppealAttachment(this)">'+I.download+'</button></div>';
+  }).join('')||'无';
+  return '<section class="appeal-detail" aria-labelledby="appealTitle">'+
+    '<div class="appeal-detail-head"><h3 id="appealTitle">员工申诉</h3><span class="appeal-detail-time">提交时间：'+esc(a.time||'—')+'</span></div>'+
+    '<div class="appeal-detail-row"><span>考核项</span><div class="appeal-detail-items">'+items+'</div></div>'+
+    '<div class="appeal-detail-row"><span>申诉内容</span><div>'+esc(a.reason||'—')+'</div></div>'+
+    '<div class="appeal-detail-row"><span>附件</span><div class="appeal-detail-items">'+attachments+'</div></div></section>';
+}
+function demoPdfAttachment(){
+  var stream='BT /F1 18 Tf 50 760 Td (HRONE Q2 Performance) Tj 0 -34 Td /F1 12 Tf (Demo target completion record) Tj 0 -24 Td (Employee: Shen Yun - EMP0020) Tj 0 -24 Td (Prototype sample attachment) Tj ET';
+  var objects=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'
+  ];
+  var pdf='%PDF-1.4\n';
+  var offsets=[0];
+  objects.forEach(function(object,index){offsets.push(pdf.length);pdf+=(index+1)+' 0 obj\n'+object+'\nendobj\n';});
+  var xref=pdf.length;
+  pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+  offsets.slice(1).forEach(function(offset){pdf+=String(offset).padStart(10,'0')+' 00000 n \n';});
+  pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  return new Blob([pdf],{type:'application/pdf'});
+}
+function demoImageAttachment(){
+  return new Promise(function(resolve,reject){
+    var canvas=document.createElement('canvas');
+    canvas.width=800;canvas.height=460;
+    var ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,800,460);
+    ctx.fillStyle='#2563eb';ctx.fillRect(0,0,800,12);
+    ctx.fillStyle='#18181b';ctx.font='600 25px sans-serif';ctx.fillText('社群运营数据（原型示例）',42,70);
+    ctx.fillStyle='#71717a';ctx.font='15px sans-serif';ctx.fillText('2026 Q2 · 社群用户活跃趋势',42,104);
+    var values=[118,154,143,188,206,238];
+    values.forEach(function(value,index){
+      var x=62+index*118;
+      ctx.fillStyle='#e4e4e7';ctx.fillRect(x,165,72,220);
+      ctx.fillStyle='#2563eb';ctx.fillRect(x,385-value,72,value);
+      ctx.fillStyle='#52525b';ctx.font='14px sans-serif';ctx.fillText((index+1)+'月',x+23,415);
+    });
+    canvas.toBlob(function(blob){blob?resolve(blob):reject(new Error('Image creation failed'));},'image/png');
+  });
+}
+function downloadAppealAttachment(button){
+  var empId=button.dataset.empId,period=button.dataset.period,index=Number(button.dataset.index);
+  var d=RESULT_DATA.find(function(row){return row.empId===empId&&row.period===period;});
+  if(!d||!d.appeal||!d.appeal.attachments[index])return;
+  button.disabled=true;
+  var fileRequest=d.appeal.demo?Promise.resolve(index===0?demoPdfAttachment():demoImageAttachment()):HRONE_APPEAL_FILES.get(empId,period,index);
+  fileRequest.then(function(file){
+    if(file)return file;
+    throw new Error('Attachment file is unavailable');
+  }).then(function(blob){
+    var url=URL.createObjectURL(blob);
+    var link=document.createElement('a');
+    link.href=url;link.download=d.appeal.attachments[index];
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+  }).catch(function(){showToast('附件文件不可用');}).then(function(){button.disabled=false;});
+}
 function openModify(idx){
+  loadSubmittedAppeals();
   var d=RESULT_DATA[idx];
   if(!d||!hasResultGrade(d))return;
   editingIndex=idx;
   selectedGrade='';
-  var picks=listGradeOptions().map(function(g){
-    return '<button type="button" class="grade-pick" onclick="pickGrade(this.textContent)">'+esc(g)+'</button>';
+  attachmentDraft=d.modifyAttachmentFile||null;
+  var picks=listGradeOptions().filter(function(g){return g!==d.ratifyGrade;}).map(function(g){
+    return '<button type="button" class="grade-pick '+gradeClass(g)+'" onclick="pickGrade(this.textContent)">'+esc(g)+'</button>';
   }).join('');
   var body='<div class="ro-grid">'+
     '<div class="ro-item"><span>员工</span><strong>'+esc(d.name)+' · '+esc(d.empId)+'</strong></div>'+
     '<div class="ro-item"><span>原等级</span><strong><span class="grade-tag '+gradeClass(d.ratifyGrade)+'">'+esc(d.ratifyGrade)+'</span></strong></div>'+
     '</div>'+
+    renderAppealDetail(d)+
+    (d.confirm==='已申诉'?'<div class="modify-fields-head">修改结果</div>':'')+
     '<div class="fg"><label><span class="req">*</span>修改后等级</label><div class="grade-picks" id="gradePicks">'+picks+'</div><div class="field-err" id="gradeErr">请选择修改后等级</div></div>'+
-    '<div class="fg"><label for="modifyNote"><span class="req">*</span>修改原因</label><textarea class="inp" id="modifyNote" maxlength="200" placeholder="请填写修改原因" oninput="clearNoteErr()"></textarea><div class="field-err" id="noteErr">请填写修改原因</div></div>';
+    '<div class="fg"><label id="modifyTypeLabel"><span class="req">*</span>修改类型</label><div class="type-picks" id="modifyTypes" role="radiogroup" aria-labelledby="modifyTypeLabel">'+
+      '<label class="type-pick"><input type="radio" name="modifyType" value="申诉调整" onchange="clearTypeErr()"'+(d.confirm==='已申诉'?'':' disabled')+'>申诉调整</label>'+
+      '<label class="type-pick"><input type="radio" name="modifyType" value="勘误调整" onchange="clearTypeErr()">勘误调整</label></div>'+
+      '<div class="field-hint">申诉调整仅适用于已申诉的员工</div><div class="field-err" id="typeErr">请选择修改类型</div></div>'+
+    '<div class="fg"><label for="modifyNote"><span class="req">*</span>修改原因</label><textarea class="inp" id="modifyNote" maxlength="200" placeholder="请填写修改原因" oninput="clearNoteErr()"></textarea><div class="field-err" id="noteErr">请填写修改原因</div></div>'+
+    '<div class="fg"><label for="modifyAttachment">附件</label><div class="attachment-row"><input class="attachment-input" type="file" id="modifyAttachment" onchange="updateAttachment(this)">'+
+      '<label for="modifyAttachment" class="attachment-btn">'+I.upload+'选择附件</label><span class="attachment-name" id="attachmentName">'+(attachmentDraft?esc(attachmentDraft.name):'未选择附件')+'</span>'+
+      '<button type="button" class="attachment-remove" id="attachmentRemove" aria-label="移除附件" title="移除附件" onclick="removeAttachment()"'+(attachmentDraft?'':' hidden')+'>'+I.x+'</button></div></div>';
   showModal('修改绩效结果',body,'<button class="btn btn-s" onclick="closeModal()">取消</button><button class="btn btn-p" onclick="saveModify()">确定</button>');
 }
 function pickGrade(g){
@@ -346,40 +479,71 @@ function pickGrade(g){
   var err=document.getElementById('gradeErr');
   if(err)err.classList.remove('on');
 }
+function clearTypeErr(){
+  var err=document.getElementById('typeErr');
+  if(err)err.classList.remove('on');
+}
 function clearNoteErr(){
   var noteEl=document.getElementById('modifyNote');
   var noteErr=document.getElementById('noteErr');
   if(noteEl)noteEl.classList.remove('err');
   if(noteErr)noteErr.classList.remove('on');
 }
+function updateAttachment(input){
+  attachmentDraft=input.files&&input.files[0]||null;
+  var name=document.getElementById('attachmentName');
+  var remove=document.getElementById('attachmentRemove');
+  if(name)name.textContent=attachmentDraft?attachmentDraft.name:'未选择附件';
+  if(remove)remove.hidden=!attachmentDraft;
+}
+function removeAttachment(){
+  attachmentDraft=null;
+  var input=document.getElementById('modifyAttachment');
+  if(input)input.value='';
+  var name=document.getElementById('attachmentName');
+  var remove=document.getElementById('attachmentRemove');
+  if(name)name.textContent='未选择附件';
+  if(remove)remove.hidden=true;
+}
 function saveModify(){
   var d=RESULT_DATA[editingIndex];
   var noteEl=document.getElementById('modifyNote');
   if(!d||!noteEl)return;
   var note=(noteEl.value||'').trim();
+  var typeEl=document.querySelector('input[name="modifyType"]:checked');
+  var modifyType=typeEl?typeEl.value:'';
+  var typeMsg=!modifyType?'请选择修改类型':modifyType==='申诉调整'&&d.confirm!=='已申诉'?'该员工未发起绩效申诉，不能使用申诉调整':'';
   var gradeMsg='';
   if(!selectedGrade)gradeMsg='请选择修改后等级';
   else if(selectedGrade===d.ratifyGrade)gradeMsg='修改后等级不能和原等级相同';
   var gradeErr=document.getElementById('gradeErr');
+  var typeErr=document.getElementById('typeErr');
   var noteErr=document.getElementById('noteErr');
   if(gradeErr){
     gradeErr.textContent=gradeMsg||'请选择修改后等级';
     gradeErr.classList.toggle('on',!!gradeMsg);
   }
+  if(typeErr){typeErr.textContent=typeMsg||'请选择修改类型';typeErr.classList.toggle('on',!!typeMsg);}
   var noteOk=!!note;
   if(noteErr)noteErr.classList.toggle('on',!noteOk);
   noteEl.classList.toggle('err',!noteOk);
-  if(gradeMsg||!noteOk){
+  if(gradeMsg||typeMsg||!noteOk){
     if(gradeMsg){
       var box=document.getElementById('gradePicks');
       var pick=box&&box.querySelector('.grade-pick.on');
       if(pick)pick.focus();
       else if(box){box.tabIndex=-1;box.focus();}
+    }else if(typeMsg){
+      var typeBox=document.getElementById('modifyTypes');
+      if(typeBox){typeBox.tabIndex=-1;typeBox.focus();}
     }else noteEl.focus();
     return;
   }
   d.ratifyGrade=selectedGrade;
+  d.modifyType=modifyType;
   d.modifyReason=note;
+  d.modifyAttachmentFile=attachmentDraft;
+  d.modifyAttachment=attachmentDraft?attachmentDraft.name:'';
   d.modifyTime=nowStamp();
   d.modifyBy=currentOperatorName();
   d.source='人工修改';
