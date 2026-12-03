@@ -1,0 +1,985 @@
+(function () {
+  'use strict';
+
+  const page = document.body.dataset.page;
+  const app = document.querySelector('.mp-app');
+  const content = document.getElementById('mp-content');
+  const footer = document.getElementById('mp-footer');
+  const personDrawer = document.getElementById('mp-person-drawer');
+  const mask = document.getElementById('mp-mask');
+  const toast = document.getElementById('mp-toast');
+  const englishGoalPreview = page === 'goal' && new URLSearchParams(location.search).get('lang') === 'en';
+  const languageToggle = app.querySelector('[data-language-toggle]');
+  if (languageToggle) {
+    const label = englishGoalPreview ? 'Switch to Chinese' : '切换到英文';
+    languageToggle.textContent = englishGoalPreview ? '中文' : 'EN';
+    languageToggle.setAttribute('aria-label', label);
+    languageToggle.title = label;
+  }
+  function goalText(zh, en) { return englishGoalPreview ? en : zh; }
+  const employee = { id: 'self', name: '张明', dept: '产品部', title: '高级产品经理', cycle: '2026年Q2' };
+  const grades = ['超出预期', '符合预期+', '符合预期', '符合预期-', '低于预期'];
+  const goals = [
+    { id: 'g1', module: 'KPI', name: '资源利用率（通用）', type: 'quant', weight: 5, unit: '%', challenge: 110, target: 105, baseline: 100, ruleFormula: 'IF(实际>=挑战,120,IF(实际>=目标,100,IF(实际>=保底,80,0)))', desc: '人员实际工作量饱和情况', actual: '108', result: '100', selfGrade: '符合预期+', indirectGrade: '符合预期+', directGrade: '符合预期+' },
+    { id: 'g2', module: 'KPI', name: 'HRAS UAT用户验收首次通过率', type: 'quant', weight: 10, unit: '%', challenge: 100, target: 98, baseline: 95, ruleFormula: 'IF(实际>=挑战,120,IF(实际>=目标,100,IF(实际>=保底,80,0)))', desc: '需求首次业务验收通过的概率', actual: '97', result: '80', selfGrade: '符合预期', indirectGrade: '符合预期', directGrade: '符合预期' },
+    { id: 'g3', module: 'KPI', name: 'HRAS需求评审及时率', type: 'quant', weight: 15, unit: '%', challenge: 100, target: 98, baseline: 95, ruleFormula: 'IF(实际>=挑战,120,IF(实际>=目标,100,IF(实际>=保底,80,0)))', desc: '迭代版本评审的及时性情况', actual: '96', result: '80', selfGrade: '符合预期', indirectGrade: '符合预期', directGrade: '符合预期' },
+    { id: 'g4', module: 'KPA', name: 'HRAS产品管理规范', type: 'qual', weight: 10, desc: '1、需求管理流程遵从规范（受理-澄清-方案-业务内审-技术评审-研发交付-产品验收-用户验收）\n2、产品需求规范（需求池需求管理、文档规范）\n3、迭代火车管理规范\n4、周会/月会前事项准时完成更新', std2: '完成部分规范制定', std3: '4项规范全部符合，遵从度≥95%', std4: '超预期完成，并形成最佳实践', completion: '4项规范全部符合', selfGrade: '符合预期+', indirectGrade: '符合预期+', directGrade: '符合预期+' },
+    { id: 'g5', module: 'KPA', name: '【产品设计】日常滚动需求响应', type: 'qual', weight: 10, desc: '根据业务日会需求优先级，滚动响应日常需求，输出产品解决方案，计划事项如下：\n05/18 已完成GOFO6月双周上半月迭代需求评审：费控系统对接需求、签字报表支持按薪酬制度区分\n06/12 完成GOFO6月双周上半月迭代需求验收', std2: '完成部分迭代需求响应', std3: '按时完成全部GOFO迭代需求响应', std4: '主动识别并解决关联问题', completion: '按时完成GOFO迭代', selfGrade: '符合预期+', indirectGrade: '符合预期+', directGrade: '符合预期+' },
+    { id: 'g6', module: 'KPA', name: '【产品设计】HR ONE 绩效重构事项推进', type: 'qual', weight: 25, desc: '计划事项：\n06-10 输出AI+绩效核心用户页面原型，给新哥、蔡老师汇报整体内容，并确认后续版本页面落地方式\n06-19 完成绩效版本4（考核活动管理）需求内审\n06-24 完成绩效版本4（考核活动管理）需求评审', std2: '完成部分里程碑节点', std3: '3个里程碑节点按时交付', std4: '提前交付并通过评审', completion: '3个里程碑按时交付', selfGrade: '符合预期+', indirectGrade: '符合预期+', directGrade: '符合预期+' },
+    { id: 'g7', module: 'KPA', name: '【应用探索】AI应用项目探索与落地推广', type: 'qual', weight: 25, desc: '06-05 输出ASSC采购侧AI项目管理应用1.0版本（登录、项目管理、节点管理），进行测试试用阶段\n06-12 对接LBU AI 应用场景需求，启动第一个试点应用落地\n06-26 完成ASSC采购侧AI项目管理应用1.1版本（私聊/群聊场景的对话式更新项目、节点进度）', std2: '完成部分版本迭代', std3: '3个版本迭代按时发布', std4: '发布并获得业务正向反馈', completion: '3个版本按时发布', selfGrade: '符合预期+', indirectGrade: '符合预期+', directGrade: '符合预期+' }
+  ];
+  const relatedPeople = [
+    { id: 'supervisor', group: '上级目标', name: '刘敏', dept: '产品中心', title: '产品副总裁', goals: [
+      { id: 'supervisor-kpi', module: 'KPI', name: '产品线项目交付达成率', type: 'quant', weight: 40, unit: '%', challenge: 100, target: 95, baseline: 90 },
+      { id: 'supervisor-kpa', module: 'KPA', name: '产品战略规划与关键项目推进', type: 'qual', weight: 60, desc: '完成季度产品规划，并推动关键项目按计划落地。' }
+    ] },
+    { id: 'subordinate-1', group: '下属目标', name: '李华', dept: '产品部', title: '产品经理', goals: [
+      { id: 'subordinate-1-kpi', module: 'KPI', name: '产品迭代按期交付率', type: 'quant', weight: 40, unit: '%', challenge: 100, target: 95, baseline: 90 },
+      { id: 'subordinate-1-kpa', module: 'KPA', name: '核心流程体验优化', type: 'qual', weight: 60, desc: '完成核心流程体验问题梳理、方案设计和上线验证。' }
+    ] },
+    { id: 'subordinate-2', group: '下属目标', name: '周杰', dept: '研发部', title: '高级工程师', goals: [
+      { id: 'subordinate-2-kpi', module: 'KPI', name: '需求交付及时率', type: 'quant', weight: 60, unit: '%', challenge: 100, target: 95, baseline: 90 },
+      { id: 'subordinate-2-kpa', module: 'KPA', name: '交付质量改进专项', type: 'qual', weight: 40, desc: '完成关键缺陷复盘，落实质量改进措施。' }
+    ] }
+  ];
+  const defaultRule = 'IF(实际>=挑战,120,IF(实际>=目标,100,IF(实际>=保底,80,0)))';
+  const indicatorLibrary = [
+    { id: 'kpi1', name: '资源利用率（通用）', module: 'KPI', type: 'quant', nature: '正向', category: '效率', categoryId: 'efficiency', unit: '%', target: 100, challenge: 120, baseline: 80, desc: '人员的实际工作量饱和情况，数据来源：Devops' },
+    { id: 'kpi2', name: 'HRASUAT用户验收首次通过率(产品)', module: 'KPI', type: 'quant', nature: '正向', category: '质量', categoryId: 'quality', unit: '%', target: 100, challenge: 120, baseline: 80, desc: '需求首次业务验收通过的概率' },
+    { id: 'kpi3', name: 'HRAS需求评审及时率(产品)', module: 'KPI', type: 'quant', nature: '正向', category: '效率', categoryId: 'efficiency', unit: '%', target: 100, challenge: 120, baseline: 80, desc: '迭代版本评审的及时性情况' },
+    { id: 'kpi4', name: '项目按时交付率', module: 'KPI', type: 'quant', nature: '正向', category: '效率', categoryId: 'efficiency', unit: '%', target: 100, challenge: 120, baseline: 80, desc: '衡量项目按时交付情况' },
+    { id: 'kpi5', name: '客户满意度评分', module: 'KPI', type: 'quant', nature: '正向', category: '质量', categoryId: 'quality', unit: '分', target: 100, challenge: 120, baseline: 80, desc: '衡量客户满意度指标' },
+    { id: 'kpi6', name: '产品迭代完成率', module: 'KPI', type: 'quant', nature: '正向', category: '效率', categoryId: 'efficiency', unit: '%', target: 100, challenge: 120, baseline: 80, desc: '衡量产品迭代计划完成率' },
+    { id: 'kpi7', name: '代码缺陷密度', module: 'KPI', type: 'quant', nature: '负向', category: '质量', categoryId: 'quality', unit: '个/千行', target: 100, challenge: 120, baseline: 80, desc: '每千行代码的缺陷数量，越低越好' },
+    { id: 'kpi8', name: '运营成本节约率', module: 'KPI', type: 'quant', nature: '正向', category: '成本', categoryId: 'cost', unit: '%', target: 100, challenge: 120, baseline: 80, desc: '实际成本相对预算的节约比例' },
+    { id: 'kpi9', name: '产品管理规范', module: 'KPA', type: 'qual', nature: '正向', category: '协作', categoryId: 'collaboration', unit: '-', desc: '需求管理流程规范性和文档完整性' },
+    { id: 'kpi10', name: '创新方案提交数', module: 'KPI', type: 'quant', nature: '正向', category: '创新', categoryId: 'innovation', unit: '个', target: 100, challenge: 120, baseline: 80, desc: '期内提交的创新方案或改进建议数量' },
+    { id: 'kpi11', name: '跨部门协作评分', module: 'KPA', type: 'qual', nature: '正向', category: '协作', categoryId: 'collaboration', unit: '分', desc: '由协作部门对协作响应速度和质量的综合评价' }
+  ];
+  const indicatorCategoryTree = [
+    { id: 'finance', name: '财务指标', children: [{ id: 'cost', name: '成本类' }] },
+    { id: 'process', name: '内部流程', children: [
+      { id: 'efficiency', name: '效率指标' },
+      { id: 'quality', name: '质量指标' },
+      { id: 'collaboration', name: '协作指标' }
+    ] },
+    { id: 'growth', name: '学习成长', children: [{ id: 'innovation', name: '创新能力' }] }
+  ];
+  const historyGoals = {
+    '2026年5月': goals.map(function (goal) { return Object.assign({}, goal); }),
+    '2026年4月': goals.map(function (goal) { return Object.assign({}, goal, { desc: goal.type === 'qual' ? '按计划完成' + goal.name + '的目标要求' : goal.desc }); }),
+    '2026年3月': goals.map(function (goal) { return Object.assign({}, goal, { desc: goal.type === 'qual' ? goal.name + '的阶段性完成要求' : goal.desc }); })
+  };
+  const historyPeriods = Array.from({ length: 12 }, function (_, index) {
+    const date = new Date(2026, 4 - index, 1);
+    return date.getFullYear() + '年' + (date.getMonth() + 1) + '月';
+  });
+  const historyYears = Array.from(new Set(historyPeriods.map(function (period) { return period.slice(0, 4); })));
+  const goalPeriodData = {
+    '2026-Q1': {
+      self: [
+        { id: 'archive-2026q1-kpi', module: 'KPI', name: '需求评审按期完成率', type: 'quant', weight: 40, unit: '%', challenge: 100, target: 95, baseline: 90 },
+        { id: 'archive-2026q1-kpa', module: 'KPA', name: '绩效方案设计与评审', type: 'qual', weight: 60, desc: '完成季度绩效方案设计与业务评审。' }
+      ],
+      supervisor: [{ id: 'archive-2026q1-supervisor', module: 'KPA', name: '产品线季度规划落地', type: 'qual', weight: 100, desc: '推动季度产品规划与重点项目落地。' }],
+      'subordinate-1': [{ id: 'archive-2026q1-sub1', module: 'KPI', name: '迭代交付及时率', type: 'quant', weight: 100, unit: '%', challenge: 100, target: 95, baseline: 90 }],
+      'subordinate-2': [{ id: 'archive-2026q1-sub2', module: 'KPA', name: '关键模块稳定性改进', type: 'qual', weight: 100, desc: '完成关键模块缺陷复盘和稳定性改进。' }]
+    },
+    '2025-Q4': {
+      self: [
+        { id: 'archive-2025q4-kpi', module: 'KPI', name: '产品需求按期交付率', type: 'quant', weight: 50, unit: '%', challenge: 100, target: 95, baseline: 90 },
+        { id: 'archive-2025q4-kpa', module: 'KPA', name: '年度产品体验优化', type: 'qual', weight: 50, desc: '完成年度重点流程体验优化与效果复盘。' }
+      ],
+      supervisor: [{ id: 'archive-2025q4-supervisor', module: 'KPA', name: '年度产品战略复盘', type: 'qual', weight: 100, desc: '完成产品战略复盘及下年度规划。' }],
+      'subordinate-1': [{ id: 'archive-2025q4-sub1', module: 'KPI', name: '需求验收通过率', type: 'quant', weight: 100, unit: '%', challenge: 100, target: 95, baseline: 90 }],
+      'subordinate-2': [{ id: 'archive-2025q4-sub2', module: 'KPA', name: '交付质量专项改进', type: 'qual', weight: 100, desc: '完成年度质量改进专项。' }]
+    },
+    '2024-Q4': {
+      self: [{ id: 'archive-2024q4-self', module: 'KPA', name: '年度产品规划复盘', type: 'qual', weight: 100, desc: '完成年度产品规划执行情况复盘。' }]
+    }
+  };
+  const goalYears = ['2026', '2025', '2024'];
+  const goalQuarters = ['Q4', 'Q3', 'Q2', 'Q1'];
+  if (englishGoalPreview) {
+    document.documentElement.lang = 'en';
+    document.title = 'HR ONE · My Goals';
+    app.querySelector('.mp-nav h1').textContent = 'My Goals';
+    app.querySelector('.mp-nav a').setAttribute('aria-label', 'Back');
+    const people = {
+      self: { name: 'Alex Chen', dept: 'Product Experience', title: 'Senior Product Manager' },
+      supervisor: { name: 'Morgan Lee', dept: 'Product & Design', title: 'VP of Product' },
+      'subordinate-1': { name: 'Jamie Wu', dept: 'Product Experience', title: 'Product Manager' },
+      'subordinate-2': { name: 'Taylor Zhou', dept: 'Engineering Platforms', title: 'Senior Software Engineer' }
+    };
+    Object.assign(employee, people.self);
+    relatedPeople.forEach(function (person) { Object.assign(person, people[person.id]); });
+    const goalCopy = {
+      g1: { name: 'Resource Utilization Across Product Teams', desc: 'Share of available team capacity assigned to planned work.' },
+      g2: { name: 'First-Pass User Acceptance Rate for HRAS Releases', desc: 'Percentage of requirements accepted by business users on the first review.' },
+      g3: { name: 'On-Time HRAS Requirements Review Rate', desc: 'Percentage of product requirements reviewed by the agreed milestone.' },
+      g4: { name: 'HRAS Product Governance Standards', desc: 'Define and publish the requirements management workflow.\nMaintain product documentation and release planning standards.\nKeep weekly and monthly review materials current.' },
+      g5: { name: 'Rolling Response to Business Requirements', desc: 'Review incoming requests with business partners and deliver product solutions for the highest-priority needs.\nComplete the planned GOFO release review and acceptance milestones.' },
+      g6: { name: 'HR ONE Performance Redesign Milestone Delivery', desc: 'Deliver the employee-facing prototype, complete the activity management review, and secure approval for the next implementation phase.' },
+      g7: { name: 'AI Application Pilot Delivery and Rollout', desc: 'Launch the procurement AI project pilot, validate the first business scenario, and release an updated conversational project tracking experience.' },
+      'supervisor-kpi': { name: 'Product Portfolio Delivery Rate' },
+      'supervisor-kpa': { name: 'Product Strategy and Key Initiative Execution', desc: 'Set the quarterly product direction and advance priority initiatives.' },
+      'subordinate-1-kpi': { name: 'On-Time Product Release Rate' },
+      'subordinate-1-kpa': { name: 'Core Workflow Experience Improvements', desc: 'Identify, design, and validate improvements to key workflows.' },
+      'subordinate-2-kpi': { name: 'On-Time Engineering Delivery Rate' },
+      'subordinate-2-kpa': { name: 'Delivery Quality Improvement Program', desc: 'Review recurring defects and implement quality improvements.' },
+      'archive-2026q1-kpi': { name: 'On-Time Requirements Review Rate' },
+      'archive-2026q1-kpa': { name: 'Performance Plan Design and Review', desc: 'Complete plan design and business review for the quarter.' },
+      'archive-2026q1-supervisor': { name: 'Quarterly Product Roadmap Delivery', desc: 'Advance the roadmap and priority projects.' },
+      'archive-2026q1-sub1': { name: 'On-Time Release Delivery Rate' },
+      'archive-2026q1-sub2': { name: 'Core Platform Stability Improvements', desc: 'Resolve critical issues and improve platform stability.' },
+      'archive-2025q4-kpi': { name: 'On-Time Product Requirements Delivery Rate' },
+      'archive-2025q4-kpa': { name: 'Annual Product Experience Improvements', desc: 'Review and improve critical product workflows.' },
+      'archive-2025q4-supervisor': { name: 'Annual Product Strategy Review', desc: 'Review the annual strategy and plan next year’s priorities.' },
+      'archive-2025q4-sub1': { name: 'Requirements Acceptance Rate' },
+      'archive-2025q4-sub2': { name: 'Engineering Quality Improvement', desc: 'Complete the annual quality improvement program.' },
+      'archive-2024q4-self': { name: 'Annual Product Planning Review', desc: 'Review the execution of the annual product plan.' }
+    };
+    function localizeGoal(goal) { if (goalCopy[goal.id]) Object.assign(goal, goalCopy[goal.id]); }
+    goals.forEach(localizeGoal);
+    relatedPeople.forEach(function (person) { person.goals.forEach(localizeGoal); });
+    Object.values(goalPeriodData).forEach(function (period) { Object.values(period).forEach(function (items) { items.forEach(localizeGoal); }); });
+    Object.values(historyGoals).forEach(function (items) { items.forEach(localizeGoal); });
+    const categories = { cost: 'Cost', efficiency: 'Efficiency', quality: 'Quality', collaboration: 'Collaboration', innovation: 'Innovation' };
+    const libraryNames = {
+      kpi1: 'Resource Utilization Across Product Teams',
+      kpi2: 'First-Pass User Acceptance Rate',
+      kpi3: 'On-Time Requirements Review Rate',
+      kpi4: 'On-Time Project Delivery Rate',
+      kpi5: 'Customer Satisfaction Score',
+      kpi6: 'Product Iteration Completion Rate',
+      kpi7: 'Code Defect Density',
+      kpi8: 'Operating Cost Savings Rate',
+      kpi9: 'Product Governance Standards',
+      kpi10: 'Innovation Proposals Submitted',
+      kpi11: 'Cross-Functional Collaboration Score'
+    };
+    indicatorLibrary.forEach(function (item) {
+      item.name = libraryNames[item.id];
+      item.category = categories[item.categoryId];
+      item.desc = 'Measure ' + item.name.toLowerCase() + ' during the selected performance period.';
+      if (item.unit === '分') item.unit = 'pts';
+      if (item.unit === '个') item.unit = 'items';
+      if (item.unit === '个/千行') item.unit = '/KLOC';
+    });
+    const categoryNames = { finance: 'Financial', process: 'Internal Processes', growth: 'Learning & Growth', cost: 'Cost', efficiency: 'Efficiency', quality: 'Quality', collaboration: 'Collaboration', innovation: 'Innovation' };
+    indicatorCategoryTree.forEach(function (parent) {
+      parent.name = categoryNames[parent.id];
+      parent.children.forEach(function (child) { child.name = categoryNames[child.id]; });
+    });
+  }
+  const storageKey = 'hrone-perf-mobile-' + page + (englishGoalPreview ? '-en' : '');
+  const state = {
+    draft: readStorage(storageKey + '-draft') || {},
+    approvalMode: new URLSearchParams(location.search).get('role') === 'indirect' ? 'indirect' : 'direct',
+    scoreMode: new URLSearchParams(location.search).get('role') === 'direct' ? 'direct' : 'indirect',
+    finished: page === 'goal' && !!(readStorage(storageKey + '-draft') || {})._finished,
+    personId: 'self',
+    goalYear: '2026',
+    goalQuarter: 'Q2',
+    peopleOpen: false,
+    finishedModes: { indirect: false, direct: false },
+    result: readStorage(storageKey + '-result'),
+    files: []
+  };
+  const picker = { kind: '', module: '', search: '', categoryParent: 'all', categoryChild: 'all', nature: '全部', librarySelected: new Set(), period: '2026年5月', historySelected: new Set() };
+  if (page === 'goal') {
+    (state.draft._added || []).forEach(function (goal) { goals.push(goal); });
+    const deleted = state.draft._deleted || [];
+    for (let index = goals.length - 1; index >= 0; index--) {
+      if (deleted.includes(goals[index].id)) goals.splice(index, 1);
+    }
+  }
+  let toastTimer;
+  let goalSaveTimer;
+
+  function readStorage(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; }
+  }
+  function saveDraft() {
+    if (page === 'goal') {
+      clearTimeout(goalSaveTimer);
+      state.saving = isEditableGoalView();
+      updateGoalSubmitButton();
+    }
+    try { localStorage.setItem(storageKey + '-draft', JSON.stringify(state.draft)); } catch (_) { /* Browser storage may be disabled. */ }
+    if (page === 'goal' && state.saving) {
+      goalSaveTimer = setTimeout(function () {
+        state.saving = false;
+        updateGoalSubmitButton();
+      }, 650);
+    }
+  }
+  function updateGoalSubmitButton() {
+    const button = footer.querySelector('[data-action="submit-goal"]');
+    if (!button) return;
+    button.textContent = state.saving ? goalText('自动保存中...', 'Saving...') : goalText('提交', 'Submit');
+    button.disabled = !!state.saving;
+    button.setAttribute('aria-busy', String(!!state.saving));
+  }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+    });
+  }
+  function goalValue(goal, key) {
+    return state.draft[goal.id] && state.draft[goal.id][key] !== undefined ? state.draft[goal.id][key] : goal[key];
+  }
+  function isOwnGoalView() { return state.personId === 'self'; }
+  function goalPeriodKey() { return state.goalYear + '-' + state.goalQuarter; }
+  function goalPeriodLabel() { return englishGoalPreview ? state.goalQuarter + ' ' + state.goalYear : state.goalYear + '年' + state.goalQuarter; }
+  function goalCountText(count) { return englishGoalPreview ? count + ' ' + (count === 1 ? 'goal' : 'goals') : count + '个目标'; }
+  function historyMonthLabel(period) {
+    const month = Number(period.match(/年(\d+)月$/)[1]);
+    return englishGoalPreview ? new Intl.DateTimeFormat('en-US', { month: 'short' }).format(new Date(2026, month - 1, 1)) : month + '月';
+  }
+  function isCurrentGoalPeriod() { return goalPeriodKey() === '2026-Q2'; }
+  function isEditableGoalView() { return isOwnGoalView() && isCurrentGoalPeriod() && !state.finished; }
+  function goalStatusFor(personId) { return personId === 'self' && isCurrentGoalPeriod() ? goalText('制定中', 'In progress') : goalText('已生效', 'Active'); }
+  function goalPerson() { return relatedPeople.find(function (person) { return person.id === state.personId; }) || employee; }
+  function goalViewGoals() {
+    if (isCurrentGoalPeriod()) return isOwnGoalView() ? goals : goalPerson().goals;
+    const period = goalPeriodData[goalPeriodKey()] || {};
+    return period[state.personId] || [];
+  }
+  function quantitativeStandard(goal) {
+    const unit = goal.unit || '';
+    if (englishGoalPreview) return 'At or above stretch target ' + goalValue(goal, 'challenge') + unit + ': 120 pts\nAt or above target ' + goalValue(goal, 'target') + unit + ': 100 pts\nAt or above minimum ' + goalValue(goal, 'baseline') + unit + ': 80 pts\nBelow minimum: 0 pts';
+    return '达到挑战值 ' + goalValue(goal, 'challenge') + unit + '：120 分\n达到目标值 ' + goalValue(goal, 'target') + unit + '：100 分\n达到保底值 ' + goalValue(goal, 'baseline') + unit + '：80 分\n低于保底值：0 分';
+  }
+  function status(text, tone) {
+    return '<span class="mp-state' + (tone ? ' is-' + tone : '') + '">' + esc(text) + '</span>';
+  }
+  function intro(statusText, tone) {
+    return '<div class="mp-intro"><div class="mp-intro__top"><div class="mp-avatar" aria-hidden="true">张</div><div class="mp-intro__person"><div class="mp-intro__name">' + employee.name + '</div><div class="mp-intro__meta">' + employee.dept + ' · ' + employee.title + '</div></div>' + status(statusText, tone) + '</div><div class="mp-cycle">考核周期 · ' + employee.cycle + '</div></div>';
+  }
+  function goalOverview() {
+    const person = goalPerson();
+    const list = goalViewGoals();
+    const weight = list.reduce(function (sum, goal) { return sum + Number(goalValue(goal, 'weight') || 0); }, 0);
+    const goalStatus = goalStatusFor(person.id);
+    return '<div class="mp-overview"><button type="button" class="mp-person-toggle" data-person-toggle aria-haspopup="dialog" aria-expanded="false" aria-controls="mp-person-drawer" aria-label="' + goalText('切换目标查看对象', 'Choose whose goals to view') + '"><span class="mp-person-line">' + esc(person.name + (englishGoalPreview ? ' · ' : '｜') + person.dept + (englishGoalPreview ? ' · ' : '｜') + person.title) + '</span><span class="mp-person-chevron" aria-hidden="true"></span></button><div class="mp-goal-totals"><span class="mp-goal-totals__facts"><span class="mp-goal-cycle">' + esc(goalPeriodLabel()) + '</span><span aria-hidden="true">·</span><span id="mp-goal-count">' + goalCountText(list.length) + '</span><span aria-hidden="true">·</span><span id="mp-weight-total">' + weight + '%</span></span><span class="mp-goal-status' + (goalStatus === goalText('已生效', 'Active') ? ' is-effective' : '') + '">' + goalStatus + '</span></div></div>';
+  }
+  function renderPersonDrawer() {
+    const person = goalPerson();
+    const groups = [
+      { title: goalText('我的目标', 'My goals'), people: [employee] },
+      { title: goalText('上级目标', "Manager's goals"), people: relatedPeople.filter(function (item) { return item.group === '上级目标'; }) },
+      { title: goalText('下属目标', 'Team goals'), people: relatedPeople.filter(function (item) { return item.group === '下属目标'; }) }
+    ];
+    const list = groups.map(function (group) {
+      return '<div class="mp-people-group"><div class="mp-people-group__title">' + group.title + '</div>' + group.people.map(function (item) {
+        const itemStatus = goalStatusFor(item.id);
+        const selected = item.id === person.id;
+        return '<button type="button" class="mp-people-option' + (selected ? ' is-selected' : '') + '" data-person-id="' + item.id + '" aria-current="' + (selected ? 'true' : 'false') + '"><span class="mp-people-option__check" aria-hidden="true">' + (selected ? '✓' : '') + '</span><span class="mp-people-option__copy"><strong>' + esc(item.name) + '</strong><span>' + esc(item.dept + (englishGoalPreview ? ' · ' : '｜') + item.title) + '</span></span><span class="mp-people-option__end"><span class="mp-goal-status' + (itemStatus === goalText('已生效', 'Active') ? ' is-effective' : '') + '">' + itemStatus + '</span></span></button>';
+      }).join('') + '</div>';
+    }).join('');
+    const years = goalYears.map(function (year) { return '<button type="button" data-goal-year="' + year + '" aria-pressed="' + (state.goalYear === year) + '">' + year + goalText('年', '') + '</button>'; }).join('');
+    const quarters = goalQuarters.map(function (quarter) { return '<button type="button" data-goal-quarter="' + quarter + '" aria-pressed="' + (state.goalQuarter === quarter) + '">' + quarter + '</button>'; }).join('');
+    function nav(kind, direction, label) {
+      return '<button type="button" class="mp-period-control__nav" data-goal-period-shift="' + kind + '" data-period-step="' + direction + '" aria-label="' + label + '" title="' + label + '"><span aria-hidden="true"></span></button>';
+    }
+    personDrawer.innerHTML = '<div class="mp-person-drawer__panel"><div class="mp-person-drawer__handle" aria-hidden="true"></div><div class="mp-person-drawer__nav"><h2 id="mp-person-drawer-title">' + goalText('选择目标', 'Choose goals') + '</h2><button type="button" data-person-close aria-label="' + goalText('关闭选择目标', 'Close goal chooser') + '" title="' + goalText('关闭', 'Close') + '">×</button></div><div class="mp-person-drawer__filters"><div class="mp-category-control mp-period-control"><div class="mp-period-control__row">' + nav('year', -1, goalText('切换到较近年份', 'Next year')) + '<div class="mp-category-control__parents" role="group" aria-label="' + goalText('年份', 'Year') + '">' + years + '</div>' + nav('year', 1, goalText('切换到较早年份', 'Previous year')) + '</div><div class="mp-period-control__row">' + nav('quarter', -1, goalText('切换到较近周期', 'Next quarter')) + '<div class="mp-category-control__children" role="group" aria-label="' + goalText('周期', 'Quarter') + '">' + quarters + '</div>' + nav('quarter', 1, goalText('切换到较早周期', 'Previous quarter')) + '</div></div></div><div class="mp-person-drawer__content">' + list + '</div></div>';
+    syncGoalPeriodControls();
+  }
+  function syncGoalPeriodControls() {
+    personDrawer.querySelectorAll('[data-goal-year]').forEach(function (item) { item.setAttribute('aria-pressed', String(item.dataset.goalYear === state.goalYear)); });
+    personDrawer.querySelectorAll('[data-goal-quarter]').forEach(function (item) { item.setAttribute('aria-pressed', String(item.dataset.goalQuarter === state.goalQuarter)); });
+    personDrawer.querySelectorAll('.mp-people-option').forEach(function (item) {
+      const label = item.querySelector('.mp-goal-status');
+      const currentStatus = goalStatusFor(item.dataset.personId);
+      label.textContent = currentStatus;
+      label.classList.toggle('is-effective', currentStatus === goalText('已生效', 'Active'));
+    });
+    personDrawer.querySelectorAll('[data-goal-period-shift]').forEach(function (item) {
+      const options = item.dataset.goalPeriodShift === 'year' ? goalYears : goalQuarters;
+      const current = item.dataset.goalPeriodShift === 'year' ? state.goalYear : state.goalQuarter;
+      item.disabled = !options[options.indexOf(current) + Number(item.dataset.periodStep)];
+    });
+  }
+  function openPersonDrawer() {
+    renderPersonDrawer();
+    state.peopleOpen = true;
+    personDrawer.inert = false;
+    personDrawer.setAttribute('aria-hidden', 'false');
+    personDrawer.classList.add('is-open');
+    app.querySelector('.mp-nav').inert = true;
+    content.inert = true;
+    footer.inert = true;
+    content.querySelector('[data-person-toggle]').setAttribute('aria-expanded', 'true');
+    setTimeout(function () {
+      if (state.peopleOpen) personDrawer.querySelector('[data-person-close]').focus();
+    }, 260);
+  }
+  function closePersonDrawer(restoreFocus) {
+    state.peopleOpen = false;
+    personDrawer.classList.remove('is-open');
+    personDrawer.inert = true;
+    personDrawer.setAttribute('aria-hidden', 'true');
+    app.querySelector('.mp-nav').inert = false;
+    content.inert = false;
+    footer.inert = false;
+    const toggle = content.querySelector('[data-person-toggle]');
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', 'false');
+      if (restoreFocus !== false) toggle.focus();
+    }
+  }
+  function summary(items) {
+    return '<div class="mp-summary">' + items.map(function (item) {
+      return '<div class="mp-summary__item"><div class="mp-summary__label">' + esc(item.label) + '</div><div class="mp-summary__value' + (item.tone ? ' is-' + item.tone : '') + '">' + esc(item.value) + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function section(title, meta, body, className) {
+    return '<section class="mp-section' + (className ? ' ' + esc(className) : '') + '"><div class="mp-section__head"><h2>' + esc(title) + '</h2><span class="mp-section__meta">' + esc(meta) + '</span></div>' + body + '</section>';
+  }
+  function goalItem(goal, inner, open, sequence) {
+    const meta = page === 'goal' ? '' : '<span class="mp-item__meta"><span class="mp-tag' + (goal.type === 'qual' ? ' is-green' : '') + '">' + (goal.type === 'qual' ? '定性' : '定量') + '</span><span>权重 ' + esc(goalValue(goal, 'weight')) + '%</span></span>';
+    const goalPage = page === 'goal';
+    const chevron = '<span class="mp-chevron" aria-hidden="true">›</span>';
+    const deleteButton = goalPage && isEditableGoalView() ? '<button type="button" class="mp-delete" data-delete-goal="' + goal.id + '" aria-label="' + goalText('删除目标：', 'Delete goal: ') + esc(goalValue(goal, 'name') || goalText('未命名目标', 'Untitled goal')) + '" title="' + goalText('删除目标', 'Delete goal') + '"><span aria-hidden="true">×</span></button>' : '';
+    const name = goalPage && goal.type === 'qual' && isEditableGoalView()
+      ? '<textarea class="mp-item__name-input" rows="1" data-goal-id="' + goal.id + '" data-field="name" aria-label="' + goalText('目标名称', 'Goal name') + '" placeholder="' + goalText('请输入目标名称', 'Enter goal name') + '" required>' + esc(goalValue(goal, 'name') || '') + '</textarea>'
+      : '<span class="mp-item__name">' + esc(goalValue(goal, 'name') || goalText('未命名目标', 'Untitled goal')) + '</span>';
+    const copy = '<div class="mp-item__copy">' + name + meta + '</div>';
+    if (goalPage) return '<div class="mp-item" data-goal="' + goal.id + '"><div class="mp-item__head"><span class="mp-item__index">' + sequence + '.</span>' + copy + '<span class="mp-item__right">' + deleteButton + '</span></div><div class="mp-item__body">' + inner + '</div></div>';
+    return '<details class="mp-item" data-goal="' + goal.id + '"' + (open ? ' open' : '') + '><summary>' + copy + '<span class="mp-item__right">' + chevron + '</span></summary><div class="mp-item__body">' + inner + '</div></details>';
+  }
+  function goalModuleSummary(count, weight) {
+    return '<span class="mp-section__count">' + goalCountText(count) + '</span><span aria-hidden="true">·</span><strong>' + weight + '%</strong>';
+  }
+  function groupedGoals(renderer) {
+    return ['KPI', 'KPA'].map(function (module) {
+      const subset = (page === 'goal' ? goalViewGoals() : goals).filter(function (goal) { return goal.module === module; });
+      const weight = subset.reduce(function (sum, goal) { return sum + Number(goalValue(goal, 'weight') || 0); }, 0);
+      const list = '<div class="mp-list">' + (subset.length ? subset.map(function (goal, index) { return renderer(goal, module === 'KPI' && index === 0, index + 1); }).join('') : '<div class="mp-row">' + goalText('暂无目标', 'No goals for this period') + '</div>') + '</div>';
+      if (page !== 'goal') return section(module, weight + '% · ' + subset.length + '项', list);
+      const headline = '<div class="mp-section__headline"><h2>' + module + '</h2><span class="mp-section__meta">' + goalModuleSummary(subset.length, weight) + '</span></div>';
+      if (!isEditableGoalView()) return '<section class="mp-section mp-goal-section" data-module="' + module + '"><div class="mp-section__head">' + headline + '</div>' + list + '</section>';
+      return '<section class="mp-section mp-goal-section" data-module="' + module + '"><div class="mp-section__head">' + headline + '<button type="button" class="mp-module-trigger" data-module-actions="' + module + '" aria-label="' + module + goalText('目标操作', ' goal actions') + '" title="' + module + goalText('目标操作', ' goal actions') + '" aria-haspopup="dialog"><span aria-hidden="true">+</span></button></div>' + list + '</section>';
+    }).join('');
+  }
+  function field(label, control, required, help) {
+    return '<label class="mp-field"><span class="mp-field__label">' + label + (required ? ' <span class="mp-required">*</span>' : '') + '</span>' + control + (help ? '<span class="mp-field__help">' + esc(help) + '</span>' : '') + '</label>';
+  }
+  function input(goal, key, label, required) {
+    const value = key === 'actual' ? (state.draft[goal.id] && state.draft[goal.id].actual || '') : goalValue(goal, key);
+    return field(label, '<input class="mp-input" type="number" inputmode="decimal" data-goal-id="' + goal.id + '" data-field="' + key + '" value="' + esc(value) + '"' + (state.finished ? ' disabled' : '') + '>', required);
+  }
+  function textarea(goal, key, label, required) {
+    const value = key === 'completion' ? (state.draft[goal.id] && state.draft[goal.id].completion || '') : goalValue(goal, key);
+    return field(label, '<textarea class="mp-textarea" data-goal-id="' + goal.id + '" data-field="' + key + '"' + (state.finished ? ' disabled' : '') + '>' + esc(value || '') + '</textarea>', required);
+  }
+  function metricRow(goal) {
+    return '<div class="mp-metric-row"><div><div class="mp-metric-row__label">' + goalText('挑战值', 'Stretch') + '</div><div class="mp-metric-row__value">' + esc(goal.challenge + goal.unit) + '</div></div><div><div class="mp-metric-row__label">' + goalText('目标值', 'Target') + '</div><div class="mp-metric-row__value">' + esc(goal.target + goal.unit) + '</div></div><div><div class="mp-metric-row__label">' + goalText('保底值', 'Minimum') + '</div><div class="mp-metric-row__value">' + esc(goal.baseline + goal.unit) + '</div></div></div>';
+  }
+  function readonly(label, value) {
+    return '<div class="mp-readonly"><span class="mp-readonly__label">' + esc(label) + '</span>' + esc(value || '—') + '</div>';
+  }
+  function standardRows(goal) {
+    return '<div class="mp-readonly">' + ['std2', 'std3', 'std4'].map(function (key, index) { return '<div><span class="mp-readonly__label">' + (index + 2) + '分标准</span>' + esc(goal[key] || '—') + '</div>'; }).join('') + '</div>';
+  }
+  function choiceList(goal, fieldName, selected, disabled) {
+    return '<div class="mp-choice-list" role="radiogroup" aria-label="' + esc(goal.name) + '评价等级">' + grades.map(function (grade) {
+      return '<label class="mp-choice"><input type="radio" name="' + fieldName + '-' + goal.id + '" value="' + esc(grade) + '" data-goal-id="' + goal.id + '" data-field="' + fieldName + '"' + (selected === grade ? ' checked' : '') + (disabled ? ' disabled' : '') + '><span>' + esc(grade) + '</span></label>';
+    }).join('') + '</div>';
+  }
+  function flow(kind, mode) {
+    const names = kind === 'goal' ? ['员工制定目标', '双线上级审批', '直线上级审批'] : ['员工自评', '双线上级评分', '直线上级评分'];
+    const current = mode === 'indirect' ? 1 : mode === 'direct' ? 2 : 0;
+    return section('处理流程', '', '<ol class="mp-list mp-flow">' + names.map(function (name, index) {
+      return '<li><span class="mp-flow__dot' + (index < current ? ' is-done' : index === current ? ' is-active' : '') + '"></span><div class="mp-flow__body"><div class="mp-flow__title">' + name + '</div><div class="mp-flow__meta">' + (index < current ? '已完成' : index === current ? '当前环节' : '待处理') + '</div></div></li>';
+    }).join('') + '</ol>');
+  }
+  function goalApprovalFlow() {
+    const steps = [
+      { title: goalText('员工制定目标', 'Employee goal setting'), handler: employee.name, state: state.finished ? goalText('已提交', 'Submitted') : goalText('待提交', 'Pending submission') },
+      { title: goalText('双线上级审批', 'Dotted-line manager approval'), handler: goalText('李经理', 'Jordan Li'), state: state.finished ? goalText('待处理', 'Pending') : goalText('未开始', 'Not started') },
+      { title: goalText('直线上级审批', 'Direct manager approval'), handler: goalText('陈总监', 'Casey Chen'), state: goalText('未开始', 'Not started') }
+    ];
+    return section(goalText('审批流程', 'Approval flow'), '', '<ol class="mp-list mp-flow mp-approval-flow">' + steps.map(function (step, index) {
+      const active = state.finished ? index === 1 : index === 0;
+      return '<li><span class="mp-flow__dot' + (state.finished && index === 0 ? ' is-done' : active ? ' is-active' : '') + '"></span><div class="mp-flow__body"><div class="mp-flow__heading"><div class="mp-flow__title">' + esc(step.title) + '</div><strong class="mp-flow__state">' + esc(step.state) + '</strong></div><div class="mp-flow__facts"><span>' + esc(step.handler) + '</span></div>' + (active ? '<div class="mp-flow__opinion">' + goalText('暂无处理意见', 'No comments yet') + '</div>' : '') + '</div></li>';
+    }).join('') + '</ol>', 'mp-approval-section');
+  }
+  function tabs(kind, mode) {
+    return '<div class="mp-tabs" role="tablist" aria-label="上级角色"><button type="button" class="mp-tab" data-mode-kind="' + kind + '" data-mode="indirect" role="tab" aria-selected="' + (mode === 'indirect') + '">双线上级</button><button type="button" class="mp-tab" data-mode-kind="' + kind + '" data-mode="direct" role="tab" aria-selected="' + (mode === 'direct') + '">直线上级</button></div>';
+  }
+  function renderGoal() {
+    let html = goalOverview();
+    html += groupedGoals(function (goal, first, sequence) {
+      if (!isEditableGoalView()) {
+        const inner = readonly(goalText('权重', 'Weight'), goal.weight + '%') + (goal.type === 'quant' ? metricRow(goal) + '<div class="mp-goal-standard">' + esc(quantitativeStandard(goal)) + '</div>' : '<div class="mp-goal-standard">' + esc(goalValue(goal, 'desc') || '—') + '</div>');
+        return goalItem(goal, inner, first, sequence);
+      }
+      let inner = '';
+      inner += input(goal, 'weight', goalText('权重 %', 'Weight %'), true);
+      if (goal.type === 'quant') {
+        inner += '<div class="mp-grid">' + input(goal, 'challenge', goalText('挑战值 ', 'Stretch ') + goal.unit, false) + input(goal, 'target', goalText('目标值 ', 'Target ') + goal.unit, true) + input(goal, 'baseline', goalText('保底值 ', 'Minimum ') + goal.unit, false) + '</div>';
+        inner += '<div class="mp-goal-standard">' + esc(quantitativeStandard(goal)) + '</div>';
+      } else {
+        inner += '<label class="mp-field mp-goal-description"><textarea class="mp-textarea" rows="3" data-goal-id="' + goal.id + '" data-field="desc" aria-label="' + goalText('衡量标准', 'Success criteria') + '" placeholder="' + goalText('请输入衡量标准', 'Enter success criteria') + '"' + (state.finished ? ' disabled' : '') + '>' + esc(goalValue(goal, 'desc') || '') + '</textarea></label>';
+      }
+      return goalItem(goal, inner, first, sequence);
+    });
+    if (isOwnGoalView() && isCurrentGoalPeriod()) html += goalApprovalFlow();
+    content.innerHTML = html;
+    content.querySelectorAll('.mp-item__name-input, .mp-goal-description textarea').forEach(resizeGoalTextarea);
+    alignGoalHeaders();
+    footer.innerHTML = !isOwnGoalView() || !isCurrentGoalPeriod() ? '' : state.finished ? '<span class="mp-autosave">' + goalText('目标已提交', 'Goals submitted') + '</span>' : '<button class="mp-button is-primary" data-action="submit-goal" aria-live="polite">' + goalText('提交', 'Submit') + '</button>';
+    updateGoalSubmitButton();
+    syncGoalStickyHeaders();
+  }
+  function syncGoalStickyHeaders() {
+    if (page !== 'goal') return;
+    const top = content.getBoundingClientRect().top;
+    content.querySelectorAll('.mp-goal-section').forEach(function (section) {
+      const header = section.querySelector('.mp-section__head');
+      header.classList.toggle('is-stuck', header.getBoundingClientRect().top <= top + 1 && section.getBoundingClientRect().bottom > top + header.offsetHeight);
+    });
+  }
+  function resizeGoalTextarea(element) {
+    element.style.height = 'auto';
+    element.style.height = element.scrollHeight + 'px';
+    if (element.classList.contains('mp-item__name-input')) alignGoalHeader(element.closest('.mp-item__head'));
+  }
+  function alignGoalHeader(head) {
+    if (!head) return;
+    const name = head.querySelector('.mp-item__name, .mp-item__name-input');
+    const lineHeight = parseFloat(getComputedStyle(name).lineHeight);
+    head.classList.toggle('is-multiline', name.getBoundingClientRect().height > lineHeight + 2);
+  }
+  function alignGoalHeaders() {
+    content.querySelectorAll('.mp-item__head').forEach(alignGoalHeader);
+  }
+  function renderApproval() {
+    const mode = state.approvalMode;
+    const finished = state.finishedModes[mode];
+    let html = intro(finished || '待审批', finished ? (finished === '已驳回' ? 'danger' : 'success') : 'warning');
+    html += tabs('approval', mode);
+    html += summary([{ label: '目标数', value: '7项' }, { label: '总权重', value: '100%', tone: 'primary' }]);
+    html += groupedGoals(function (goal, first) {
+      let inner = readonly('指标描述', goal.desc);
+      inner += goal.type === 'quant' ? metricRow(goal) : standardRows(goal);
+      return goalItem(goal, inner, first);
+    });
+    html += flow('goal', mode);
+    content.innerHTML = html;
+    footer.innerHTML = finished ? '<button class="mp-button is-outline" disabled>' + finished + '</button>' : '<button class="mp-button is-danger" data-action="reject-approval">驳回</button><button class="mp-button is-primary" data-action="approve">通过</button>';
+  }
+  function renderEval() {
+    let html = intro(state.finished ? '已提交' : '待自评', state.finished ? 'success' : '');
+    html += '<p class="mp-note">填写实际完成情况与自评等级，定量得分由提交后计算。</p>';
+    if (!state.finished) html += '<div class="mp-inline-actions"><a class="mp-inline-action" href="mobile-goal.html">变更目标</a></div>';
+    html += groupedGoals(function (goal, first) {
+      let inner = goal.type === 'quant' ? metricRow(goal) + input(goal, 'actual', '实际完成值 ' + goal.unit, true) : standardRows(goal) + textarea(goal, 'completion', '完成情况', true);
+      if (goal.type === 'qual') inner += '<div class="mp-field"><span class="mp-field__label">自评等级 <span class="mp-required">*</span></span>' + choiceList(goal, 'rating', goalValue(goal, 'rating') || '', state.finished) + '</div>';
+      return goalItem(goal, inner, first);
+    });
+    html += section('员工自评', '', '<div class="mp-list" style="padding:0 16px 16px">' + field('整体工作总结 <span class="mp-required">*</span>', '<textarea class="mp-textarea" data-field="summary"' + (state.finished ? ' disabled' : '') + '>' + esc(state.draft.summary || '') + '</textarea>', false, '概述主要成果、不足及改进方向') + '</div>');
+    html += flow('eval', 'employee');
+    content.innerHTML = html;
+    footer.innerHTML = state.finished ? '<button class="mp-button is-outline" disabled>自评已提交</button>' : '<button class="mp-button is-outline" data-action="save">暂存</button><button class="mp-button is-primary" data-action="submit-eval">提交自评</button>';
+  }
+  function renderScore() {
+    const mode = state.scoreMode;
+    const draft = state.draft[mode] || {};
+    const finished = state.finishedModes[mode];
+    let html = intro(finished || '待评分', finished ? (finished === '已驳回' ? 'danger' : 'success') : 'warning');
+    html += tabs('score', mode);
+    html += '<p class="mp-note">定量指标得分由规则计算；请评价定性指标并填写总评语。</p>';
+    if (!finished) html += '<div class="mp-inline-actions"><button type="button" class="mp-inline-action" data-action="transfer">转交</button></div>';
+    html += groupedGoals(function (goal, first) {
+      let inner = readonly('员工完成情况', goal.type === 'quant' ? goal.actual + goal.unit : goal.completion);
+      if (goal.type === 'quant') {
+        inner += metricRow(goal) + readonly('规则计算得分', goal.result + '分');
+      } else {
+        inner += readonly('员工自评', goal.selfGrade);
+        if (mode === 'direct') inner += readonly('双线上级评价', goal.indirectGrade);
+        inner += '<div class="mp-field"><span class="mp-field__label">' + (mode === 'direct' ? '直线上级' : '双线上级') + '评价 <span class="mp-required">*</span></span>' + choiceList(goal, 'rating', draft[goal.id] && draft[goal.id].rating || '', finished) + '</div>';
+      }
+      return goalItem(goal, inner, first);
+    });
+    html += section('总评语', '', '<div class="mp-list" style="padding:0 16px 16px">' + readonly('员工评语', '本季度完成了产品迭代核心功能上线，整体进度符合预期。') + (mode === 'direct' ? readonly('双线上级评语', '跨部门协作表现突出，建议继续提升战略思维。') : '') + field((mode === 'direct' ? '直线上级' : '双线上级') + '评语 <span class="mp-required">*</span>', '<textarea class="mp-textarea" data-field="score-comment" placeholder="填写总评语"' + (finished ? ' disabled' : '') + '>' + esc(draft.comment || '') + '</textarea>', false) + '</div>');
+    html += flow('eval', mode);
+    content.innerHTML = html;
+    footer.innerHTML = finished ? '<button class="mp-button is-outline" disabled>' + finished + '</button>' : '<button class="mp-button is-danger" data-action="reject-score">驳回</button><button class="mp-button is-outline" data-action="save">暂存</button><button class="mp-button is-primary" data-action="submit-score">提交评分</button>';
+  }
+  function renderConfirm() {
+    const final = state.result;
+    let html = intro(final ? final.status : '待确认', final ? final.tone : 'warning');
+    html += summary([{ label: '最终得分', value: '88.5', tone: 'primary' }, { label: '综合等级', value: '符合预期+', tone: 'success' }]);
+    html += section('考核结果', '', '<div class="mp-list">' + goals.map(function (goal) {
+      return '<div class="mp-row"><span class="mp-row__label">' + esc(goal.name) + '<br><span style="color:var(--hr-color-text-secondary)">' + goal.module + ' · ' + goal.weight + '%</span></span><strong class="mp-row__value">' + esc(goal.directGrade) + '</strong></div>';
+    }).join('') + '</div>');
+    html += section('总评语', '', '<div class="mp-list"><div class="mp-row"><span class="mp-row__label">员工自评</span><span class="mp-row__value">整体工作完成情况良好，主要里程碑按时交付。</span></div><div class="mp-row"><span class="mp-row__label">双线上级</span><span class="mp-row__value">跨部门协作表现突出。</span></div><div class="mp-row"><span class="mp-row__label">直线上级</span><span class="mp-row__value">重点专项推进扎实，建议加强协作复盘。</span></div></div>');
+    if (final && final.reason) html += section('异议记录', '', '<div class="mp-list"><div class="mp-row"><span class="mp-row__label">异议说明</span><span class="mp-row__value">' + esc(final.reason) + '</span></div></div>');
+    content.innerHTML = html;
+    footer.innerHTML = final ? '<button class="mp-button is-outline" disabled>' + esc(final.status) + '</button>' : '<button class="mp-button is-danger" data-action="appeal">有异议</button><button class="mp-button is-primary" data-action="agree">认可结果</button>';
+  }
+  function render() {
+    ({ goal: renderGoal, approval: renderApproval, eval: renderEval, score: renderScore, confirm: renderConfirm }[page] || renderGoal)();
+  }
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('is-visible'); }, 2500);
+  }
+  function openSheet(title, body, action, buttonText) {
+    mask.innerHTML = '<div class="mp-sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="mp-sheet__head"><button type="button" data-action="close-sheet">' + goalText('取消', 'Cancel') + '</button><h2>' + esc(title) + '</h2><span></span></div><div class="mp-sheet__body">' + body + '</div><div class="mp-sheet__footer"><button type="button" class="mp-button is-primary" data-sheet-action="' + action + '">' + esc(buttonText) + '</button></div></div>';
+    mask.classList.add('is-open');
+    const first = mask.querySelector('textarea, button');
+    if (first) first.focus();
+  }
+  function closeSheet() { mask.classList.remove('is-open', 'is-center'); mask.innerHTML = ''; picker.kind = ''; }
+  function markInvalid(element, message) {
+    if (!element) return false;
+    const details = element.closest('details');
+    if (details) details.open = true;
+    element.setAttribute('aria-invalid', 'true');
+    element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    element.focus();
+    showToast(message);
+    return true;
+  }
+  function firstGoalField(id, key) { return content.querySelector('[data-goal-id="' + id + '"][data-field="' + key + '"]'); }
+  function validateGoal() {
+    if (goals.length < 2) { showToast(goalText('至少需要2个目标', 'Add at least two goals')); return false; }
+    const total = goals.reduce(function (sum, goal) { return sum + Number(goalValue(goal, 'weight') || 0); }, 0);
+    if (total !== 100) { showToast(englishGoalPreview ? 'Total weight must be 100%. Current total: ' + total + '%' : '总权重需等于100%，当前为' + total + '%'); return false; }
+    for (const goal of goals) {
+      if (goal.type === 'qual' && !String(goalValue(goal, 'name') || '').trim()) return !markInvalid(firstGoalField(goal.id, 'name'), goalText('请填写目标名称', 'Enter a goal name'));
+      if (!(Number(goalValue(goal, 'weight')) > 0)) return !markInvalid(firstGoalField(goal.id, 'weight'), goalText('请填写有效权重', 'Enter a valid weight'));
+      const key = goal.type === 'quant' ? 'target' : 'desc';
+      if (String(goalValue(goal, key) || '').trim()) continue;
+      return !markInvalid(firstGoalField(goal.id, key), englishGoalPreview ? 'Enter ' + (key === 'target' ? 'a target value' : 'success criteria') + ' for ' + goal.name : '请填写' + goal.name + '的' + (key === 'target' ? '目标值' : '衡量标准'));
+    }
+    return true;
+  }
+  function validateEval() {
+    for (const goal of goals) {
+      const key = goal.type === 'quant' ? 'actual' : 'completion';
+      if (!String(state.draft[goal.id] && state.draft[goal.id][key] || '').trim()) return !markInvalid(firstGoalField(goal.id, key), '请填写' + goal.name + '的完成情况');
+      if (goal.type === 'qual' && !goalValue(goal, 'rating')) {
+        const radio = firstGoalField(goal.id, 'rating');
+        return !markInvalid(radio, '请选择' + goal.name + '的自评等级');
+      }
+    }
+    if (!String(state.draft.summary || '').trim()) return !markInvalid(content.querySelector('[data-field="summary"]'), '请填写整体工作总结');
+    return true;
+  }
+  function validateScore() {
+    const draft = state.draft[state.scoreMode] || {};
+    for (const goal of goals.filter(function (item) { return item.type === 'qual'; })) {
+      if (draft[goal.id] && draft[goal.id].rating) continue;
+      return !markInvalid(firstGoalField(goal.id, 'rating'), '请选择' + goal.name + '的评价等级');
+    }
+    if (!String(draft.comment || '').trim()) return !markInvalid(content.querySelector('[data-field="score-comment"]'), '请填写总评语');
+    return true;
+  }
+  function action(name) {
+    if (name === 'save') { saveDraft(); showToast('已暂存到本机'); return; }
+    if (name === 'submit-goal' && validateGoal()) openSheet(goalText('提交目标', 'Submit goals'), '<p class="mp-readonly">' + goalText('提交后将进入双线上级审批。', 'Your goals will be sent to your dotted-line manager for approval.') + '</p>', 'finish-goal', goalText('确认提交', 'Confirm submission'));
+    if (name === 'submit-eval' && validateEval()) openSheet('提交自评', '<p class="mp-readonly">提交后将进入上级评分。</p>', 'finish-eval', '确认提交');
+    if (name === 'approve') openSheet('通过目标', field('审批意见 <span class="mp-required">*</span>', '<textarea class="mp-textarea" data-sheet-field="reason" placeholder="填写审批意见"></textarea>', false), 'finish-approval', '确认通过');
+    if (name === 'reject-approval') openSheet('驳回目标', field('驳回原因 <span class="mp-required">*</span>', '<textarea class="mp-textarea" data-sheet-field="reason" placeholder="填写驳回原因"></textarea>', false, '退回员工重新制定目标'), 'finish-reject-approval', '确认驳回');
+    if (name === 'submit-score' && validateScore()) openSheet('提交评分', '<p class="mp-readonly">评分提交后将进入下一环节，得分由配置规则计算。</p>', 'finish-score', '确认提交');
+    if (name === 'reject-score') openSheet('驳回评分', field('驳回原因 <span class="mp-required">*</span>', '<textarea class="mp-textarea" data-sheet-field="reason" placeholder="填写驳回原因"></textarea>', false, '退回员工重新自评'), 'finish-reject-score', '确认驳回');
+    if (name === 'transfer') openSheet('转交评分', field('转交给 <span class="mp-required">*</span>', '<select class="mp-select" data-sheet-field="assignee"><option value="">请选择处理人</option><option value="李经理">李经理 · 产品部</option><option value="陈总监">陈总监 · 产品中心</option></select>', false), 'finish-transfer', '确认转交');
+    if (name === 'agree') openSheet('确认结果', '<p class="mp-readonly">确认后不可撤回。</p>', 'finish-agree', '确认认可');
+    if (name === 'appeal') openAppeal();
+  }
+  function appendGoal(goal, weight) {
+    const item = Object.assign({}, goal, { id: 'gm' + Date.now() + Math.random().toString(36).slice(2, 6), weight: weight });
+    goals.push(item);
+    state.draft._added = state.draft._added || [];
+    state.draft._added.push(item);
+    saveDraft();
+    return item;
+  }
+  function addGoal(goal, weight) {
+    const item = appendGoal(goal, weight == null ? 0 : weight);
+    render();
+    const card = content.querySelector('[data-goal="' + item.id + '"]');
+    if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (item.type === 'qual') {
+      const nameField = firstGoalField(item.id, 'name');
+      if (nameField) nameField.focus();
+    }
+    showToast(goalText('已添加目标，请调整权重', 'Goal added. Review its weight.'));
+  }
+  function openGoalActions(module) {
+    mask.innerHTML = '<div class="mp-sheet mp-action-sheet" role="dialog" aria-modal="true" aria-label="' + module + goalText('目标操作', ' goal actions') + '"><div class="mp-action-sheet__body"><button type="button" data-add-from-library="' + module + '">' + goalText('指标库选择', 'Choose from library') + '</button><button type="button" data-copy-history="' + module + '">' + goalText('复制历史', 'Copy previous goals') + '</button>' + (module === 'KPA' ? '<button type="button" data-add-manual="KPA">' + goalText('新增目标', 'Add a new goal') + '</button>' : '') + '</div><button type="button" class="mp-action-sheet__cancel" data-action="close-sheet">' + goalText('取消', 'Cancel') + '</button></div>';
+    mask.classList.add('is-open');
+    mask.querySelector('[data-add-from-library]').focus();
+  }
+  function openLibrary(module) {
+    Object.assign(picker, { kind: 'library', module: module, search: '', categoryParent: 'all', categoryChild: 'all', nature: '全部', librarySelected: new Set() });
+    const filter = function (label, key, values) {
+      return '<div class="mp-picker-filter"><span class="mp-picker-filter__label">' + label + '</span><div class="mp-picker-filter__options" role="group" aria-label="' + label + '">' + values.map(function (value) {
+        return '<button type="button" data-picker-filter="' + key + '" data-picker-value="' + esc(value) + '" aria-pressed="' + (value === '全部') + '">' + esc(englishGoalPreview ? ({ '全部': 'All', '正向': 'Positive', '负向': 'Negative' }[value] || value) : value) + '</button>';
+      }).join('') + '</div></div>';
+    };
+    const body = '<input class="mp-input mp-library-search" type="search" data-library-search aria-label="' + goalText('搜索指标名称', 'Search indicators') + '" placeholder="' + goalText('输入指标名称', 'Search by indicator name') + '">' +
+      '<div class="mp-picker-filters"><div id="mp-library-categories"></div>' + filter(goalText('性质', 'Trend'), 'nature', ['全部', '正向', '负向']) + '</div>' +
+      '<div class="mp-picker-meta"><span>' + goalText('指标列表', 'Indicators') + '</span><span id="mp-library-count"></span></div><div id="mp-library-results" class="mp-picker-list"></div>';
+    openSheet(goalText('选择目标', 'Choose goals'), body, 'confirm-library', goalText('确认选择', 'Add selected'));
+    mask.querySelector('.mp-sheet').classList.add('mp-library-sheet');
+    renderLibraryPicker();
+  }
+  function renderLibraryCategories() {
+    const available = new Set(indicatorLibrary.filter(function (item) { return item.module === picker.module; }).map(function (item) { return item.categoryId; }));
+    const parents = indicatorCategoryTree.filter(function (parent) {
+      return parent.children.some(function (child) { return available.has(child.id); });
+    });
+    const parent = parents.find(function (item) { return item.id === picker.categoryParent; });
+    const children = parent ? parent.children.filter(function (child) { return available.has(child.id); }) : [];
+    const parentButtons = [{ id: 'all', name: goalText('全部', 'All') }].concat(parents).map(function (item) {
+      return '<button type="button" data-category-parent="' + item.id + '" aria-pressed="' + (picker.categoryParent === item.id) + '">' + esc(item.name) + '</button>';
+    }).join('');
+    const childButtons = [{ id: 'all', name: goalText('全部', 'All') }].concat(children).map(function (item) {
+      return '<button type="button" data-category-child="' + item.id + '" aria-pressed="' + (picker.categoryChild === item.id) + '">' + esc(item.name) + '</button>';
+    }).join('');
+    mask.querySelector('#mp-library-categories').innerHTML = '<div class="mp-category-control"><div class="mp-category-control__parents" role="group" aria-label="' + goalText('一级分类', 'Main categories') + '">' + parentButtons + '</div>' + (parent ? '<div class="mp-category-control__children" role="group" aria-label="' + goalText('二级分类', 'Subcategories') + '">' + childButtons + '</div>' : '') + '</div>';
+  }
+  function renderLibraryPicker() {
+    if (picker.kind !== 'library') return;
+    renderLibraryCategories();
+    mask.querySelectorAll('[data-picker-filter]').forEach(function (button) {
+      button.setAttribute('aria-pressed', String(picker[button.dataset.pickerFilter] === button.dataset.pickerValue));
+    });
+    const parent = indicatorCategoryTree.find(function (item) { return item.id === picker.categoryParent; });
+    const allowedCategories = picker.categoryChild !== 'all' ? new Set([picker.categoryChild]) : parent ? new Set(parent.children.map(function (child) { return child.id; })) : null;
+    const options = indicatorLibrary.filter(function (item) {
+      return item.module === picker.module && (!allowedCategories || allowedCategories.has(item.categoryId)) &&
+        (picker.nature === '全部' || item.nature === picker.nature) && item.name.toLowerCase().includes(picker.search.toLowerCase());
+    });
+    mask.querySelector('#mp-library-count').textContent = englishGoalPreview ? picker.librarySelected.size + ' selected · ' + options.length + ' results' : '已选 ' + picker.librarySelected.size + ' 项 · 共 ' + options.length + ' 项';
+    mask.querySelector('#mp-library-results').innerHTML = options.length ? options.map(function (item) {
+      return '<label class="mp-picker-option"><input type="checkbox" data-library-id="' + item.id + '"' + (picker.librarySelected.has(item.id) ? ' checked' : '') + '><span class="mp-picker-option__content"><strong>' + esc(item.name) + '</strong><span>' + esc(item.category) + ' · ' + esc(englishGoalPreview ? { '正向': 'Positive', '负向': 'Negative' }[item.nature] : item.nature) + ' · ' + goalText('单位 ', 'Unit: ') + esc(item.unit) + '</span><small>' + esc(item.desc) + '</small></span></label>';
+    }).join('') : '<p class="mp-picker-empty">' + goalText('没有符合条件的指标', 'No matching indicators') + '</p>';
+  }
+  function openHistory(module) {
+    Object.assign(picker, { kind: 'history', module: module, period: historyPeriods[0], historySelected: new Set() });
+    const years = historyYears.map(function (year) {
+      return '<button type="button" data-history-year="' + year + '" aria-pressed="false">' + year + goalText('年', '') + '</button>';
+    }).join('');
+    function nav(kind, direction, label) {
+      return '<button type="button" class="mp-period-control__nav" data-history-period-shift="' + kind + '" data-period-step="' + direction + '" aria-label="' + label + '" title="' + label + '"><span aria-hidden="true"></span></button>';
+    }
+    const body = '<div class="mp-history-period-picker mp-category-control mp-period-control"><div class="mp-period-control__row">' + nav('year', -1, goalText('切换到较近年份', 'Next year')) + '<div class="mp-category-control__parents" role="group" aria-label="' + goalText('年份', 'Year') + '">' + years + '</div>' + nav('year', 1, goalText('切换到较早年份', 'Previous year')) + '</div><div class="mp-period-control__row">' + nav('month', -1, goalText('切换到较近月份', 'Next month')) + '<div class="mp-category-control__children" data-history-month-options role="group" aria-label="' + goalText('周期', 'Period') + '"></div>' + nav('month', 1, goalText('切换到较早月份', 'Previous month')) + '</div></div>' +
+      '<div class="mp-picker-meta"><button type="button" class="mp-picker-select-all" data-history-all>' + goalText('全选', 'Select all') + '</button><span id="mp-history-count">' + goalText('已选 0 项', '0 selected') + '</span></div><div id="mp-history-results" class="mp-picker-list"></div>';
+    openSheet(goalText('复制历史目标', 'Copy previous goals'), body, 'confirm-history', goalText('确认复制', 'Copy selected'));
+    renderHistoryPicker();
+  }
+  function historyOptions() {
+    return (historyGoals[picker.period] || []).filter(function (goal) { return goal.module === picker.module; });
+  }
+  function historyMonthsForYear(year) {
+    return historyPeriods.filter(function (period) { return period.startsWith(year + '年'); });
+  }
+  function renderHistoryPicker() {
+    if (picker.kind !== 'history') return;
+    const year = picker.period.slice(0, 4);
+    const months = historyMonthsForYear(year);
+    const monthIndex = months.indexOf(picker.period);
+    const monthStart = Math.min(Math.max(monthIndex - 2, 0), Math.max(months.length - 4, 0));
+    mask.querySelectorAll('[data-history-year]').forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.dataset.historyYear === year));
+    });
+    mask.querySelector('[data-history-month-options]').innerHTML = months.slice(monthStart, monthStart + 4).map(function (period) {
+      return '<button type="button" data-history-period="' + esc(period) + '" aria-pressed="' + (picker.period === period) + '">' + esc(historyMonthLabel(period)) + '</button>';
+    }).join('');
+    mask.querySelectorAll('[data-history-period-shift]').forEach(function (button) {
+      const options = button.dataset.historyPeriodShift === 'year' ? historyYears : months;
+      const currentIndex = button.dataset.historyPeriodShift === 'year' ? historyYears.indexOf(year) : monthIndex;
+      button.disabled = !options[currentIndex + Number(button.dataset.periodStep)];
+    });
+    const options = historyOptions();
+    mask.querySelector('#mp-history-count').textContent = englishGoalPreview ? picker.historySelected.size + ' selected' : '已选 ' + picker.historySelected.size + ' 项';
+    mask.querySelector('[data-history-all]').textContent = options.length && picker.historySelected.size === options.length ? goalText('取消全选', 'Clear all') : goalText('全选', 'Select all');
+    mask.querySelector('#mp-history-results').innerHTML = options.length ? options.map(function (goal, index) {
+      return '<label class="mp-picker-option"><input type="checkbox" data-history-index="' + index + '"' + (picker.historySelected.has(index) ? ' checked' : '') + '><span class="mp-picker-option__content"><strong>' + esc(goal.name) + '</strong><span>' + esc(goal.module) + ' · ' + (goal.type === 'quant' ? goalText('定量', 'Quantitative') : goalText('定性', 'Qualitative')) + ' · ' + goalText('权重 ', 'Weight ') + esc(goal.weight) + '%</span>' + (goal.type === 'quant' ? '<small>' + goalText('目标值 ', 'Target ') + esc(goal.target) + esc(goal.unit) + '</small>' : '') + '</span></label>';
+    }).join('') : '<p class="mp-picker-empty">' + goalText('该周期暂无可复制的目标', 'No goals available for this period') + '</p>';
+  }
+  function deleteGoal(id) {
+    const goal = goals.find(function (item) { return item.id === id; });
+    if (!goal) return;
+    mask.innerHTML = '<div class="mp-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="mp-delete-title" aria-describedby="mp-delete-message"><h2 id="mp-delete-title">' + goalText('删除目标', 'Delete goal') + '</h2><p id="mp-delete-message">' + (englishGoalPreview ? 'Delete “' + esc(goalValue(goal, 'name') || 'this goal') + '”?' : '确定删除「' + esc(goalValue(goal, 'name') || '该目标') + '」吗？') + '</p><div class="mp-confirm-dialog__actions"><button type="button" class="mp-button is-outline" data-action="close-sheet">' + goalText('取消', 'Cancel') + '</button><button type="button" class="mp-button is-danger" data-sheet-action="delete:' + id + '">' + goalText('确认', 'Delete') + '</button></div></div>';
+    mask.classList.add('is-open', 'is-center');
+    mask.querySelector('[data-action="close-sheet"]').focus();
+  }
+  function refreshGoalTotals() {
+    if (page !== 'goal' || !isEditableGoalView()) return;
+    const total = goals.reduce(function (sum, goal) { return sum + Number(goalValue(goal, 'weight') || 0); }, 0);
+    const totalElement = content.querySelector('#mp-weight-total');
+    if (totalElement) totalElement.textContent = total + '%';
+    content.querySelectorAll('.mp-goal-section').forEach(function (section) {
+      const module = section.dataset.module;
+      const subset = goals.filter(function (goal) { return goal.module === module; });
+      const weight = subset.reduce(function (sum, goal) { return sum + Number(goalValue(goal, 'weight') || 0); }, 0);
+      section.querySelector('.mp-section__meta').innerHTML = goalModuleSummary(subset.length, weight);
+    });
+  }
+  function openAppeal() {
+    const options = goals.map(function (goal) { return '<label class="mp-choice"><input type="checkbox" data-appeal-goal="' + goal.id + '"><span>' + esc(goal.name) + '</span></label>'; }).join('');
+    openSheet('结果异议', '<div class="mp-field"><span class="mp-field__label">异议考核项</span><div class="mp-choice-list">' + options + '</div><div class="mp-field__help">选填，可多选</div></div>' + field('异议说明 <span class="mp-required">*</span>', '<textarea class="mp-textarea" data-sheet-field="reason" placeholder="请说明不同意的原因，至少10个字"></textarea>', false) + '<div class="mp-field"><span class="mp-field__label">佐证材料</span><input class="mp-input" type="file" data-sheet-field="files" accept=".pdf,.jpg,.jpeg,.png" multiple><ul class="mp-file-list" id="mp-file-list"></ul><div class="mp-field__help">选填，最多5份 PDF 或图片</div></div>', 'finish-appeal', '提交异议');
+  }
+  function renderFiles() {
+    const list = document.getElementById('mp-file-list');
+    if (list) list.innerHTML = state.files.map(function (file, index) { return '<li><span>' + esc(file.name) + '</span><button type="button" data-remove-file="' + index + '" aria-label="移除' + esc(file.name) + '">移除</button></li>'; }).join('');
+  }
+  function finishSheet(kind) {
+    if (kind === 'close') { closeSheet(); return; }
+    if (kind === 'confirm-library') {
+      const selected = indicatorLibrary.filter(function (item) { return item.module === picker.module && picker.librarySelected.has(item.id); });
+      if (!selected.length) { showToast(goalText('请至少选择一个目标', 'Select at least one goal')); return; }
+      const added = selected.map(function (item) {
+        return appendGoal(Object.assign({}, item, { ruleFormula: item.type === 'quant' ? defaultRule : '' }), 10);
+      });
+      closeSheet();
+      render();
+      const last = content.querySelector('[data-goal="' + added[added.length - 1].id + '"]');
+      if (last) last.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      showToast(englishGoalPreview ? added.length + ' goals added. Review the total weight.' : '已添加 ' + added.length + ' 个目标，请检查总权重');
+      return;
+    }
+    if (kind === 'confirm-history') {
+      if (!picker.historySelected.size) { showToast(goalText('请至少选择一个目标', 'Select at least one goal')); return; }
+      const options = historyOptions();
+      const added = Array.from(picker.historySelected).sort(function (a, b) { return a - b; }).map(function (index) {
+        return appendGoal(options[index], options[index].weight);
+      });
+      closeSheet();
+      render();
+      const last = content.querySelector('[data-goal="' + added[added.length - 1].id + '"]');
+      if (last) last.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      showToast(englishGoalPreview ? added.length + ' goals copied. Review the total weight.' : '已复制 ' + added.length + ' 个目标，请检查总权重');
+      return;
+    }
+    if (kind.startsWith('delete:')) {
+      const id = kind.slice(7);
+      const index = goals.findIndex(function (goal) { return goal.id === id; });
+      if (index >= 0) goals.splice(index, 1);
+      state.draft._deleted = state.draft._deleted || [];
+      state.draft._deleted.push(id);
+      if (state.draft._added) state.draft._added = state.draft._added.filter(function (goal) { return goal.id !== id; });
+      delete state.draft[id];
+      saveDraft();
+      closeSheet(); render(); showToast(goalText('目标已删除', 'Goal deleted')); return;
+    }
+    const reasonField = mask.querySelector('[data-sheet-field="reason"]');
+    const reason = reasonField ? reasonField.value.trim() : '';
+    if (kind === 'finish-transfer' && !mask.querySelector('[data-sheet-field="assignee"]').value) { showToast('请选择转交处理人'); return; }
+    if (['finish-approval', 'finish-reject-approval', 'finish-reject-score'].includes(kind) && !reason) { markInvalid(reasonField, '请填写意见或原因'); return; }
+    if (kind === 'finish-appeal' && reason.length < 10) { markInvalid(reasonField, '异议说明至少填写10个字'); return; }
+    if (kind === 'finish-agree' || kind === 'finish-appeal') {
+      state.result = kind === 'finish-agree' ? { status: '已确认', tone: 'success' } : { status: '已提交异议', tone: 'danger', reason: reason, goals: Array.from(mask.querySelectorAll('[data-appeal-goal]:checked')).map(function (item) { return item.dataset.appealGoal; }), files: state.files.map(function (file) { return file.name; }) };
+      try { localStorage.setItem(storageKey + '-result', JSON.stringify(state.result)); } catch (_) { /* Demo remains complete for this session. */ }
+    } else if (page === 'approval' || page === 'score') {
+      state.finishedModes[page === 'approval' ? state.approvalMode : state.scoreMode] = kind === 'finish-approval' ? '已通过' : kind === 'finish-transfer' ? '已转交' : kind.indexOf('reject') > -1 ? '已驳回' : '已提交';
+      saveDraft();
+    } else {
+      state.finished = true;
+      if (page === 'goal') state.draft._finished = true;
+      saveDraft();
+    }
+    closeSheet();
+    render();
+    content.scrollTop = 0;
+    showToast(kind === 'finish-appeal' ? '异议已提交，HRBP将知悉' : kind === 'finish-agree' ? '结果已确认' : kind.indexOf('reject') > -1 ? '已驳回' : goalText('已提交', 'Submitted'));
+  }
+
+  app.addEventListener('input', function (event) {
+    const target = event.target;
+    if (target.hasAttribute('data-library-search')) { picker.search = target.value.trim(); renderLibraryPicker(); return; }
+    if (!target.dataset.field || target.type === 'radio') return;
+    target.removeAttribute('aria-invalid');
+    if (target.dataset.field === 'summary') state.draft.summary = target.value;
+    else if (target.dataset.field === 'score-comment') {
+      state.draft[state.scoreMode] = state.draft[state.scoreMode] || {};
+      state.draft[state.scoreMode].comment = target.value;
+    } else if (target.dataset.goalId) {
+      if (page === 'score') {
+        const modeDraft = state.draft[state.scoreMode] = state.draft[state.scoreMode] || {};
+        modeDraft[target.dataset.goalId] = modeDraft[target.dataset.goalId] || {};
+        modeDraft[target.dataset.goalId][target.dataset.field] = target.value;
+      } else {
+        state.draft[target.dataset.goalId] = state.draft[target.dataset.goalId] || {};
+        state.draft[target.dataset.goalId][target.dataset.field] = target.value;
+        if (page === 'goal' && target.dataset.field === 'weight') refreshGoalTotals();
+        if (page === 'goal' && target.dataset.field === 'name') {
+          resizeGoalTextarea(target);
+          const deleteButton = target.closest('.mp-item').querySelector('[data-delete-goal]');
+          if (deleteButton) deleteButton.setAttribute('aria-label', goalText('删除目标：', 'Delete goal: ') + (target.value || goalText('未命名目标', 'Untitled goal')));
+        }
+        if (page === 'goal' && target.dataset.field === 'desc') resizeGoalTextarea(target);
+        if (page === 'goal' && ['challenge', 'target', 'baseline'].includes(target.dataset.field)) {
+          const goal = goals.find(function (item) { return item.id === target.dataset.goalId; });
+          const standard = target.closest('.mp-item').querySelector('.mp-goal-standard');
+          if (goal && standard) standard.textContent = quantitativeStandard(goal);
+        }
+      }
+    }
+    if (page === 'goal') saveDraft();
+  });
+  app.addEventListener('change', function (event) {
+    const target = event.target;
+    if (target.hasAttribute('data-library-id')) {
+      if (target.checked) picker.librarySelected.add(target.dataset.libraryId);
+      else picker.librarySelected.delete(target.dataset.libraryId);
+      mask.querySelector('#mp-library-count').textContent = englishGoalPreview ? picker.librarySelected.size + ' selected · ' + mask.querySelectorAll('[data-library-id]').length + ' results' : '已选 ' + picker.librarySelected.size + ' 项 · 共 ' + mask.querySelectorAll('[data-library-id]').length + ' 项';
+      return;
+    }
+    if (target.hasAttribute('data-history-index')) {
+      const index = Number(target.dataset.historyIndex);
+      if (target.checked) picker.historySelected.add(index);
+      else picker.historySelected.delete(index);
+      renderHistoryPicker();
+      return;
+    }
+    if (target.type === 'radio' && target.dataset.field === 'rating') {
+      if (page === 'score') {
+        const modeDraft = state.draft[state.scoreMode] = state.draft[state.scoreMode] || {};
+        modeDraft[target.dataset.goalId] = modeDraft[target.dataset.goalId] || {};
+        modeDraft[target.dataset.goalId].rating = target.value;
+      } else {
+        state.draft[target.dataset.goalId] = state.draft[target.dataset.goalId] || {};
+        state.draft[target.dataset.goalId].rating = target.value;
+      }
+      target.removeAttribute('aria-invalid');
+    }
+    if (target.dataset.sheetField === 'files') {
+      const incoming = Array.from(target.files || []);
+      if (state.files.length + incoming.length > 5) { showToast('最多添加5份材料'); target.value = ''; return; }
+      state.files = state.files.concat(incoming);
+      target.value = '';
+      renderFiles();
+    }
+  });
+  app.addEventListener('click', function (event) {
+    const button = event.target.closest('button');
+    if (!button) {
+      if (page === 'goal' && event.target === personDrawer) closePersonDrawer();
+      return;
+    }
+    if (page === 'goal' && button.hasAttribute('data-language-toggle')) {
+      const url = new URL(location.href);
+      if (englishGoalPreview) url.searchParams.delete('lang');
+      else url.searchParams.set('lang', 'en');
+      const script = document.querySelector('script[src*="mobile-performance.js"]');
+      const revision = new URL(script.src).searchParams.get('v');
+      if (revision) url.searchParams.set('rev', revision);
+      location.assign(url.toString());
+      return;
+    }
+    if (button.dataset.action === 'close-sheet') { closeSheet(); return; }
+    if (page === 'goal' && button.hasAttribute('data-person-toggle')) {
+      openPersonDrawer();
+      return;
+    }
+    if (page === 'goal' && button.hasAttribute('data-person-close')) { closePersonDrawer(); return; }
+    if (page === 'goal' && (button.dataset.goalYear || button.dataset.goalQuarter || button.dataset.goalPeriodShift)) {
+      const shift = button.dataset.goalPeriodShift;
+      const options = shift === 'year' ? goalYears : goalQuarters;
+      const current = shift === 'year' ? state.goalYear : state.goalQuarter;
+      const next = shift ? options[options.indexOf(current) + Number(button.dataset.periodStep)] : '';
+      const year = button.dataset.goalYear || (shift === 'year' ? next : '');
+      const quarter = button.dataset.goalQuarter || (shift === 'quarter' ? next : '');
+      if (year && year !== state.goalYear) {
+        state.goalYear = year;
+        state.goalQuarter = year === '2026' ? 'Q2' : 'Q4';
+      } else if (quarter && quarter !== state.goalQuarter) {
+        state.goalQuarter = quarter;
+      } else return;
+      renderGoal();
+      content.querySelector('[data-person-toggle]').setAttribute('aria-expanded', 'true');
+      content.scrollTop = 0;
+      syncGoalPeriodControls();
+      return;
+    }
+    if (page === 'goal' && button.dataset.personId) {
+      state.personId = button.dataset.personId;
+      closePersonDrawer(false);
+      render();
+      content.scrollTop = 0;
+      content.querySelector('[data-person-toggle]').focus();
+      return;
+    }
+    if (button.dataset.action) { action(button.dataset.action); return; }
+    if (button.dataset.sheetAction) { finishSheet(button.dataset.sheetAction); return; }
+    if (button.dataset.categoryParent) {
+      picker.categoryParent = button.dataset.categoryParent;
+      picker.categoryChild = 'all';
+      renderLibraryPicker();
+      return;
+    }
+    if (button.dataset.categoryChild) {
+      picker.categoryChild = button.dataset.categoryChild;
+      renderLibraryPicker();
+      return;
+    }
+    if (button.dataset.pickerFilter) { picker[button.dataset.pickerFilter] = button.dataset.pickerValue; renderLibraryPicker(); return; }
+    if (button.dataset.addFromLibrary) { openLibrary(button.dataset.addFromLibrary); return; }
+    if (button.dataset.copyHistory) { openHistory(button.dataset.copyHistory); return; }
+    if (button.dataset.moduleActions) { openGoalActions(button.dataset.moduleActions); return; }
+    if (button.dataset.addManual) { closeSheet(); addGoal({ module: 'KPA', type: 'qual', name: '', desc: '', std2: '', std3: '', std4: '' }); return; }
+    if (button.dataset.deleteGoal) { event.preventDefault(); event.stopPropagation(); deleteGoal(button.dataset.deleteGoal); return; }
+    if (button.dataset.historyPeriod || button.dataset.historyYear || button.dataset.historyPeriodShift) {
+      const year = picker.period.slice(0, 4);
+      const shift = button.dataset.historyPeriodShift;
+      const choices = shift === 'year' ? historyYears : historyMonthsForYear(year);
+      const current = shift === 'year' ? year : picker.period;
+      const shifted = shift ? choices[choices.indexOf(current) + Number(button.dataset.periodStep)] : '';
+      const nextYear = button.dataset.historyYear || (shift === 'year' ? shifted : '');
+      if (nextYear === year) return;
+      const nextPeriod = nextYear ? historyMonthsForYear(nextYear)[0] : (button.dataset.historyPeriod || shifted);
+      if (nextPeriod && picker.period !== nextPeriod) {
+        picker.period = nextPeriod;
+        picker.historySelected.clear();
+        renderHistoryPicker();
+      }
+      return;
+    }
+    if (button.hasAttribute('data-history-all')) {
+      const count = historyOptions().length;
+      if (picker.historySelected.size === count) picker.historySelected.clear();
+      else picker.historySelected = new Set(Array.from({ length: count }, function (_, index) { return index; }));
+      renderHistoryPicker();
+      return;
+    }
+    if (button.dataset.modeKind) {
+      if (button.dataset.modeKind === 'approval') state.approvalMode = button.dataset.mode;
+      else state.scoreMode = button.dataset.mode;
+      render();
+      content.scrollTop = 0;
+      return;
+    }
+    if (button.dataset.removeFile) { state.files.splice(Number(button.dataset.removeFile), 1); renderFiles(); }
+  });
+  mask.addEventListener('click', function (event) { if (event.target === mask) closeSheet(); });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && mask.classList.contains('is-open')) { event.preventDefault(); closeSheet(); return; }
+    if (page !== 'goal' || !state.peopleOpen) return;
+    if (event.key === 'Escape') { event.preventDefault(); closePersonDrawer(); return; }
+    if (event.key !== 'Tab') return;
+    const buttons = Array.from(personDrawer.querySelectorAll('button, select'));
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+  window.addEventListener('resize', function () {
+    if (page !== 'goal') return;
+    content.querySelectorAll('.mp-item__name-input, .mp-goal-description textarea').forEach(resizeGoalTextarea);
+    alignGoalHeaders();
+    syncGoalStickyHeaders();
+  });
+  content.addEventListener('scroll', syncGoalStickyHeaders, { passive: true });
+  render();
+})();
