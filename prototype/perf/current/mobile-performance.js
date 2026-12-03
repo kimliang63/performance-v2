@@ -108,6 +108,17 @@
     'subordinate-2': { summary: '完成本周期研发交付与质量改进任务。', initialGrade: '符合预期', indirectComment: '交付配合顺畅，问题响应及时。', directComment: '质量改进取得阶段成果，持续跟进长期指标。' }
   };
   const evalManagerNames = { indirect: goalText('刘敏', 'Morgan Lee'), direct: goalText('王磊', 'Ryan Wang') };
+  const confirmResults = {
+    g1: { actual: '108%', score: '5.4' },
+    g2: { actual: '97%', score: '4.9' },
+    g3: { actual: '96%', score: '4.8' },
+    g4: { completion: '4项规范全部符合', grade: '符合预期' },
+    g5: { completion: '按时完成GOFO 6月迭代', grade: '符合预期' },
+    g6: { completion: '3个里程碑按时交付', grade: '符合预期+' },
+    g7: { completion: '3个版本按时发布', grade: '符合预期+' }
+  };
+  const resultStorageKey = 'hrone-perf-mobile-confirm-result';
+  const appealDraftKey = 'hrone-perf-mobile-appeal-draft';
   if (englishPreview) {
     document.documentElement.lang = 'en';
     document.title = page === 'goal' ? 'HR ONE · My Goals' : 'HR ONE · Performance Review';
@@ -205,7 +216,8 @@
     goalQuarter: 'Q2',
     peopleOpen: false,
     finishedModes: { indirect: false, direct: false },
-    result: readStorage(storageKey + '-result'),
+    result: readStorage(resultStorageKey),
+    appealDraft: readStorage(appealDraftKey) || { reason: '', goals: [] },
     files: []
   };
   const picker = { kind: '', module: '', search: '', categoryParent: 'all', categoryChild: 'all', nature: '全部', librarySelected: new Set(), period: '2026年5月', historySelected: new Set() };
@@ -639,18 +651,55 @@
   }
   function renderConfirm() {
     const final = state.result;
-    let html = intro(final ? final.status : '待确认', final ? final.tone : 'warning');
-    html += summary([{ label: '最终得分', value: '88.5', tone: 'primary' }, { label: '综合等级', value: '符合预期+', tone: 'success' }]);
-    html += section('考核结果', '', '<div class="mp-list">' + goals.map(function (goal) {
-      return '<div class="mp-row"><span class="mp-row__label">' + esc(goal.name) + '<br><span style="color:var(--hr-color-text-secondary)">' + goal.module + ' · ' + goal.weight + '%</span></span><strong class="mp-row__value">' + esc(goal.directGrade) + '</strong></div>';
-    }).join('') + '</div>');
-    html += section('总评语', '', '<div class="mp-list"><div class="mp-row"><span class="mp-row__label">员工自评</span><span class="mp-row__value">整体工作完成情况良好，主要里程碑按时交付。</span></div><div class="mp-row"><span class="mp-row__label">双线上级</span><span class="mp-row__value">跨部门协作表现突出。</span></div><div class="mp-row"><span class="mp-row__label">直线上级</span><span class="mp-row__value">重点专项推进扎实，建议加强协作复盘。</span></div></div>');
-    if (final && final.reason) html += section('异议记录', '', '<div class="mp-list"><div class="mp-row"><span class="mp-row__label">异议说明</span><span class="mp-row__value">' + esc(final.reason) + '</span></div></div>');
+    let html = confirmOverview();
+    html += ['KPI', 'KPA'].map(renderConfirmModule).join('');
+    html += section('总评语', '', '<div class="mp-confirm-comments">' + [
+      { label: '员工评语', name: employee.name, text: '本季度整体工作完成情况良好。KPI方面，资源利用率达标，UAT通过率和需求评审及时率略低于目标，已制定改进措施。KPA方面，产品管理规范落地执行，日常需求响应及时，绩效重构和AI应用项目均按里程碑计划推进完成。' },
+      { label: '双线上级评语', name: evalManagerNames.indirect, text: '在产品规划和执行方面展现了较强的能力，跨部门协作表现突出。建议进一步提升战略思维，关注行业趋势。认可其在团队建设和人才培养方面的努力。' },
+      { label: '直线上级评语', name: evalManagerNames.direct, text: '整体表现符合预期，重点专项推进扎实，关键里程碑均能按计划交付。建议在下一阶段加强跨部门协作复盘，沉淀可复用的产品与推进方法。' }
+    ].map(function (item) {
+      return '<div class="mp-confirm-comment"><div class="mp-confirm-comment__label"><strong>' + item.label + '</strong><span>' + esc(item.name) + '</span></div><p>' + esc(item.text) + '</p></div>';
+    }).join('') + '</div>', 'mp-confirm-comments-section');
+    html += section('面谈内容', '', '<div class="mp-confirm-interview"><div class="mp-confirm-interview__row"><span>飞书链接</span><a href="https://bytedance.feishu.cn/docx/interview-2026-q2-zhangming" target="_blank" rel="noopener">面谈总结文档</a></div><div class="mp-confirm-interview__row"><span>飞书总结截图</span><button type="button" class="mp-confirm-interview__preview" data-action="open-interview-image" aria-label="全屏查看飞书总结截图"><img src="../employee/interview-summary-preview.svg" alt="张明2026年第二季度绩效面谈总结截图"></button></div></div>', 'mp-confirm-interview-section');
+    if (final && final.reason) html += section('申诉记录', '', '<div class="mp-confirm-appeal-record"><p>' + esc(final.reason) + '</p>' + (final.goals && final.goals.length ? '<span>申诉考核项：' + esc(final.goals.map(function (id) { const goal = goals.find(function (item) { return item.id === id; }); return goal ? goal.name : id; }).join('、')) + '</span>' : '') + (final.files && final.files.length ? '<span>佐证材料：' + esc(final.files.join('、')) + '</span>' : '') + '</div>', 'mp-confirm-appeal-record-section');
     content.innerHTML = html;
-    footer.innerHTML = final ? '<button class="mp-button is-outline" disabled>' + esc(final.status) + '</button>' : '<button class="mp-button is-danger" data-action="appeal">有异议</button><button class="mp-button is-primary" data-action="agree">认可结果</button>';
+    alignGoalHeaders();
+    footer.innerHTML = final ? '' : '<button type="button" class="mp-button mp-confirm-appeal" data-action="appeal">有异议</button><button type="button" class="mp-button is-primary" data-action="agree">认可结果</button>';
+  }
+  function confirmOverview() {
+    const notice = state.result ? '' : '<p class="mp-confirm-overview__notice">如未在 1 个工作日内确认结果，系统将自动视为认可并完成确认。</p>';
+    return '<div class="mp-overview mp-confirm-overview"><div class="mp-confirm-overview__person"><strong>' + esc(employee.name + '｜' + employee.dept + '｜' + employee.title) + '</strong></div><div class="mp-goal-totals"><span class="mp-goal-totals__facts"><span>' + esc(employee.cycle) + '</span><span aria-hidden="true">·</span><span>' + goalCountText(goals.length) + '</span><span aria-hidden="true">·</span><span>100%</span></span></div><div class="mp-confirm-overview__results"><strong class="mp-confirm-overview__grade">符合预期+</strong><span>最终等级</span></div>' + notice + '</div>';
+  }
+  function renderConfirmModule(module) {
+    const subset = goals.filter(function (goal) { return goal.module === module; });
+    const weight = subset.reduce(function (sum, goal) { return sum + goal.weight; }, 0);
+    return '<section class="mp-section mp-goal-section mp-confirm-module" data-module="' + module + '"><div class="mp-section__head"><div class="mp-section__headline"><h2>' + module + '</h2><span class="mp-section__meta">' + goalModuleSummary(subset.length, weight) + '</span></div></div><div class="mp-list">' + subset.map(function (goal, index) {
+      const result = confirmResults[goal.id];
+      const facts = goal.type === 'quant' ? '<span>权重 <strong>' + goal.weight + '%</strong></span><span>挑战值 <strong>' + goal.challenge + goal.unit + '</strong></span><span>目标值 <strong>' + goal.target + goal.unit + '</strong></span>' : '<span>权重 <strong>' + goal.weight + '%</strong></span>';
+      const outcome = goal.type === 'quant' ? '<div><span>完成值</span><strong>' + result.actual + '</strong></div><div><span>得分</span><strong>' + result.score + '</strong></div>' : '<div class="mp-confirm-outcome__completion"><span>完成情况</span><strong>' + esc(result.completion) + '</strong></div><div><span>等级</span><strong class="' + gradeTone(result.grade).trim() + '">' + result.grade + '</strong></div>';
+      return '<div class="mp-item"><div class="mp-item__head"><span class="mp-item__index">' + (index + 1) + '.</span><div class="mp-item__copy"><span class="mp-item__name">' + esc(goal.name) + '</span></div></div><div class="mp-item__body"><p class="mp-confirm-standard">' + esc(goal.desc) + '</p><div class="mp-confirm-facts">' + facts + '</div><div class="mp-confirm-outcome' + (goal.type === 'qual' ? ' is-qual' : '') + '">' + outcome + '</div></div></div>';
+    }).join('') + '</div></section>';
+  }
+  function renderAppeal() {
+    if (state.result) {
+      content.innerHTML = confirmOverview() + section('申诉记录', '', '<div class="mp-confirm-appeal-record"><p>' + esc(state.result.reason || '结果已确认') + '</p></div>', 'mp-confirm-appeal-record-section');
+      footer.innerHTML = '';
+      return;
+    }
+    const selected = state.appealDraft.goals || [];
+    const options = ['KPI', 'KPA'].map(function (module) {
+      return '<div class="mp-appeal-goal-group"><div class="mp-appeal-goal-group__title">' + module + '</div>' + goals.filter(function (goal) { return goal.module === module; }).map(function (goal) {
+        return '<label class="mp-appeal-goal"><input type="checkbox" data-appeal-goal="' + goal.id + '"' + (selected.includes(goal.id) ? ' checked' : '') + '><span>' + esc(goal.name) + '</span></label>';
+      }).join('') + '</div>';
+    }).join('');
+    content.innerHTML = confirmOverview() + section('申诉考核项', '可多选', '<div class="mp-appeal-goals">' + options + '</div>', 'mp-appeal-section') + section('申诉内容', '必填 · 至少10字', '<div class="mp-appeal-reason"><textarea class="mp-textarea" data-appeal-reason aria-label="申诉内容" aria-required="true" rows="3" placeholder="请说明不同意的原因，至少10个字" required>' + esc(state.appealDraft.reason || '') + '</textarea></div>', 'mp-appeal-section') + section('佐证材料', '最多5份', '<div class="mp-appeal-files"><label class="mp-appeal-upload">添加材料<input type="file" data-sheet-field="files" accept=".pdf,.jpg,.jpeg,.png" multiple></label><span>PDF、JPG 或 PNG</span><ul class="mp-file-list" id="mp-file-list"></ul></div>', 'mp-appeal-section');
+    footer.innerHTML = '<button type="button" class="mp-button mp-appeal-submit" data-action="submit-appeal">提交申诉</button>';
+    renderFiles();
+    const textarea = content.querySelector('[data-appeal-reason]');
+    if (textarea) resizeGoalTextarea(textarea);
   }
   function render() {
-    ({ goal: renderGoal, approval: renderApproval, eval: renderEval, score: renderScore, confirm: renderConfirm }[page] || renderGoal)();
+    ({ goal: renderGoal, approval: renderApproval, eval: renderEval, score: renderScore, confirm: renderConfirm, appeal: renderAppeal }[page] || renderGoal)();
   }
   function showToast(message) {
     toast.textContent = message;
@@ -663,6 +712,11 @@
     mask.classList.add('is-open');
     const first = mask.querySelector('textarea, button');
     if (first) first.focus();
+  }
+  function openInterviewImage() {
+    mask.innerHTML = '<div class="mp-image-viewer" role="dialog" aria-modal="true" aria-label="飞书总结截图预览"><button type="button" class="mp-image-viewer__close" data-action="close-sheet" aria-label="关闭图片预览">×</button><img src="../employee/interview-summary-preview.svg" alt="张明2026年第二季度绩效面谈总结截图"></div>';
+    mask.classList.add('is-open', 'is-image');
+    mask.querySelector('button').focus();
   }
   function openEvalRating(goalId) {
     const goal = goals.find(function (item) { return item.id === goalId; });
@@ -678,7 +732,13 @@
     title.tabIndex = -1;
     title.focus();
   }
-  function closeSheet() { mask.classList.remove('is-open', 'is-center'); mask.innerHTML = ''; picker.kind = ''; }
+  function closeSheet() {
+    const restoreImageFocus = mask.classList.contains('is-image');
+    mask.classList.remove('is-open', 'is-center', 'is-image');
+    mask.innerHTML = '';
+    picker.kind = '';
+    if (restoreImageFocus) content.querySelector('[data-action="open-interview-image"]')?.focus();
+  }
   function markInvalid(element, message) {
     if (!element) return false;
     const details = element.closest('details');
@@ -735,7 +795,9 @@
     if (name === 'reject-score') openSheet('驳回评分', field('驳回原因 <span class="mp-required">*</span>', '<textarea class="mp-textarea" data-sheet-field="reason" placeholder="填写驳回原因"></textarea>', false, '退回员工重新自评'), 'finish-reject-score', '确认驳回');
     if (name === 'transfer') openSheet('转交评分', field('转交给 <span class="mp-required">*</span>', '<select class="mp-select" data-sheet-field="assignee"><option value="">请选择处理人</option><option value="李经理">李经理 · 产品部</option><option value="陈总监">陈总监 · 产品中心</option></select>', false), 'finish-transfer', '确认转交');
     if (name === 'agree') openSheet('确认结果', '<p class="mp-readonly">确认后不可撤回。</p>', 'finish-agree', '确认认可');
-    if (name === 'appeal') openAppeal();
+    if (name === 'appeal') location.assign(mobilePageUrl('mobile-appeal.html'));
+    if (name === 'open-interview-image') openInterviewImage();
+    if (name === 'submit-appeal') submitAppeal();
   }
   function appendGoal(goal, weight) {
     const item = Object.assign({}, goal, { id: 'gm' + Date.now() + Math.random().toString(36).slice(2, 6), weight: weight });
@@ -869,13 +931,49 @@
       section.querySelector('.mp-section__meta').innerHTML = goalModuleSummary(subset.length, weight);
     });
   }
-  function openAppeal() {
-    const options = goals.map(function (goal) { return '<label class="mp-choice"><input type="checkbox" data-appeal-goal="' + goal.id + '"><span>' + esc(goal.name) + '</span></label>'; }).join('');
-    openSheet('结果异议', '<div class="mp-field"><span class="mp-field__label">异议考核项</span><div class="mp-choice-list">' + options + '</div><div class="mp-field__help">选填，可多选</div></div>' + field('异议说明 <span class="mp-required">*</span>', '<textarea class="mp-textarea" data-sheet-field="reason" placeholder="请说明不同意的原因，至少10个字"></textarea>', false) + '<div class="mp-field"><span class="mp-field__label">佐证材料</span><input class="mp-input" type="file" data-sheet-field="files" accept=".pdf,.jpg,.jpeg,.png" multiple><ul class="mp-file-list" id="mp-file-list"></ul><div class="mp-field__help">选填，最多5份 PDF 或图片</div></div>', 'finish-appeal', '提交异议');
+  function mobilePageUrl(name) {
+    const url = new URL(name, location.href);
+    const script = document.querySelector('script[src*="mobile-performance.js"]');
+    const revision = new URL(script.src).searchParams.get('v');
+    if (revision) url.searchParams.set('rev', revision);
+    return url.toString();
+  }
+  function saveAppealDraft() {
+    const reason = content.querySelector('[data-appeal-reason]');
+    state.appealDraft = {
+      reason: reason ? reason.value : '',
+      goals: Array.from(content.querySelectorAll('[data-appeal-goal]:checked')).map(function (item) { return item.dataset.appealGoal; })
+    };
+    try { localStorage.setItem(appealDraftKey, JSON.stringify(state.appealDraft)); } catch (_) { /* Keep the current page editable. */ }
+  }
+  function submitAppeal() {
+    const reasonField = content.querySelector('[data-appeal-reason]');
+    const reason = reasonField.value.trim();
+    if (reason.length < 10) { markInvalid(reasonField, '申诉内容至少填写10个字'); return; }
+    const selected = Array.from(content.querySelectorAll('[data-appeal-goal]:checked')).map(function (item) { return item.dataset.appealGoal; });
+    const result = { status: '已提交申诉', tone: 'danger', reason: reason, goals: selected, files: state.files.map(function (file) { return file.name; }), time: new Date().toLocaleString('zh-CN', { hour12: false }) };
+    const button = footer.querySelector('[data-action="submit-appeal"]');
+    button.disabled = true;
+    const saveFiles = state.files.length ? window.HRONE_APPEAL_FILES.save('mobile-EMP0001', employee.cycle, state.files) : Promise.resolve();
+    saveFiles.then(function () {
+      try {
+        localStorage.setItem(resultStorageKey, JSON.stringify(result));
+        localStorage.removeItem(appealDraftKey);
+      } catch (_) {
+        button.disabled = false;
+        showToast('申诉内容未能保存，请重试');
+        return;
+      }
+      state.result = result;
+      location.assign(mobilePageUrl('mobile-confirm.html'));
+    }, function () {
+      button.disabled = false;
+      showToast('附件未能保存，请重试');
+    });
   }
   function renderFiles() {
     const list = document.getElementById('mp-file-list');
-    if (list) list.innerHTML = state.files.map(function (file, index) { return '<li><span>' + esc(file.name) + '</span><button type="button" data-remove-file="' + index + '" aria-label="移除' + esc(file.name) + '">移除</button></li>'; }).join('');
+    if (list) list.innerHTML = state.files.map(function (file, index) { return '<li><span>' + esc(file.name) + '</span><button type="button" data-remove-file="' + index + '" aria-label="移除' + esc(file.name) + '">×</button></li>'; }).join('');
   }
   function finishSheet(kind) {
     if (kind === 'close') { closeSheet(); return; }
@@ -939,10 +1037,9 @@
     if (kind === 'finish-transfer' && !mask.querySelector('[data-sheet-field="assignee"]').value) { showToast('请选择转交处理人'); return; }
     if (['finish-approval', 'finish-reject-approval', 'finish-reject-score'].includes(kind) && !reason) { markInvalid(reasonField, '请填写意见或原因'); return; }
     if (kind === 'finish-reject-eval' && !reason) { markInvalid(reasonField, goalText('请填写驳回原因', 'Enter a rejection reason')); return; }
-    if (kind === 'finish-appeal' && reason.length < 10) { markInvalid(reasonField, '异议说明至少填写10个字'); return; }
-    if (kind === 'finish-agree' || kind === 'finish-appeal') {
-      state.result = kind === 'finish-agree' ? { status: '已确认', tone: 'success' } : { status: '已提交异议', tone: 'danger', reason: reason, goals: Array.from(mask.querySelectorAll('[data-appeal-goal]:checked')).map(function (item) { return item.dataset.appealGoal; }), files: state.files.map(function (file) { return file.name; }) };
-      try { localStorage.setItem(storageKey + '-result', JSON.stringify(state.result)); } catch (_) { /* Demo remains complete for this session. */ }
+    if (kind === 'finish-agree') {
+      state.result = { status: '已确认', tone: 'success' };
+      try { localStorage.setItem(resultStorageKey, JSON.stringify(state.result)); } catch (_) { /* Demo remains complete for this session. */ }
     } else if (kind === 'finish-reject-eval') {
       state.draft._evalRejectReason = reason;
       saveDraft();
@@ -958,11 +1055,17 @@
     closeSheet();
     render();
     content.scrollTop = 0;
-    showToast(kind === 'finish-appeal' ? '异议已提交，HRBP将知悉' : kind === 'finish-agree' ? '结果已确认' : kind.indexOf('reject') > -1 ? goalText('已驳回', 'Rejected') : goalText('已提交', 'Submitted'));
+    showToast(kind === 'finish-agree' ? '结果已确认' : kind.indexOf('reject') > -1 ? goalText('已驳回', 'Rejected') : goalText('已提交', 'Submitted'));
   }
 
   app.addEventListener('input', function (event) {
     const target = event.target;
+    if (page === 'appeal' && target.hasAttribute('data-appeal-reason')) {
+      target.removeAttribute('aria-invalid');
+      resizeGoalTextarea(target);
+      saveAppealDraft();
+      return;
+    }
     if (target.hasAttribute('data-library-search')) { picker.search = target.value.trim(); renderLibraryPicker(); return; }
     if (!target.dataset.field || target.type === 'radio') return;
     target.removeAttribute('aria-invalid');
@@ -1006,6 +1109,7 @@
   });
   app.addEventListener('change', function (event) {
     const target = event.target;
+    if (page === 'appeal' && target.hasAttribute('data-appeal-goal')) { saveAppealDraft(); return; }
     if (target.hasAttribute('data-library-id')) {
       if (target.checked) picker.librarySelected.add(target.dataset.libraryId);
       else picker.librarySelected.delete(target.dataset.libraryId);
@@ -1033,6 +1137,7 @@
     }
     if (target.dataset.sheetField === 'files') {
       const incoming = Array.from(target.files || []);
+      if (incoming.some(function (file) { return !/\.(pdf|jpe?g|png)$/i.test(file.name); })) { showToast('仅支持 PDF、JPG 或 PNG'); target.value = ''; return; }
       if (state.files.length + incoming.length > 5) { showToast('最多添加5份材料'); target.value = ''; return; }
       state.files = state.files.concat(incoming);
       target.value = '';
