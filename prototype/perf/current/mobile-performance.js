@@ -668,7 +668,7 @@
   }
   function confirmOverview() {
     const notice = state.result ? '' : '<p class="mp-confirm-overview__notice">如未在 1 个工作日内确认结果，系统将自动视为认可并完成确认。</p>';
-    return '<div class="mp-overview mp-confirm-overview"><div class="mp-confirm-overview__person"><strong>' + esc(employee.name + '｜' + employee.dept + '｜' + employee.title) + '</strong></div><div class="mp-goal-totals"><span class="mp-goal-totals__facts"><span>' + esc(employee.cycle) + '</span><span aria-hidden="true">·</span><span>' + goalCountText(goals.length) + '</span><span aria-hidden="true">·</span><span>100%</span></span></div><div class="mp-confirm-overview__results"><strong class="mp-confirm-overview__grade">符合预期+</strong><span>最终等级</span></div>' + notice + '</div>';
+    return '<div class="mp-overview mp-confirm-overview"><div class="mp-confirm-overview__person"><strong>' + esc(employee.name + '｜' + employee.dept + '｜' + employee.title) + '</strong></div><div class="mp-goal-totals"><span class="mp-goal-totals__facts"><span>' + esc(employee.cycle) + '</span></span></div><div class="mp-confirm-overview__results"><strong class="mp-confirm-overview__grade">符合预期+</strong><span>最终等级</span></div>' + notice + '</div>';
   }
   function renderConfirmModule(module) {
     const subset = goals.filter(function (goal) { return goal.module === module; });
