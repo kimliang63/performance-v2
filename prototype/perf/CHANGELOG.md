@@ -1,3 +1,8 @@
+## 2026-12-14 方案向导选中态统一
+
+- `current/perf-scheme-wizard.html`：配置粒度、考核关系及考核组的选中项统一为浅蓝底、蓝色文字与高亮边框；评分范围单选的选中文字同步使用主色蓝。二元开关开启态保持主色蓝，交互不变。
+- 本轮修改前沿用 `confirmed/backups/baseline-20261214-after-assess-wizard-trim/`；修改后基线保存于 `confirmed/backups/baseline-20261214-after-selected-control-style/`。
+
 ## 2026-12-14 考核审定方案向导按批注精简
 
 - `current/perf-scheme-wizard.html`：动态考核关系选项改为“节点流入时动态获取”；考核审定配置移除完整流程模型提示、连续流程说明、新活动运行快照及环节时间区。
