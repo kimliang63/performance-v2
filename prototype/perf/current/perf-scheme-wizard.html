@@ -451,7 +451,7 @@ const STAGES=[
   {id:'goal',name:'目标制定',desc:'员工/上级填写绩效目标',enabled:true,status:'done',flow:'通用目标制定流程',autoStart:{enabled:false,direction:'前',days:7},autoEnd:{enabled:false,direction:'后',days:7}},
   {id:'eval',name:'绩效考核',desc:'考核人评分',enabled:false,legacyOnly:true,status:'active',flow:'通用绩效考核流程',autoStart:{enabled:true,direction:'后',days:3},autoEnd:{enabled:true,direction:'后',days:30},scoreCalculation:{enabled:false,mode:''}},
   {id:'ratify',name:'结果审定',desc:'审定人调整等级',enabled:false,legacyOnly:true,status:'pending',flow:'汇报线逐级审定',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14}},
-  {id:'assess',name:'考核审定',desc:'自评、上级评分与逐级审定共用一条流程',enabled:true,status:'pending',flow:'',startMode:'',endMode:'',evalRule:'',forcedDistRule:'',forcedDistControl:'',ratifySubmitMode:'',scoreCalculation:{enabled:false,mode:''},nodeWeights:{'员工自评':20,'直接上级评分':50,'间接上级评分':30}},
+  {id:'assess',name:'考核审定',desc:'月度新活动：考核与审定共用一条连续流程',enabled:true,status:'pending',flow:'',startMode:'',endMode:'',evalRule:'',forcedDistRule:'',forcedDistControl:'',ratifySubmitMode:'',scoreCalculation:{enabled:false,mode:''},nodeWeights:{'员工自评':20,'直接上级评分':50,'间接上级评分':30}},
   {id:'inventory',name:'绩效盘点',desc:'能力评价与九宫格校准',enabled:true,status:'pending',flow:'年度绩效盘点流程',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14},forcedDistRule:'标准七级强制分布',forcedDistGroups:[{groupId:'g1',ruleId:'标准七级强制分布',controlMode:'强控'},{groupId:'g2',ruleId:'宽松七级强制分布',controlMode:'弱控'}],capForcedDistRule:'标准三档能力强制分布',capForcedDistGroups:[{groupId:'g1',ruleId:'标准三档能力强制分布',controlMode:'强控'},{groupId:'g2',ruleId:'宽松三档能力强制分布',controlMode:'弱控'}],nineBox:null},
   {id:'confirm',name:'结果确认',desc:'员工确认绩效结果',enabled:true,status:'pending',flow:'员工确认流程',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14}},
   {id:'interview',name:'绩效面谈',desc:'上级与员工面谈',enabled:true,status:'warn',flow:'绩效面谈流程',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14}},
@@ -496,12 +496,13 @@ function deepClone(value){return JSON.parse(JSON.stringify(value));}
 function stageConfigSnapshot(stage){
   const copy={};
   Object.keys(stage||{}).forEach(function(key){
-    if(key!=='configMode'&&key!=='groupConfigs'&&key!=='activeGroupId') copy[key]=deepClone(stage[key]);
+    if(key!=='configMode'&&key!=='groupConfigs'&&key!=='activeGroupId'&&key!=='assessmentRelation') copy[key]=deepClone(stage[key]);
   });
   return copy;
 }
 function ensureStageMode(stage){
   if(stage.configMode!=='byGroup') stage.configMode='unified';
+  if(stage.assessmentRelation!=='dynamic') stage.assessmentRelation='locked';
   if(!stage.groupConfigs||typeof stage.groupConfigs!=='object'||Array.isArray(stage.groupConfigs)) stage.groupConfigs={};
   const groups=form&&Array.isArray(form.groups)?form.groups:[];
   if(!groups.some(function(g){return g.id===stage.activeGroupId;})) stage.activeGroupId=groups[0]?groups[0].id:'';
@@ -542,7 +543,7 @@ function setStageConfigMode(stageId,mode){
   if(!window.confirm(message)) return;
   const snapshot=stageConfigSnapshot(current);
   Object.keys(stage).forEach(function(key){
-    if(key!=='id'&&key!=='name'&&key!=='desc'&&key!=='status'&&key!=='configMode'&&key!=='groupConfigs'&&key!=='activeGroupId') delete stage[key];
+    if(key!=='id'&&key!=='name'&&key!=='desc'&&key!=='status'&&key!=='configMode'&&key!=='groupConfigs'&&key!=='activeGroupId'&&key!=='assessmentRelation') delete stage[key];
   });
   Object.keys(snapshot).forEach(function(key){stage[key]=deepClone(snapshot[key]);});
   stage.configMode='unified';
@@ -554,6 +555,12 @@ function selectStageGroup(stageId,groupId){
   if(!stage||(form.groups||[]).every(function(group){return group.id!==groupId;})) return;
   stage.activeGroupId=groupId;
   ensureStageGroupConfigs(stage,false);
+  render();
+}
+function setStageAssessmentRelation(stageId,mode){
+  const stage=getBaseStage(stageId);
+  if(!stage||!['locked','dynamic'].includes(mode)||prototypeState==='history') return;
+  stage.assessmentRelation=mode;
   render();
 }
 /** 方案未配考核组时的演示用示意组 */
@@ -576,7 +583,6 @@ let form={
   groups:JSON.parse(JSON.stringify(GROUPS)),
   autoCreate:{enabled:true,model:'scheme',rule:'offset',fixedDay:28,monthly:{direction:'前',days:7},quarterly:{direction:'前',days:7},semiannual:{direction:'前',days:14},annual:{direction:'前',days:30}},
   autoRemind:{enabled:true,tz:'GMT+8',dayOn:true,times:['09:00'],endOn:true,endTimes:['09:00','11:00','13:00','15:00','17:00','19:00','21:00']},
-  dynamicAssessment:'locked',
   admins:['EMP0088'],
 };
 const initialForm=deepClone(form);
@@ -957,7 +963,6 @@ function renderBasicInfo(ct){
           </div>
           <div id="autoCreatePanel" style="display:${form.autoCreate.enabled?'block':'none'}">
             ${renderAutoCreateRuleRow()}
-            ${renderDynamicAssessment()}
           </div>
         </div>
         ${renderAutoRemindBlock()}
@@ -1286,7 +1291,16 @@ function renderStageDetail(ct){
         </div>
       </div>
       ${groupTabs}
-      <div class="form-sec-bd">${cfg}</div>
+      <div class="form-sec-bd">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <label class="form-lb" style="margin:0">考核关系</label>
+          <div class="stage-mode-seg" role="group" aria-label="${stage.name}考核关系">
+            <button type="button" class="${stage.assessmentRelation==='locked'?'on':''}" aria-pressed="${stage.assessmentRelation==='locked'}" onclick="setStageAssessmentRelation('${stage.id}','locked')">开启时锁定</button>
+            <button type="button" class="${stage.assessmentRelation==='dynamic'?'on':''}" aria-pressed="${stage.assessmentRelation==='dynamic'}" onclick="setStageAssessmentRelation('${stage.id}','dynamic')">每次开启时动态匹配</button>
+          </div>
+        </div>
+        ${cfg}
+      </div>
     </div>
     ${renderNavButtons()}
   </div>`;
@@ -1380,12 +1394,16 @@ function setEvalNodeWeight(nodeName,value){
 
 const ASSESS_FLOW_NODES={
   '考核审定流程（原型示例）':[
+    {name:'员工自评 / HRBP导入',type:'分支'},
     {name:'员工自评',type:'处理',weight:20},{name:'直接上级评分',type:'处理',weight:50},{name:'间接上级评分',type:'处理',weight:30},
-    {name:'直接上级评级',type:'审定'},{name:'间接上级评级',type:'审定'},{name:'逐级上级评级',type:'审定'},{name:'HRBP审批（仅 A 级）',type:'审批'}
+    {name:'评分段结算',type:'结算'},
+    {name:'直接上级审定',type:'审定'},{name:'间接上级审定',type:'审定'},{name:'逐级部门审定',type:'审定'},{name:'HRBP审批（仅 A 级）',type:'审批'}
   ],
   '简化考核审定流程（原型示例）':[
+    {name:'员工自评 / HRBP导入',type:'分支'},
     {name:'员工自评',type:'处理',weight:30},{name:'直接上级评分',type:'处理',weight:70},
-    {name:'直接上级评级',type:'审定'},{name:'间接上级评级',type:'审定'},{name:'HRBP审批（仅 A 级）',type:'审批'}
+    {name:'评分段结算',type:'结算'},
+    {name:'直接上级审定',type:'审定'},{name:'间接上级审定',type:'审定'},{name:'HRBP审批（仅 A 级）',type:'审批'}
   ]
 };
 function assessNodes(s){return ASSESS_FLOW_NODES[s.flow]||[];}
@@ -1455,7 +1473,16 @@ function renderAssessCfg(s){
   const calc=ensureEvalScoreCalculation(s);
   const dist=FORCED_DIST_RULES.find(r=>r.name===s.forcedDistRule);
   const timesBad=cycleTimeInvalid(timeWindow.start,timeWindow.end);
+  const flowStrip=nodes.map(function(node){
+    const tone=node.type==='分支'?'color:var(--vi);background:var(--vi50)':node.type==='结算'?'color:var(--ac700);background:var(--ac50)':node.type==='审定'||node.type==='审批'?'color:var(--em700);background:var(--em50)':'color:var(--pr);background:var(--pr50)';
+    return `<span style="display:inline-flex;align-items:center;height:26px;padding:0 8px;border-radius:4px;font:500 11px/1 var(--f);white-space:nowrap;${tone}">${node.name}</span>`;
+  }).join('<span style="color:var(--c4);font:500 11px/1 var(--f)">→</span>');
   return `<div class="section-heading" id="assess-flow-heading">环节与流程</div>
+    <div style="padding:12px 14px;border:1px solid var(--dv);border-radius:var(--r2);background:var(--c0);margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px"><span style="font:600 12px/1.3 var(--f);color:var(--c8)">完整流程模型</span><span style="font:400 11px/1.3 var(--f);color:var(--c5)">一条连续实例 · 评分不结束环节</span></div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow:auto">${flowStrip}</div>
+      <div style="margin-top:9px;font:400 11px/1.55 var(--f);color:var(--c5)">“员工自评”和“HRBP 导入完成值”是二选一考核分支；文件导入只保存待核对数据，HRBP 提交所在节点后才汇入上级评分。</div>
+    </div>
     <div class="form-row tri">
       <div class="form-grp"><label class="form-lb">流程模型 <span class="req">*</span></label><select data-field="flow" class="form-input ${hasError('flow')?'field-error':''}" onchange="setAssessField('flow',this.value)"><option value="">请选择合并流程</option>${FLOW_MODELS.assess.map(m=>`<option ${s.flow===m?'selected':''}>${m}</option>`).join('')}</select>${errorText('flow')}<div class="form-hint">原型示例模型，需由流程引擎配置后提供。</div></div>
       <div class="form-grp"><label class="form-lb">开启方式 <span class="req">*</span></label><select data-field="startMode" class="form-input ${hasError('startMode')?'field-error':''}" onchange="setAssessField('startMode',this.value)"><option value="">请选择</option><option ${s.startMode==='手动开启'?'selected':''}>手动开启</option><option ${s.startMode==='定时开启'?'selected':''}>定时开启</option></select>${errorText('startMode')}</div>
@@ -1465,7 +1492,19 @@ function renderAssessCfg(s){
       <div class="time-line-row"><span class="time-col-name">开启</span>${renderCycleTimeControl('assess','window',0,'start',timeWindow.start,timesBad)}</div>
       <div class="time-line-row"><span class="time-col-name">结束</span>${renderCycleTimeControl('assess','window',0,'end',timeWindow.end,timesBad)}</div>${errorText('time')}
     </div>
-    <div class="rule-note">每名被考核人沿同一流程从自评、上级评分进入各级审定。首人到达审定节点即产生共享待办，提交仍按下方所选方式控制。重复处理人只办理一次；审定驳回返回最后一位实际办理的上级评分人。</div>
+    <div class="rule-note">每名被考核人沿同一流程从自评、上级评分进入各级审定。当前处理人的应到人员全部真实到达后，才产生共享待办；导入、预测和手动重开本身不计入到达。重复处理人只办理一次；审定驳回返回最后一位实际办理的上级评分人。</div>
+    <div style="margin-top:12px;padding:12px 14px;border:1px solid var(--dv);border-radius:var(--r2);background:var(--c0)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <span style="font:600 12px/1.3 var(--f);color:var(--c8)">新活动运行快照</span>
+        <span style="font:500 11px/1 var(--f);color:var(--em700);background:var(--em50);padding:3px 7px;border-radius:3px">发起时锁定</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px">
+        <div><div class="form-hint">名单</div><div style="font:500 12px/1.3 var(--f);color:var(--c8)">考核组人员全集</div></div>
+        <div><div class="form-hint">路径</div><div style="font:500 12px/1.3 var(--f);color:var(--c8)">评分与逐级审定</div></div>
+        <div><div class="form-hint">结算点</div><div style="font:500 12px/1.3 var(--f);color:var(--c8)">最后评分人提交后</div></div>
+        <div><div class="form-hint">异常</div><div style="font:500 12px/1.3 var(--f);color:var(--c8)">预测完成后才可启动</div></div>
+      </div>
+    </div>
     <div class="section-heading" id="assess-score-heading">评分配置</div>
     <div class="form-row"><div class="form-grp"><label class="form-lb">评价规则 <span class="req">*</span></label><select data-field="evalRule" class="form-input ${hasError('evalRule')?'field-error':''}" onchange="setAssessField('evalRule',this.value)"><option value="">请选择</option>${['通用评价规则','仓储评价规则','销售评价规则','研发评价规则'].map(r=>`<option ${s.evalRule===r?'selected':''}>${r}</option>`).join('')}</select>${errorText('evalRule')}<div class="form-hint">引用自基础设置 → 评价规则</div></div></div>
     <div style="padding:12px 14px;background:var(--c0);border:1px solid var(--dv);border-radius:var(--r2)"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font:600 13px/1.4 var(--f);color:var(--c9)">是否系统计算考核总分与初评等级</span><div class="tog ${calc.enabled?'on':''}" onclick="setAssessCalcEnabled()"><div class="tog-track"><div class="tog-knob"></div></div></div></div>${calc.enabled?`<div class="radio-group" style="margin-top:12px"><label class="radio ${calc.mode==='totalScore'?'on':''}" onclick="setAssessCalcMode('totalScore')"><span class="radio-dot"></span>仅计算考核总分</label><label class="radio ${calc.mode==='totalScoreAndGrade'?'on':''}" onclick="setAssessCalcMode('totalScoreAndGrade')"><span class="radio-dot"></span>计算总分与初评等级</label></div>${errorText('calcMode')}`:''}
@@ -1476,7 +1515,7 @@ function renderAssessCfg(s){
     <div class="form-grp"><label class="form-lb">控制模式 <span class="req">*</span></label><select data-field="forcedDistControl" class="form-input ${hasError('forcedDistControl')?'field-error':''}" onchange="setAssessField('forcedDistControl',this.value)"><option value="">请选择</option><option ${s.forcedDistControl==='强控'?'selected':''}>强控</option><option ${s.forcedDistControl==='弱控'?'selected':''}>弱控</option></select>${errorText('forcedDistControl')}</div>
     <div class="form-grp"><label class="form-lb">审定提交方式 <span class="req">*</span></label><select data-field="ratifySubmitMode" class="form-input ${hasError('ratifySubmitMode')?'field-error':''}" onchange="setAssessField('ratifySubmitMode',this.value)"><option value="">请选择</option>${RATIFY_SUBMIT_MODES.map(m=>`<option ${s.ratifySubmitMode===m?'selected':''}>${m}</option>`).join('')}</select>${errorText('ratifySubmitMode')}</div></div>
     <details style="margin:0 0 12px"><summary style="font:500 12px/1.5 var(--f);color:var(--pr);cursor:pointer">查看分布规则${dist?'：'+dist.name:''}</summary>${dist?`<table class="tbl" style="margin-top:8px"><thead><tr><th>等级</th><th>计算规则</th><th>比例</th></tr></thead><tbody>${dist.grades.map(g=>`<tr><td>${g.name}</td><td>${g.op}</td><td>${g.pct}%</td></tr>`).join('')}</tbody></table>`:'<div class="form-hint">请先选择强制分布规则</div>'}</details>
-    ${s.ratifySubmitMode==='全部提交'?'<div class="rule-note">全部提交：按“活动＋考核组＋审定节点＋当前处理人”确定应到人员。首人到达即产生共享待办；负责人员全部到达后才能提交。仍在自评或评分的人员计入应到，流程确认自动跳过该节点的人员不计入；同一处理人的不同节点分别判断。</div>':''}
+    ${s.ratifySubmitMode==='全部提交'?'<div class="rule-note">全部提交：按“活动＋考核组＋审定节点＋当前处理人”确定应到人员。负责人员全部真实到达后才产生共享待办并允许提交；仍在自评或评分的人员计入应到，流程确认自动跳过该节点的人员不计入；同一处理人的不同节点分别判断。</div>':''}
     ${renderAssessForceEnd(s,'ratify')}`;
 }
 
@@ -2082,14 +2121,6 @@ function renderAutoCreateRuleRow(){
       ruleSel+body+
     '</div></div></div>';
 }
-function renderDynamicAssessment(){
-  return '<div style="margin-top:12px">'+
-    '<span style="font:500 12px/1 var(--f);color:var(--c6);display:block;margin-bottom:6px">动态考核关系</span>'+
-    '<div style="display:flex;gap:20px">'+
-      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7)" onclick="form.dynamicAssessment=\'locked\';render()"><div style="width:16px;height:16px;border-radius:50%;border:2px solid '+(form.dynamicAssessment==='locked'?'var(--pr)':'var(--c3)')+';display:flex;align-items:center;justify-content:center">'+(form.dynamicAssessment==='locked'?'<div style="width:8px;height:8px;border-radius:50%;background:var(--pr)"></div>':'')+'</div>开启时锁定考核关系</label>'+
-      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7)" onclick="form.dynamicAssessment=\'dynamic\';render()"><div style="width:16px;height:16px;border-radius:50%;border:2px solid '+(form.dynamicAssessment==='dynamic'?'var(--pr)':'var(--c3)')+';display:flex;align-items:center;justify-content:center">'+(form.dynamicAssessment==='dynamic'?'<div style="width:8px;height:8px;border-radius:50%;background:var(--pr)"></div>':'')+'</div>每次开启时动态匹配</label>'+
-    '</div></div>';
-}
 function setAutoCreateRule(val){
   ensureAutoCreate().rule=val==='fixedDay'?'fixedDay':'offset';
   render();
@@ -2301,7 +2332,7 @@ function refreshAutoCreatePanel(){
   var panel=document.getElementById('autoCreatePanel');
   if(!panel) return;
   panel.style.display=form.autoCreate&&form.autoCreate.enabled?'block':'none';
-  panel.innerHTML=renderAutoCreateRuleRow()+renderDynamicAssessment();
+  panel.innerHTML=renderAutoCreateRuleRow();
 }
 
 function onCycleTypeChange(val){
