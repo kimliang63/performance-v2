@@ -192,18 +192,6 @@ tbody tr:last-child td{border-bottom:none}
 .act-hd-more-item:hover{background:var(--c0);color:var(--c9)}
 .act-hd-more-item.is-em{color:var(--pr);font-weight:500}
 .act-hd-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px;margin-top:14px;border-top:1px solid var(--dv)}
-.act-hd-sub{position:relative}
-.act-hd-sub-lab{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer;white-space:nowrap}
-.act-hd-sub-lab:hover{background:var(--c0);color:var(--c9)}
-.act-hd-sub-lab svg{width:12px;height:12px;color:var(--c5);flex-shrink:0}
-.act-hd-sub-menu{
-  display:none;position:absolute;right:100%;top:0;margin-right:2px;
-  background:var(--sf);border:1px solid var(--c3);border-radius:var(--r1);
-  box-shadow:0 10px 40px rgba(0,0,0,.12);min-width:240px;z-index:301;padding:4px 0;
-  max-height:360px;overflow:auto;
-}
-.act-hd-sub.open .act-hd-sub-menu{display:block}
-
 /* ═══ CHECKBOX ═══ */
 .ck{
   width:16px;height:16px;border-radius:3px;border:1.5px solid var(--c3);
@@ -1403,8 +1391,7 @@ function openActivityStatusModal(){
   activityCalGroupId='';
   var built=renderActivityStageTimes(a);
   var closeBtn='<button type="button" class="modal-close" aria-label="关闭" onclick="closeActivityCalModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
-  var mgmt=isActivitySplit(a)?stageMgmtSetsMarkup('empStageModalDd'):stageMgmtMarkup('empStageModalDd');
-  var head='<div class="modal-hd"><div id="actCalTitle" class="modal-hd-t">活动日历</div><div class="act-status-hd-ops">'+mgmt+closeBtn+'</div></div>';
+  var head='<div class="modal-hd"><div id="actCalTitle" class="modal-hd-t">活动日历</div><div class="act-status-hd-ops">'+closeBtn+'</div></div>';
   var calInner=built.empty
     ? '<div class="act-cal-empty">该活动还没有节点时间</div>'
     : '<div id="actCalCard">'+built.monthsHtml+'</div>';
@@ -1842,54 +1829,16 @@ function stageMgmtSetsMarkup(ddId){
   }).join('');
   return stageMgmtShell(ddId, sections+'<div class="stage-mgmt-global">'+stageMgmtPauseItem(ddId)+'</div>');
 }
-function stageMgmtMenuInner(ddId){
-  ddId=ddId||'actHdMoreDd';
-  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
-  if(!a) return '';
-  if(a.status==='paused'){
-    return '<div class="act-hd-more-item" onclick="resumeWholeActivity()">继续</div>';
-  }
-  if(!(a.status==='active'||a.status==='not_started')) return '';
-  if(!isActivitySplit(a)){
-    var g=getActivityGroupState(a);
-    return stageMgmtGroupItems(ddId, a, g, false)+'<div class="stage-mgmt-sep"></div>'+stageMgmtPauseItem(ddId);
-  }
-  var groups=getActivityGroupStates(a);
-  var sections=groups.map(function(g){
-    return '<div class="stage-mgmt-section">'+stageMgmtGroupItems(ddId, a, g, true)+'</div>';
-  }).join('');
-  return sections+'<div class="stage-mgmt-global">'+stageMgmtPauseItem(ddId)+'</div>';
-}
-function empExportMenuInner(){
+function empExportMenuInner(ddId){
   return ['导出名单','导出目标','导出考核结果','导出审定结果','导出面谈结果'].map(function(name){
-    return '<div class="act-hd-more-item" onclick="GHR_NAV.showToast(\''+name+'\');toggleEmpDropdown(\'actHdMoreDd\')">'+name+'</div>';
+    return '<div class="act-hd-more-item" onclick="GHR_NAV.showToast(\''+name+'\');toggleEmpDropdown(\''+ddId+'\')">'+name+'</div>';
   }).join('');
-}
-function toggleActHdSub(ev, key){
-  if(ev) ev.stopPropagation();
-  var wrap=document.getElementById('actHdMoreDd');
-  if(!wrap) return;
-  wrap.querySelectorAll('.act-hd-sub').forEach(function(el){
-    if(el.getAttribute('data-sub')===key) el.classList.toggle('open');
-    else el.classList.remove('open');
-  });
 }
 function actHdMoreMenuHtml(a){
-  var chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
   var html='<div class="act-hd-more-item" onclick="viewSchemeDetail()">活动详情</div>'
     +'<div class="act-hd-more-item" onclick="viewOpLog()">操作日志</div>';
   if(isAssessActivity(a)){
-    html+='<div class="act-hd-more-item" onclick="openPredictionDetail()">预测路径</div>'
-      +'<div class="act-hd-more-item" onclick="openInterventionDialog()">流程干预</div>';
-  }
-  var showMgmt=a.status==='active'||a.status==='not_started'||a.status==='paused';
-  var canToolbar=a.status==='active'||a.status==='not_started';
-  if(showMgmt||canToolbar) html+='<div style="height:1px;background:var(--dv);margin:4px 0"></div>';
-  if(showMgmt){
-    html+='<div class="act-hd-sub" data-sub="stage"><div class="act-hd-sub-lab" onclick="toggleActHdSub(event,\'stage\')">环节管理'+chev+'</div><div class="act-hd-sub-menu">'+stageMgmtMenuInner('actHdMoreDd')+'</div></div>';
-  }
-  if(canToolbar){
-    html+='<div class="act-hd-sub" data-sub="export"><div class="act-hd-sub-lab" onclick="toggleActHdSub(event,\'export\')">导出'+chev+'</div><div class="act-hd-sub-menu">'+empExportMenuInner()+'</div></div>';
+    html+='<div class="act-hd-more-item" onclick="openPredictionDetail()">预测路径</div>';
   }
   if(a.status==='ended'){
     html+='<div style="height:1px;background:var(--dv);margin:4px 0"></div><div class="act-hd-more-item is-em" onclick="showArchiveDlg()">归档</div>';
@@ -2017,36 +1966,56 @@ function openPredictionDetail(){
     +'<div style="margin-top:14px;padding:10px 12px;background:var(--pr50);border-left:3px solid var(--pr);font:400 12px/1.5 var(--f);color:var(--c6)">到齐口径：活动 × 考核组 × 审定节点 × 当前处理人。员工真实进入节点才计入已到；导入、预测和手动重开不直接计入。</div></div></div>';
   overlay.addEventListener('click',function(e){if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);
 }
-function openInterventionDialog(){
-  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});if(!a)return;
+function openBatchInterventionDialog(){
+  openInterventionDialog(Array.from(employeeSelection.ids));
+}
+function openInterventionDialog(empIds){
+  var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
+  if(!a||!isAssessActivity(a)||a.status!=='active') return;
+  var ids=Array.isArray(empIds)?empIds:[];
+  var targets=EMPLOYEE_LIST.filter(function(emp){return ids.indexOf(emp.emp)>=0;});
+  if(!targets.length){GHR_NAV.showToast('请先选择人员');return;}
+  var targetLabel=targets.length===1?targets[0].name+'（'+targets[0].emp+'）':'已选 '+targets.length+' 人';
   var overlay=document.createElement('div');overlay.className='modal-ov on';overlay.id='assessInterventionModal';
-  overlay.innerHTML='<div class="modal" role="dialog" aria-modal="true" style="width:520px"><div class="modal-hd"><div class="modal-hd-t">流程干预</div><button class="modal-close" aria-label="关闭" onclick="this.closest(\'.modal-ov\').remove()">×</button></div><div class="modal-bd" style="padding:18px 20px"><div class="form-row"><div class="modal-label">干预动作<span class="req">*</span></div><select id="assessInterventionAction" class="modal-input"><option>指定当前节点接手人</option><option>手动终止</option><option>手动重开</option></select></div><div class="form-row"><div class="modal-label">当前节点接手人</div><select id="assessInterventionHandler" class="modal-input"><option>赵六（HRBP）</option><option>周八（SSC绩效专员）</option><option>郑十一（市场部总监）</option></select></div><div class="form-row"><div class="modal-label">操作原因<span class="req">*</span></div><textarea id="assessInterventionReason" class="modal-input" rows="3" placeholder="请输入本次流程干预原因"></textarea><div id="assessInterventionError" class="form-err">请输入操作原因</div></div></div><div class="modal-ft"><button class="btn btn-s" onclick="this.closest(\'.modal-ov\').remove()">取消</button><button class="btn btn-p" onclick="submitIntervention()">确认操作</button></div></div>';
+  overlay.targetIds=targets.map(function(emp){return emp.emp;});
+  overlay.innerHTML='<div class="modal" role="dialog" aria-modal="true" style="width:520px;max-width:calc(100vw - 32px)"><div class="modal-hd"><div class="modal-hd-t">流程干预</div><button class="modal-close" aria-label="关闭" onclick="this.closest(\'.modal-ov\').remove()">×</button></div><div class="modal-bd" style="padding:18px 20px"><div class="form-row"><div class="modal-label">操作对象</div><div style="font:500 13px/1.4 var(--f);color:var(--c8)">'+escAct(targetLabel)+'</div></div><div class="form-row"><div class="modal-label">干预动作<span class="req">*</span></div><select id="assessInterventionAction" class="modal-input" onchange="document.getElementById(\'assessInterventionHandlerRow\').style.display=this.value===\'手动终止\'?\'none\':\'\'"><option>指定当前节点接手人</option><option>手动终止</option><option>手动重开</option></select></div><div class="form-row" id="assessInterventionHandlerRow"><div class="modal-label">当前节点接手人</div><select id="assessInterventionHandler" class="modal-input"><option>赵六（HRBP）</option><option>周八（SSC绩效专员）</option><option>郑十一（市场部总监）</option></select></div><div class="form-row"><div class="modal-label">操作原因<span class="req">*</span></div><textarea id="assessInterventionReason" class="modal-input" rows="3" placeholder="请输入本次流程干预原因"></textarea><div id="assessInterventionError" class="form-err">请输入操作原因</div></div></div><div class="modal-ft"><button class="btn btn-s" onclick="this.closest(\'.modal-ov\').remove()">取消</button><button class="btn btn-p" onclick="submitIntervention()">确认操作</button></div></div>';
   overlay.addEventListener('click',function(e){if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);
 }
 function submitIntervention(){
+  var modal=document.getElementById('assessInterventionModal');
+  if(!modal) return;
   var action=document.getElementById('assessInterventionAction').value,reason=document.getElementById('assessInterventionReason').value.trim();
   if(!reason){document.getElementById('assessInterventionError').classList.add('show');return;}
   var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
-  if(a){
-    var handler=document.getElementById('assessInterventionHandler').value;
-    var logType=action==='手动终止'?'流程终止':action==='手动重开'?'流程重开':'指定节点接手人';
-    a.lastIntervention={action:action,reason:reason,operator:'当前用户',time:'2026-12-10 10:30'};
-    if(action==='手动终止'){a.flowState='已终止';a.stageStatus='已终止';a.blockingReason='流程已手动终止，待手动重开';}
-    if(action==='手动重开'){
-      a.status='active';a.flowState='已激活';a.stageStatus='处理中';
-      a.currentStage=a.currentStage||'考核审定';
-      a.currentNode=a.currentNode&&a.currentNode!=='预测待处理'?a.currentNode:'直接上级审定';
-      a.blockingReason='重开后等待当前节点真实到达';
+  if(!a) return;
+  var handler=document.getElementById('assessInterventionHandler').value;
+  var targets=EMPLOYEE_LIST.filter(function(emp){return modal.targetIds.indexOf(emp.emp)>=0;});
+  var applicable=targets.filter(function(emp){
+    var status=getParticipantStageStatus(emp,a);
+    if(action==='手动重开') return status==='已终止';
+    return status==='进行中'||status==='已暂停'||status==='流程开启中';
+  });
+  if(!applicable.length){GHR_NAV.showToast('所选人员当前状态不适用该干预动作');return;}
+  var now=formatTime(new Date()).replace(/\//g,'-').slice(0,16);
+  applicable.forEach(function(emp){
+    if(action==='手动终止'){
+      emp.status='已终止';emp.todoCreated=false;emp.handler='-';
+    }else if(action==='手动重开'){
+      emp.forceEnded=false;emp.forceEndAt='';emp.forceEndStage='';emp.forceEndNode='';
+      emp.status='进行中';emp.todoCreated=true;emp.handler=handler;
+    }else{
+      emp.handler=handler;
     }
-    if(action==='指定当前节点接手人'){a.currentNode=(a.currentNode||'当前节点')+' · 接手人 '+handler;}
-    OP_LOGS.unshift({
-      time:'2026-12-10 10:30',operator:'当前用户',operatorId:'EMP0000',type:logType,typeGroup:'考核审定',
-      target:a.name+' - '+(a.currentNode||a.currentStage||'当前流程'),
-      detail:action+'；原因：'+reason+(action==='指定当前节点接手人'?'；接手人：'+handler:''),
-      result:'成功',todoResult:action==='手动终止'?'待办已撤销':'已更新',notifyResult:'已记录'
-    });
-  }
-  var modal=document.getElementById('assessInterventionModal');if(modal)modal.remove();renderApp();GHR_NAV.showToast(action+'已记录，原型状态已更新');
+    emp.updateTime=now;
+  });
+  var logType=action==='手动终止'?'流程终止':action==='手动重开'?'流程重开':'指定节点接手人';
+  OP_LOGS.unshift({
+    time:now,operator:'当前用户',operatorId:'EMP0000',type:logType,typeGroup:'考核审定',
+    target:a.name+' - '+(applicable.length===1?applicable[0].name+'（'+applicable[0].emp+'）':applicable.length+' 人'),
+    detail:action+'；原因：'+reason+(action==='手动终止'?'':'；接手人：'+handler)+(applicable.length<targets.length?'；'+(targets.length-applicable.length)+' 人状态不适用':''),
+    result:'成功',todoResult:action==='手动终止'?'待办已撤销':'已更新',notifyResult:'已记录'
+  });
+  modal.remove();renderApp();GHR_NAV.showToast('已对 '+applicable.length+' 人执行'+action+(applicable.length<targets.length?'，其余人员状态不适用':''));
 }
 function renderEmployeeList(){
   const a=ACTIVITIES.find(x=>x.id===currentDetailId);
@@ -2116,6 +2085,7 @@ function renderEmployeeList(){
           ${assessAlertHtml}
           ${nextExecHtml?`<span class="stage-current-sep"></span><span class="stage-end-hint">${nextExecHtml}</span>`:''}
         </button>
+        ${showStageMgmt?(isActivitySplit(a)?stageMgmtSetsMarkup('empStageDd'):stageMgmtMarkup('empStageDd')):''}
       </div>
 
       <span style="flex:1"></span>
@@ -2149,12 +2119,20 @@ function renderEmployeeList(){
             <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="batchEmployeeAction('转交');toggleEmpDropdown('empBatchDd')">转交</div>
             <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="batchEmployeeAction('暂停');toggleEmpDropdown('empBatchDd')">暂停</div>
             <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="batchEmployeeAction('继续');toggleEmpDropdown('empBatchDd')">继续</div>
+            ${isAssessActivity(a)&&canOperate?`<div style="height:1px;background:var(--dv);margin:4px 0"></div><div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--c7);cursor:pointer" onclick="openBatchInterventionDialog();toggleEmpDropdown('empBatchDd')">流程干预</div>`:''}
             <div style="height:1px;background:var(--dv);margin:4px 0"></div>
             <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--ro);cursor:pointer" onclick="batchEmployeeAction('终止');toggleEmpDropdown('empBatchDd')">终止</div>
             <div style="padding:8px 14px;font:400 13px/1 var(--f);color:var(--ro);cursor:pointer" onclick="batchEmployeeAction('移除');toggleEmpDropdown('empBatchDd')">移除</div>
           </div>
         </div>
         `:''}
+        ${canUseToolbar?`<div style="position:relative;display:inline-flex">
+          <button type="button" class="btn btn-s" onclick="toggleEmpDropdown('empExportDd')" aria-haspopup="menu" style="gap:6px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>导出
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="empExportDd" style="display:none;position:absolute;top:calc(100% + 4px);right:0;background:var(--sf);border:1px solid var(--c3);border-radius:var(--r1);box-shadow:0 6px 16px rgba(0,0,0,.08);min-width:150px;z-index:100;padding:4px 0">${empExportMenuInner('empExportDd')}</div>
+        </div>`:''}
         <div style="position:relative;display:inline-flex">
           <button type="button" class="emp-col-btn" onclick="toggleEmpColPanel(event)" title="列设置">${I.gear}<span>列设置</span></button>
           <div class="emp-col-panel" id="empColPanel" onclick="event.stopPropagation()">${empColPanelHtml()}</div>
@@ -2235,6 +2213,7 @@ function renderEmployeeList(){
                      <div style="height:1px;background:var(--dv);margin:3px 0"></div>
                      <div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--ro);cursor:pointer" onclick="GHR_NAV.showToast('已终止');toggleEmpDropdown('empOp${i}')">终止</div>`:
                     `<div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--c4)">无更多操作</div>`}
+                    ${isAssessActivity(a)&&canOperate&&getParticipantStageStatus(r,a)!=='导入完成'?`<div style="height:1px;background:var(--dv);margin:3px 0"></div><div style="padding:6px 12px;font:400 12px/1 var(--f);color:var(--c7);cursor:pointer" onclick="openInterventionDialog(['${r.emp}']);toggleEmpDropdown('empOp${i}')">流程干预</div>`:''}
                   </div>
                 </div>`:''}
               </div>
@@ -2833,7 +2812,6 @@ function toggleEmpDropdown(id){
   if(!dd) return;
   const wasOpen=dd.style.display==='block';
   document.querySelectorAll('[id$="Dd"],[id^="empOp"]').forEach(el=>{if(el.tagName==='DIV')el.style.display='none';});
-  document.querySelectorAll('.act-hd-sub.open').forEach(function(el){el.classList.remove('open');});
   if(!wasOpen) dd.style.display='block';
 }
 document.addEventListener('click',function(e){

@@ -1,3 +1,8 @@
+## 2026-12-14 活动详情操作入口调整
+
+- `current/perf-activity-detail.html`：流程干预从活动标题“更多”移入批量操作和人员行“更多”，按所选人员或当前行执行原型干预；环节管理移回当前环节统计条旁；导出移回列表右侧操作区。
+- 修改前基线沿用 `confirmed/backups/baseline-20261214-after-activity-calendar-trim/`；修改后基线保存于 `confirmed/backups/baseline-20261214-after-activity-action-placement/`。
+
 ## 2026-12-14 活动日历按活动级精简
 
 - `current/perf-activity-detail.html`：移除活动日历中的单个审定人到齐及阻塞摘要；当前环节统计条仅保留活动级环节和总体完成率，预测异常或流程终止时显示简短提示，避免将单个节点状态误作整个活动状态。
