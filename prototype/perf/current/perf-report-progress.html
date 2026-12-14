@@ -127,7 +127,7 @@ tbody tr:last-child td{border-bottom:none}
 .total-row:hover td,.total-row:hover .dept-c,.total-row:hover .part-c,.total-row:hover .skip-c{background:var(--c0)}
 
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px}
-.modal{background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-modal);width:min(1120px,calc(100vw - 48px));max-height:80vh;overflow:hidden;display:flex;flex-direction:column}
+.modal{background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-modal);width:min(1240px,calc(100vw - 48px));max-height:80vh;overflow:hidden;display:flex;flex-direction:column}
 .modal-hd{padding:16px 20px;border-bottom:1px solid var(--dv);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .modal-hd-title{font:600 15px/1.3 var(--f);color:var(--c9)}
 .modal-close{width:28px;height:28px;border-radius:var(--r1);border:none;background:transparent;color:var(--c5);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -166,7 +166,7 @@ tbody tr:last-child td{border-bottom:none}
 .node-trig .org-caret{position:absolute;right:10px;color:var(--c4);pointer-events:none}
 .node-pick-panel{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:40;max-height:220px;overflow:auto;background:var(--sf);border:1px solid var(--c2);border-radius:var(--r1);box-shadow:0 10px 40px -10px rgba(0,0,0,.12),0 2px 10px -2px rgba(0,0,0,.04);padding:4px}
 .node-pick-panel .col-set-item:hover{background:var(--c0)}
-.flow-tbl{width:100%;border-collapse:collapse;min-width:1080px}
+.flow-tbl{width:100%;border-collapse:collapse;min-width:1180px}
 .flow-tbl th{padding:8px 12px;font:600 11px/1 var(--f);color:var(--c5);text-align:left;border-bottom:1px solid var(--dv);background:var(--c0);white-space:nowrap;position:sticky;top:0;z-index:1}
 .flow-tbl td{padding:9px 12px;font:400 12px/1.4 var(--f);color:var(--c7);border-bottom:1px solid var(--dv)}
 .flow-tbl tr:last-child td{border-bottom:none}
@@ -214,7 +214,13 @@ var GROUPS=[
     {type:'col',key:'考核人评分'},{type:'col',key:'已完成'},{type:'col',key:'已终止'},{type:'rate',key:'完成率'}
   ]},
   {id:'ratify',name:'结果审定',cls:'ratify',cols:['未开始','进行中','已完成'],rates:['完成率']},
-  {id:'confirm',name:'结果确认',cls:'confirm',cols:['未开始','进行中','已确认','申诉'],rates:['完成率']}
+  {id:'confirm',name:'结果确认',cls:'confirm',cols:['未开始','进行中','已确认','申诉'],rates:['完成率']},
+  {id:'overdue',name:'逾期终止',cls:'overdue',noFlow:true,cols:['目标未制定','目标未审批','考核未自评','考核未评分','面谈未完成'],rates:['逾期率'],order:[
+    {type:'col',key:'逾期终止'},{type:'rate',key:'逾期率'},
+    {type:'col',key:'目标未制定'},{type:'col',key:'目标未审批'},
+    {type:'col',key:'考核未自评'},{type:'col',key:'考核未评分'},
+    {type:'col',key:'面谈未完成'}
+  ]}
 ];
 
 var ORG_TREE={id:'all',name:'全部组织',kind:'root',children:[
@@ -308,23 +314,23 @@ function person(p){
 }
 
 var PEOPLE=[
-  person({empId:'EMP0001',name:'张明',dept:'产品部',orgId:'prod-1',period:'2026年Q2',node:'已终止',handler:'',goal:'已完成',eval:'已终止',ratify:'未开始',confirm:'未开始'}),
-  person({empId:'EMP0006',name:'刘洋',dept:'产品部',orgId:'prod-1',period:'2026年Q2',node:'已终止',handler:'',goal:'已完成',talk:'已终止',eval:'未开始',ratify:'未开始',confirm:'未开始'}),
+  person({empId:'EMP0001',name:'张明',dept:'产品部',orgId:'prod-1',period:'2026年Q2',node:'已终止',handler:'',goal:'已完成',eval:'已终止',ratify:'未开始',confirm:'未开始',overdueType:'考核未自评'}),
+  person({empId:'EMP0006',name:'刘洋',dept:'产品部',orgId:'prod-1',period:'2026年Q2',node:'已终止',handler:'',goal:'已终止',eval:'未开始',ratify:'未开始',confirm:'未开始',overdueType:'目标未制定'}),
   person({empId:'EMP0011',name:'钱敏',dept:'产品部',orgId:'prod-1',period:'2026年Q2',node:'考核人评分',handler:'王总监',goal:'已完成',eval:'考核人评分',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0016',name:'朱伟',dept:'产品部',orgId:'prod-1',period:'2026年Q2',node:'目标审批',handler:'王总监',goal:'审批中',eval:'未开始',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0021',name:'许亮',dept:'产品部',orgId:'prod-2',period:'2026年Q2',node:'目标审批',handler:'王总监',goal:'审批中',eval:'未开始',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0026',name:'曹颖',dept:'产品部',orgId:'prod-2',period:'2026年Q2',node:'已完成',handler:'',goal:'已完成',eval:'已完成',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0031',name:'冯佳',dept:'产品部',orgId:'prod-2',period:'2026年Q2',node:'目标审批',handler:'王总监',goal:'审批中',eval:'未开始',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0036',name:'薛宁',dept:'产品部',orgId:'prod-2',period:'2026年Q2',node:'已完成',handler:'',goal:'已完成',eval:'已完成',ratify:'未开始',confirm:'未开始'}),
-  person({empId:'EMP0002',name:'李华',dept:'技术部',orgId:'tech-plat',period:'2026年Q2',node:'已终止',handler:'',goal:'已完成',eval:'已终止',ratify:'未开始',confirm:'未开始'}),
+  person({empId:'EMP0002',name:'李华',dept:'技术部',orgId:'tech-plat',period:'2026年Q2',node:'已终止',handler:'',goal:'已完成',eval:'已终止',ratify:'未开始',confirm:'未开始',overdueType:'考核未评分'}),
   person({empId:'EMP0007',name:'周婷',dept:'技术部',orgId:'tech-plat',period:'2026年Q2',node:'自评中',handler:'周婷',goal:'已完成',eval:'自评中',ratify:'未开始',confirm:'未开始'}),
-  person({empId:'EMP0012',name:'黄波',dept:'技术部',orgId:'tech-plat',period:'2026年Q2',node:'已终止',handler:'',goal:'已完成',talk:'已终止',eval:'未开始',ratify:'未开始',confirm:'未开始'}),
+  person({empId:'EMP0012',name:'黄波',dept:'技术部',orgId:'tech-plat',period:'2026年Q2',node:'已终止',handler:'',goal:'已终止',eval:'未开始',ratify:'未开始',confirm:'未开始',overdueType:'目标未审批'}),
   person({empId:'EMP0017',name:'胡洁',dept:'技术部',orgId:'tech-plat',period:'2026年Q2',node:'自评中',handler:'胡洁',goal:'已完成',eval:'自评中',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0022',name:'邓超',dept:'技术部',orgId:'tech-app',period:'2026年Q2',node:'目标审批',handler:'王总监',goal:'审批中',eval:'未开始',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0027',name:'潘磊',dept:'技术部',orgId:'tech-app',period:'2026年Q2',node:'目标审批',handler:'王总监',goal:'审批中',eval:'未开始',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0032',name:'韩梅',dept:'技术部',orgId:'tech-app',period:'2026年Q2',node:'目标审批',handler:'王总监',goal:'审批中',eval:'未开始',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0037',name:'邱峰',dept:'技术部',orgId:'tech-app',period:'2026年Q2',node:'考核人评分',handler:'王总监',goal:'已完成',eval:'考核人评分',ratify:'未开始',confirm:'未开始'}),
-  person({empId:'EMP0003',name:'王芳',dept:'市场部',orgId:'market-brand',period:'2026年Q2',node:'已完成',handler:'',goal:'已完成',eval:'已完成',ratify:'未开始',confirm:'未开始'}),
+  person({empId:'EMP0003',name:'王芳',dept:'市场部',orgId:'market-brand',period:'2026年Q2',node:'已终止',handler:'',goal:'已完成',talk:'已终止',eval:'已完成',ratify:'未开始',confirm:'未开始',overdueType:'面谈未完成'}),
   person({empId:'EMP0008',name:'吴强',dept:'市场部',orgId:'market-brand',period:'2026年Q2',node:'已完成',handler:'',goal:'已完成',eval:'已完成',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0013',name:'林燕',dept:'市场部',orgId:'market-brand',period:'2026年Q2',node:'已完成',handler:'',goal:'已完成',eval:'已完成',ratify:'未开始',confirm:'未开始'}),
   person({empId:'EMP0018',name:'郭明',dept:'市场部',orgId:'market-ch',period:'2026年Q2',node:'已完成',handler:'',goal:'已完成',eval:'已完成',ratify:'未开始',confirm:'未开始'}),
@@ -361,7 +367,7 @@ var filter={cycle:'2026年Q2',orgId:'all',activity:'',area:''};
 var viewMode='dept';
 var filterOpen=false;
 var collapsed={};
-var groupOn={count:true,goal:true,talk:true,eval:true,ratify:true,confirm:true};
+var groupOn={count:true,goal:true,talk:true,eval:true,ratify:true,confirm:true,overdue:true};
 var FLOW_DEFS={
   goal:[
     {id:'goal-online',name:'线上制定目标通用流程',nodes:[
@@ -494,7 +500,7 @@ function getPeople(){
 }
 
 function emptyRow(org){
-  return {id:org.id,name:org.name,kind:org.kind,total:0,skip:0,goal:{},talk:{},eval:{},ratify:{},confirm:{},children:[]};
+  return {id:org.id,name:org.name,kind:org.kind,total:0,skip:0,goal:{},talk:{},eval:{},ratify:{},confirm:{},overdue:{},children:[]};
 }
 
 function colKey(groupId, status){
@@ -506,6 +512,12 @@ function colKey(groupId, status){
 
 function addCount(row,p){
   GROUPS.forEach(function(g){
+    if(g.id==='overdue'){
+      if(!p.overdueType) return;
+      row.overdue['逾期终止']=(row.overdue['逾期终止']||0)+1;
+      row.overdue[p.overdueType]=(row.overdue[p.overdueType]||0)+1;
+      return;
+    }
     var key=colKey(g.id, p[g.id]);
     row[g.id][key]=(row[g.id][key]||0)+1;
   });
@@ -646,6 +658,12 @@ function partPeople(orgId){
 function cellPeople(orgId,groupId,col){
   if(groupId==='skip') return skipPeople(orgId);
   if(groupId==='part'||col==='参与') return partPeople(orgId);
+  if(groupId==='overdue'){
+    return getPeople().filter(function(p){
+      if(!inNode(orgId,p)||p.skip||!p.overdueType) return false;
+      return col==='逾期终止'||p.overdueType===col;
+    });
+  }
   var g=GROUPS.find(function(x){ return x.id===groupId; })||{id:groupId};
   return getPeople().filter(function(p){
     return inNode(orgId, p) && !p.skip && colKey(g.id, p[g.id])===col;
@@ -695,6 +713,7 @@ function modalGroupRef(groupId){
 
 function cellStageStatus(p,groupId,col){
   if(groupId==='skip') return {stage:'—',status:'未参与'};
+  if(groupId==='overdue') return {stage:col==='逾期终止'?'逾期终止':col,status:'已终止'};
   if(groupId==='part'){
     if(p.skip) return {stage:'—',status:'未参与'};
     if(p.confirm&&p.confirm!=='未开始') return {stage:'结果确认',status:p.confirm};
@@ -718,6 +737,10 @@ function openCell(orgId,groupId,col){
   renderModal(modalGroupRef(groupId),list);
 }
 
+function personReason(p){
+  return p.terminationReason||p.overdueType||'—';
+}
+
 function renderModal(group,list){
   var q=(modalState.search||'').trim();
   var shown=list.filter(function(p){
@@ -733,11 +756,11 @@ function renderModal(group,list){
   if(!shown.length){
     html+='<div class="empty">没有匹配的人员</div>';
   }else{
-    html+='<div class="modal-tbl-wrap"><table class="flow-tbl"><thead><tr><th>姓名（工号）</th><th>部门</th><th>人员状态</th><th>用工形式</th><th>划分区域</th><th>岗位</th><th>职级</th><th>入职日期</th><th>活动名称</th><th>当前环节</th><th>当前处理人</th><th>当前状态</th></tr></thead><tbody>';
+    html+='<div class="modal-tbl-wrap"><table class="flow-tbl"><thead><tr><th>姓名（工号）</th><th>部门</th><th>人员状态</th><th>用工形式</th><th>划分区域</th><th>岗位</th><th>职级</th><th>入职日期</th><th>活动名称</th><th>当前环节</th><th>当前处理人</th><th>当前状态</th><th>原因</th></tr></thead><tbody>';
     shown.forEach(function(p){
       var ss=cellStageStatus(p,modalState.groupId,modalState.col);
       var st=ss.status==='已终止'||ss.status==='申诉'?'<span class="tag tag-ro">'+ss.status+'</span>':ss.status==='已完成'||ss.status==='已确认'?'<span class="tag tag-em">'+ss.status+'</span>':ss.status==='未开始'||ss.status==='未参与'?'<span class="tag">'+ss.status+'</span>':'<span class="tag tag-pr">'+ss.status+'</span>';
-      html+='<tr><td style="font-weight:500;color:var(--c9);white-space:nowrap">'+p.name+'（'+p.empId+'）</td><td>'+p.dept+'</td><td>'+p.empStatus+'</td><td>'+p.workType+'</td><td>'+p.area+'</td><td>'+p.job+'</td><td>'+p.rank+'</td><td class="mono">'+p.hireDate+'</td><td>'+p.activity+'</td><td>'+ss.stage+'</td><td>'+p.handler+'</td><td>'+st+'</td></tr>';
+      html+='<tr><td style="font-weight:500;color:var(--c9);white-space:nowrap">'+p.name+'（'+p.empId+'）</td><td>'+p.dept+'</td><td>'+p.empStatus+'</td><td>'+p.workType+'</td><td>'+p.area+'</td><td>'+p.job+'</td><td>'+p.rank+'</td><td class="mono">'+p.hireDate+'</td><td>'+p.activity+'</td><td>'+ss.stage+'</td><td>'+p.handler+'</td><td>'+st+'</td><td>'+personReason(p)+'</td></tr>';
     });
     html+='</tbody></table></div>';
   }
@@ -782,11 +805,11 @@ function exportModalList(){
     if(!q) return true;
     return p.name.indexOf(q)!==-1 || p.empId.toLowerCase().indexOf(q.toLowerCase())!==-1;
   });
-  var headers=['姓名（工号）','部门','人员状态','用工形式','划分区域','岗位','职级','入职日期','活动名称','当前环节','当前处理人','当前状态'];
+  var headers=['姓名（工号）','部门','人员状态','用工形式','划分区域','岗位','职级','入职日期','活动名称','当前环节','当前处理人','当前状态','原因'];
   var lines=[headers.map(csvCell).join(',')];
   shown.forEach(function(p){
     var ss=cellStageStatus(p,modalState.groupId,modalState.col);
-    lines.push([p.name+'（'+p.empId+'）',p.dept,p.empStatus,p.workType,p.area,p.job,p.rank,p.hireDate,p.activity,ss.stage,p.handler,ss.status].map(csvCell).join(','));
+    lines.push([p.name+'（'+p.empId+'）',p.dept,p.empStatus,p.workType,p.area,p.job,p.rank,p.hireDate,p.activity,ss.stage,p.handler,ss.status,personReason(p)].map(csvCell).join(','));
   });
   downloadCsv('考核进度明细.csv', lines, '已导出 '+shown.length+' 人');
 }
@@ -801,7 +824,7 @@ function statusCls(col, n){
 
 function countBtn(row,g,col){
   var n=row[g.id][col]||0;
-  var extra=statusCls(col, n);
+  var extra=g.id==='overdue'?(n?' num-ro':''):statusCls(col, n);
   var on=modalState&&modalState.orgId===row.id&&modalState.groupId===g.id&&modalState.col===col?' on':'';
   return '<button class="num-link'+extra+on+'" onclick="openCell(\''+qid(row.id)+'\',\''+g.id+'\',\''+col+'\')">'+n+'</button>';
 }
@@ -943,6 +966,7 @@ function renderColSet(){
   });
   html+='</div></div><div class="col-set-sec"><div class="col-set-h">绑定流程</div>';
   GROUPS.forEach(function(g){
+    if(g.noFlow) return;
     var procs=FLOW_DEFS[g.id]||[];
     var cols=FLOW_NODE_COLS[g.id]||[];
     var selected=procs.filter(function(p){ return isFlowProcOn(p.id); });
@@ -1016,6 +1040,9 @@ function groupRates(row,g){
   }
   if(g.id==='confirm'){
     return { '完成率': pct(row.confirm['已确认']||0) };
+  }
+  if(g.id==='overdue'){
+    return { '逾期率': pct(row.overdue['逾期终止']||0) };
   }
   return {};
 }
@@ -1169,7 +1196,7 @@ function render(){
   var people=getPeople();
   var cycleOptions=getCycles().map(function(c){ return '<option value="'+c+'"'+(filter.cycle===c?' selected':'')+'>'+c+'</option>'; }).join('');
   var areaOptions=getAreas().map(function(a){ return '<option value="'+a.replace(/"/g,'&quot;')+'"'+(filter.area===a?' selected':'')+'>'+a+'</option>'; }).join('');
-  var totals={id:'total',name:'合计',total:people.length,skip:0,goal:{},talk:{},eval:{},ratify:{},confirm:{}};
+  var totals={id:'total',name:'合计',total:people.length,skip:0,goal:{},talk:{},eval:{},ratify:{},confirm:{},overdue:{}};
   people.forEach(function(p){
     if(p.skip) totals.skip+=1;
     else addCount(totals,p);
@@ -1319,7 +1346,7 @@ function exportView(){
     groupItems(g).forEach(function(it){ h1.push(g.name); h2.push(it.key); });
   });
   var people=getPeople();
-  var totals={id:'total',name:'合计',total:people.length,skip:0,goal:{},talk:{},eval:{},ratify:{},confirm:{}};
+  var totals={id:'total',name:'合计',total:people.length,skip:0,goal:{},talk:{},eval:{},ratify:{},confirm:{},overdue:{}};
   people.forEach(function(p){ if(p.skip) totals.skip+=1; else addCount(totals,p); });
   var lines=[h1.map(csvCell).join(','), h2.map(csvCell).join(','), exportRowVals(totals).map(csvCell).join(',')];
   function walk(row){
@@ -1332,11 +1359,11 @@ function exportView(){
 }
 function exportPeople(){
   exportOpen=false;
-  var headers=['姓名（工号）','部门','人员状态','用工形式','划分区域','岗位','职级','入职日期','活动名称','当前环节','当前处理人','当前状态'];
+  var headers=['姓名（工号）','部门','人员状态','用工形式','划分区域','岗位','职级','入职日期','活动名称','当前环节','当前处理人','当前状态','原因'];
   var lines=[headers.map(csvCell).join(',')];
   getPeople().forEach(function(p){
     var ss=cellStageStatus(p,'part','参与');
-    lines.push([p.name+'（'+p.empId+'）',p.dept,p.empStatus,p.workType,p.area,p.job,p.rank,p.hireDate,p.activity,ss.stage,p.handler,ss.status].map(csvCell).join(','));
+    lines.push([p.name+'（'+p.empId+'）',p.dept,p.empStatus,p.workType,p.area,p.job,p.rank,p.hireDate,p.activity,ss.stage,p.handler,ss.status,personReason(p)].map(csvCell).join(','));
   });
   downloadCsv('考核进度-人员明细.csv', lines, '已导出 '+getPeople().length+' 人');
   render();
