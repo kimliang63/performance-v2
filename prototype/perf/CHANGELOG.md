@@ -1,3 +1,8 @@
+## 2026-12-14 考核审定配置层级调整
+
+- `current/perf-scheme-wizard.html`：修复评分区容器未闭合导致审定配置嵌入的问题；评分、审定及各自的强制结束规则改为同级区块标题。结束规则的选项和处理逻辑不变。
+- 修改前基线沿用 `confirmed/backups/baseline-20261214-after-selected-control-style/`；修改后基线保存于 `confirmed/backups/baseline-20261214-after-assess-section-hierarchy/`。
+
 ## 2026-12-14 方案向导选中态统一
 
 - `current/perf-scheme-wizard.html`：配置粒度、考核关系及考核组的选中项统一为浅蓝底、蓝色文字与高亮边框；评分范围单选的选中文字同步使用主色蓝。二元开关开启态保持主色蓝，交互不变。
