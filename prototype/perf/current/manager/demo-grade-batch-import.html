@@ -18,7 +18,8 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
 .btn-o{background:var(--sf);color:var(--pr);border:1px solid var(--pr200)}.btn-o:hover{background:var(--pr50)}
 
 .eval-list{background:var(--sf);border-radius:var(--r3);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:16px}
-.eval-list table{width:100%;border-collapse:collapse}
+.eval-list .table-scroll{overflow-x:auto}
+.eval-list table{width:100%;min-width:1050px;border-collapse:collapse}
 .eval-list th{background:var(--c0);padding:10px 16px;font:600 11px/1 var(--f);color:var(--c5);text-align:left;border-bottom:1px solid var(--dv);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
 .eval-list td{padding:10px 16px;font:400 13px/1.4 var(--f);color:var(--c7);border-bottom:1px solid var(--dv);vertical-align:middle}
 .eval-list tr:last-child td{border-bottom:none}
@@ -116,6 +117,7 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
       <span style="font:600 15px/1 var(--f);color:var(--c9)">初评等级列表</span>
       <span id="listSummary" style="font:400 12px/1 var(--f);color:var(--c5)"></span>
     </div>
+    <div class="table-scroll">
     <table>
       <thead>
         <tr>
@@ -123,11 +125,14 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);min-height:100vh;
           <th style="width:90px">部门</th>
           <th style="width:110px">职位</th>
           <th style="width:90px">考核组</th>
+          <th style="width:140px">BU绩效排名</th>
+          <th style="width:210px">BU下设一级部门绩效排名</th>
           <th style="width:120px">初评等级</th>
         </tr>
       </thead>
       <tbody id="tableBody"></tbody>
     </table>
+    </div>
     <div class="pager" id="pager"></div>
   </div>
 </div>
@@ -157,14 +162,17 @@ function gradeCell(g){
   var color=GRADE_COLORS[g]||'var(--c7)';
   return '<span style="font:400 12px/1.4 var(--f);color:'+color+'">'+g+'</span>';
 }
+function rankCell(rank){
+  return rank||'<span style="color:var(--c4)">—</span>';
+}
 
 var EMPLOYEES=[
-  {name:'谭刚伟',employeeId:'HR0001',dept:'产品部',role:'高级产品经理',group:'基层干部',grade:null},
-  {name:'李洋杰',employeeId:'HR0002',dept:'运营部',role:'运营总监',group:'基层干部',grade:'符合预期-'},
-  {name:'秦明涛',employeeId:'HR0003',dept:'运营部',role:'内容运营',group:'专员/主管',grade:null},
-  {name:'孙军军',employeeId:'HR0004',dept:'产品部',role:'产品助理',group:'专员/主管',grade:'符合预期'},
-  {name:'姚辉静',employeeId:'HR0015',dept:'产品部',role:'高级产品经理',group:'基层干部',grade:'远超预期'},
-  {name:'萧玲刚',employeeId:'HR0038',dept:'产品部',role:'产品经理',group:'基层干部',grade:null},
+  {name:'谭刚伟',employeeId:'HR0001',dept:'产品部',role:'高级产品经理',group:'基层干部',buRank:'2/14',deptRank:'2/6',grade:null},
+  {name:'李洋杰',employeeId:'HR0002',dept:'运营部',role:'运营总监',group:'基层干部',buRank:'7/14',deptRank:'1/4',grade:'符合预期-'},
+  {name:'秦明涛',employeeId:'HR0003',dept:'运营部',role:'内容运营',group:'专员/主管',buRank:'9/14',deptRank:'3/4',grade:null},
+  {name:'孙军军',employeeId:'HR0004',dept:'产品部',role:'产品助理',group:'专员/主管',buRank:'5/14',deptRank:'4/6',grade:'符合预期'},
+  {name:'姚辉静',employeeId:'HR0015',dept:'产品部',role:'高级产品经理',group:'基层干部',buRank:'1/14',deptRank:'1/6',grade:'远超预期'},
+  {name:'萧玲刚',employeeId:'HR0038',dept:'产品部',role:'产品经理',group:'基层干部',buRank:'3/14',deptRank:'3/6',grade:null},
   {name:'潘瑞龙',employeeId:'HR0048',dept:'运营部',role:'内容运营',group:'专员/主管',grade:'超出预期'},
   {name:'魏宁鹏',employeeId:'HR0020',dept:'运营部',role:'高级运营',group:'专员/主管',grade:null},
   {name:'钟皓丽',employeeId:'HR0029',dept:'产品部',role:'产品助理',group:'专员/主管',grade:'低于预期'},
@@ -221,6 +229,8 @@ function render(){
       '<td>'+emp.dept+'</td>'+
       '<td>'+emp.role+'</td>'+
       '<td>'+emp.group+'</td>'+
+      '<td>'+rankCell(emp.buRank)+'</td>'+
+      '<td>'+rankCell(emp.deptRank)+'</td>'+
       '<td>'+gradeCell(emp.grade)+'</td>'+
     '</tr>';
   });
