@@ -1,3 +1,8 @@
+## 2026-12-14 活动详情考核审定状态精简
+
+- `current/perf-activity-detail.html`：移除人员列表上方的“考核审定流程状态”独立看板；当前环节统计条显示到齐进度、阻塞或预测异常提示，点击后的活动日历展示当前节点、到齐及阻塞原因等必要信息。
+- 修改前后基线分别保存于 `confirmed/backups/baseline-20261214-before-activity-flow-summary/` 和 `confirmed/backups/baseline-20261214-after-activity-flow-summary/`。
+
 ## 2026-12-14 考核审定规则区按批注调整
 
 - `current/perf-scheme-wizard.html`：考核关系移入“环节规则”；区块标题改为“环节规则”“评分规则”“审定规则”“结束规则”。移除评分阶段强制结束规则的标题、下拉框及演示值，审定结束规则继续保留。

@@ -363,6 +363,12 @@ tbody tr:last-child td{border-bottom:none}
 .act-status-k{width:72px;flex:none;color:var(--c5)}
 .act-status-v{min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .act-cal-summary{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin:0 0 8px;min-width:0}
+.act-assess-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 14px;padding:10px 0;border-top:1px solid var(--dv);border-bottom:1px solid var(--dv)}
+.act-assess-summary-item{min-width:0}
+.act-assess-summary-label{font:400 11px/1.3 var(--f);color:var(--c5);margin-bottom:4px}
+.act-assess-summary-value{font:500 12px/1.45 var(--f);color:var(--c8);overflow-wrap:anywhere}
+.act-assess-summary-value.is-alert{color:var(--ac700)}
+@media(max-width:768px){.act-assess-summary{grid-template-columns:1fr;gap:8px}.stage-current-info.is-assess .stage-current-sep{display:none}}
 .act-cal-metrics{display:flex;align-items:flex-end;flex-wrap:nowrap;gap:8px 22px;min-width:0;flex:0 0 auto}
 .act-cal-metric{display:inline-flex;align-items:flex-end;gap:4px;white-space:nowrap;font:400 13px/1 var(--f);color:var(--c7)}
 .act-cal-metric-num{font:600 20px/1 var(--f);color:var(--c9)}
@@ -478,10 +484,13 @@ tbody tr:last-child td{border-bottom:none}
 .stage-current-info:hover{background:var(--c0)}
 .stage-current-info:focus{outline:none}
 .stage-current-info:focus-visible{box-shadow:inset 0 0 0 2px var(--pr)}
+.stage-current-info.is-assess{max-width:100%;flex-wrap:wrap;white-space:normal}
 .stage-current-sep{width:1px;height:14px;background:var(--c2);flex-shrink:0}
 .stage-current-stats{display:flex;align-items:center;gap:12px;padding:2px 0}
 .stage-current-stats .stat-num{font:700 14px/1 var(--f)}
 .stage-current-stats .stat-label{font:400 12px/1 var(--f);color:var(--c6)}
+.stage-current-assess{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;font:500 12px/1.3 var(--f);color:var(--c6);min-width:0}
+.stage-current-assess-alert{color:var(--ac700)}
 .stage-mini-tag{
   display:inline-flex;align-items:center;height:18px;margin-left:6px;padding:0 5px;border-radius:4px;
   background:var(--c1);color:var(--c6);font:500 11px/1 var(--f);flex:none;
@@ -1390,7 +1399,7 @@ function selectActivityCalGroup(groupId){
   var calInner=built.empty
     ? '<div class="act-cal-empty">该活动还没有节点时间</div>'
     : '<div id="actCalCard">'+built.monthsHtml+'</div>';
-  if(scroll) scroll.innerHTML=activityDoneColumnHtml(a)+calInner;
+  if(scroll) scroll.innerHTML=activityDoneColumnHtml(a)+activityAssessSummaryHtml(a)+calInner;
 }
 function openActivityStatusModal(){
   var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
@@ -1411,6 +1420,7 @@ function openActivityStatusModal(){
   ov.innerHTML='<div class="modal act-cal-modal act-status-modal" role="dialog" aria-modal="true" aria-labelledby="actCalTitle">'+head
     +'<div class="act-cal-scroll act-status-scroll">'
     +activityDoneColumnHtml(a)
+    +activityAssessSummaryHtml(a)
     +calInner
     +'</div></div>';
   ov.addEventListener('click',function(e){ if(e.target===ov) closeActivityCalModal(); });
@@ -1993,29 +2003,27 @@ function activityDoneColumnHtml(a){
     +'</div>'
     +'<div class="act-cal-filters">'+activityCalGroupTabsHtml(a)+'</div></div>';
 }
-function renderAssessFlowCard(a){
-  var locked=a.lockStatus==='已锁定';
-  var prediction=a.predictionStatus||'预测完成';
+function assessCurrentBriefHtml(a){
+  if(!isAssessActivity(a)) return '';
   var exception=Number(a.predictionExceptionCount||0);
-  var steps=[['已受理','活动已创建'],['预测中','逐人生成评分与审定路径'],['已锁定','名单、方案版本和路径快照'],['已激活','连续实例已启动']];
-  var activeIndex=a.flowState==='预测异常'?1:a.flowState==='已激活'?3:locked?2:0;
-  var stepHtml=steps.map(function(item,i){
-    var done=i<activeIndex, on=i===activeIndex;
-    return '<div style="flex:1;min-width:120px;position:relative;text-align:center">'
-      +'<div style="width:26px;height:26px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 11px/1 var(--f);color:'+(done||on?'#fff':'var(--c5)')+';background:'+(done?'var(--em)':on?'var(--pr)':'var(--c2)')+'">'+(done?'✓':i+1)+'</div>'
-      +'<div style="font:600 11px/1.3 var(--f);color:'+(done||on?'var(--c8)':'var(--c5)')+'">'+item[0]+'</div>'
-      +'<div style="margin-top:3px;font:400 10px/1.35 var(--f);color:var(--c5)">'+item[1]+'</div></div>';
-  }).join('');
-  return '<div style="background:var(--sf);border:1px solid var(--c3);border-radius:var(--r2);box-shadow:var(--shadow-card);padding:14px 16px;margin-bottom:8px">'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">'
-    +'<div><div style="font:600 13px/1.3 var(--f);color:var(--c8)">考核审定流程状态</div><div style="margin-top:3px;font:400 11px/1.3 var(--f);color:var(--c5)">方案版本 v3 · '+(a.lockedMemberCount||a.empCount||0)+' 人名单 · '+(locked?'路径已快照':'启动前需完成预测')+'</div></div>'
-    +'<div style="display:flex;align-items:center;gap:6px"><span style="font:500 11px/1 var(--f);padding:3px 7px;border-radius:3px;color:'+(exception?'var(--ac700)':'var(--em700)')+';background:'+(exception?'var(--ac50)':'var(--em50)')+'">'+prediction+'</span>'+(exception?'<span style="font:400 11px/1 var(--f);color:var(--ac700)">异常 '+exception+' 条</span>':'')+'</div></div>'
-    +'<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:14px">'+stepHtml+'</div>'
-    +'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">'
-    +'<div style="padding:9px 10px;background:var(--c0);border-radius:var(--r1)"><div class="form-hint">当前节点</div><div style="font:500 12px/1.35 var(--f);color:var(--c8)">'+(a.currentNode||'预测待处理')+'</div></div>'
-    +'<div style="padding:9px 10px;background:var(--c0);border-radius:var(--r1)"><div class="form-hint">到齐进度</div><div style="font:500 12px/1.35 var(--f);color:var(--c8)">'+(a.arrivedSummary||'尚未启动')+'</div></div>'
-    +'<div style="padding:9px 10px;background:'+(a.blockingReason?'var(--ac50)':'var(--c0)')+';border-radius:var(--r1)"><div class="form-hint">阻塞原因</div><div style="font:500 12px/1.35 var(--f);color:'+(a.blockingReason?'var(--ac700)':'var(--c8)')+'">'+(a.blockingReason||'无')+'</div></div></div>'
-    +'<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn btn-s btn-sm" onclick="openPredictionDetail()">查看预测路径</button><button class="btn btn-s btn-sm" onclick="openInterventionDialog()">流程干预</button></div></div>';
+  if(a.flowState==='预测异常'||exception){
+    return '<span class="stage-current-assess stage-current-assess-alert">'+escAct(a.predictionStatus||'预测异常')+(exception?' · '+exception+'条':'')+'</span>';
+  }
+  if(a.flowState==='已终止') return '<span class="stage-current-assess stage-current-assess-alert">流程已终止</span>';
+  var arrived=a.arrivedSummary?'<span>到齐 '+escAct(a.arrivedSummary)+'</span>':'';
+  var blocked=a.blockingReason?'<span class="stage-current-assess-alert" title="'+escAct(a.blockingReason)+'">有阻塞</span>':'';
+  return arrived||blocked?'<span class="stage-current-assess">'+arrived+blocked+'</span>':'';
+}
+function activityAssessSummaryHtml(a){
+  if(!isAssessActivity(a)) return '';
+  var exception=Number(a.predictionExceptionCount||0);
+  var predicting=a.flowState==='预测异常'||exception>0;
+  var items=predicting
+    ? [['预测状态',(a.predictionStatus||'预测异常')+(exception?' · '+exception+'条异常':''),true],['名单状态',a.lockStatus||'待锁定',false],['阻塞原因',a.blockingReason||a.description||'请处理预测异常',true]]
+    : [[a.flowState==='已终止'?'流程状态':'当前节点',a.flowState==='已终止'?'已终止':a.currentNode||'—',a.flowState==='已终止'],['节点到齐',a.arrivedSummary||'暂无到齐数据',false],['阻塞原因',a.blockingReason||'无',!!a.blockingReason]];
+  return '<div class="act-assess-summary" aria-label="考核审定状态">'+items.map(function(item){
+    return '<div class="act-assess-summary-item"><div class="act-assess-summary-label">'+escAct(item[0])+'</div><div class="act-assess-summary-value'+(item[2]?' is-alert':'')+'">'+escAct(item[1])+'</div></div>';
+  }).join('')+'</div>';
 }
 function openPredictionDetail(){
   var a=ACTIVITIES.find(function(x){return x.id===currentDetailId;});
@@ -2079,7 +2087,8 @@ function renderEmployeeList(){
   const selectedEmployeeCount=employeeSelection.ids.size;
   const allCurrentPageSelected=displayedEmployees.length>0&&displayedEmployees.every(function(e){return employeeSelection.ids.has(e.emp);});
   const currentStageName=activityCurrentLabel(a);
-  const nextExecHtml=activityBannerNextHtml(a);
+  const assessBriefHtml=assessCurrentBriefHtml(a);
+  const nextExecHtml=isAssessActivity(a)?'':activityBannerNextHtml(a);
   const flowStatusOptions=PARTICIPANT_STAGE_STATUSES;
   const hdMeta='考核周期：'+a.cycle+' | 考核关系：'+(a.dynamicAssessment==='dynamic'?'动态':'锁定');
 
@@ -2114,17 +2123,17 @@ function renderEmployeeList(){
       <button style="font:500 13px/1 var(--f);color:var(--c6);cursor:pointer;background:none;border:none;font-family:var(--f);display:flex;align-items:center;gap:4px" onclick="resetEmpFilters()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>重置</button>
       </div>
     </div>
-    ${isAssessActivity(a)?renderAssessFlowCard(a):''}
     <div style="display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap">
       <!-- 左：当前环节统计 + 环节管理（同一卡片） -->
       <div class="stage-current">
-        <button type="button" class="stage-current-info" id="actStatusOpenBtn" onclick="openActivityStatusModal()" aria-haspopup="dialog" aria-label="查看日历、活动状态和完成情况">
+        <button type="button" class="stage-current-info${isAssessActivity(a)?' is-assess':''}" id="actStatusOpenBtn" onclick="openActivityStatusModal()" aria-haspopup="dialog" aria-label="查看日历、活动状态和完成情况">
           <span style="font:500 12px/1 var(--f);color:var(--c5)">当前</span>
           <span style="font:600 14px/1 var(--f);color:${stageColors[currentStageIdx]}">${currentStageName}</span>
           <span class="stage-current-sep"></span>
           <span class="stage-current-stats">
             <span class="stat-num"><span style="color:var(--em700)">${completedCount}</span><span style="color:var(--c9)">/${assessCount}</span> <span style="color:var(--em700)">${stageCompletionRate}%</span></span>
           </span>
+          ${assessBriefHtml}
           ${nextExecHtml?`<span class="stage-current-sep"></span><span class="stage-end-hint">${nextExecHtml}</span>`:''}
         </button>
       </div>
