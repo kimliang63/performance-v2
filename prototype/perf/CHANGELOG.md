@@ -1,3 +1,10 @@
+## 2026-12-14 考核审定方案向导按批注精简
+
+- `current/perf-scheme-wizard.html`：动态考核关系选项改为“节点流入时动态获取”；考核审定配置移除完整流程模型提示、连续流程说明、新活动运行快照及环节时间区。
+- 移除考核审定环节时间的隐藏校验，保留流程模型、开启/结束方式、评分与审定配置。
+- `current/perf-scheme-detail.html`：逐环节考核关系的动态文案同步更新。
+- 修改前后基线分别保存于 `confirmed/backups/baseline-20261214-before-assess-wizard-trim/` 和 `confirmed/backups/baseline-20261214-after-assess-wizard-trim/`。
+
 ## 2026-12-14 方案考核关系改为按环节配置
 
 - `current/perf-scheme-wizard.html`：移除基本信息中的统一考核关系选项；每个考核环节可独立选择“开启时锁定”或“每次开启时动态匹配”。该选项属于环节级配置，切换考核组或统一/按组配置时保持不变。

@@ -1296,7 +1296,7 @@ function renderStageDetail(ct){
           <label class="form-lb" style="margin:0">考核关系</label>
           <div class="stage-mode-seg" role="group" aria-label="${stage.name}考核关系">
             <button type="button" class="${stage.assessmentRelation==='locked'?'on':''}" aria-pressed="${stage.assessmentRelation==='locked'}" onclick="setStageAssessmentRelation('${stage.id}','locked')">开启时锁定</button>
-            <button type="button" class="${stage.assessmentRelation==='dynamic'?'on':''}" aria-pressed="${stage.assessmentRelation==='dynamic'}" onclick="setStageAssessmentRelation('${stage.id}','dynamic')">每次开启时动态匹配</button>
+            <button type="button" class="${stage.assessmentRelation==='dynamic'?'on':''}" aria-pressed="${stage.assessmentRelation==='dynamic'}" onclick="setStageAssessmentRelation('${stage.id}','dynamic')">节点流入时动态获取</button>
           </div>
         </div>
         ${cfg}
@@ -1413,7 +1413,6 @@ function assessErrors(cfg){
   if(!cfg.flow||!ASSESS_FLOW_NODES[cfg.flow]) errors.push({field:'flow',section:'环节与流程',message:'请选择考核审定流程模型'});
   if(!cfg.startMode) errors.push({field:'startMode',section:'环节与流程',message:'请选择环节开启方式'});
   if(!cfg.endMode) errors.push({field:'endMode',section:'环节与流程',message:'请选择环节结束方式'});
-  if(cfg.startMode&&cfg.endMode&&cfg.stageWindow&&cycleTimeInvalid(cfg.stageWindow.start,cfg.stageWindow.end)) errors.push({field:'time',section:'环节与流程',message:'结束时间须晚于开启时间'});
   if(!cfg.evalRule) errors.push({field:'evalRule',section:'评分配置',message:'请选择评价规则'});
   if(cfg.scoreCalculation&&cfg.scoreCalculation.enabled&&!cfg.scoreCalculation.mode) errors.push({field:'calcMode',section:'评分配置',message:'请选择计算范围'});
   if(cfg.flow&&assessNodes(cfg).filter(n=>n.type==='处理').reduce((sum,n)=>sum+assessWeight(cfg,n),0)!==100) errors.push({field:'weights',section:'评分配置',message:'处理节点总权重须为 100%'});
@@ -1467,43 +1466,15 @@ function renderAssessCfg(s){
   const errors=(prototypeState==='invalid'||showValidationErrors)?assessErrors(s):[];
   const hasError=field=>errors.some(e=>e.field===field);
   const errorText=field=>{const e=errors.find(e=>e.field===field);return e?`<div class="field-error-text">${e.message}</div>`:'';};
-  const timeWindow=ensureStageWindow(s);
   const nodes=assessNodes(s), scoring=nodes.filter(n=>n.type==='处理');
   const weightSum=scoring.reduce((sum,n)=>sum+assessWeight(s,n),0);
   const calc=ensureEvalScoreCalculation(s);
   const dist=FORCED_DIST_RULES.find(r=>r.name===s.forcedDistRule);
-  const timesBad=cycleTimeInvalid(timeWindow.start,timeWindow.end);
-  const flowStrip=nodes.map(function(node){
-    const tone=node.type==='分支'?'color:var(--vi);background:var(--vi50)':node.type==='结算'?'color:var(--ac700);background:var(--ac50)':node.type==='审定'||node.type==='审批'?'color:var(--em700);background:var(--em50)':'color:var(--pr);background:var(--pr50)';
-    return `<span style="display:inline-flex;align-items:center;height:26px;padding:0 8px;border-radius:4px;font:500 11px/1 var(--f);white-space:nowrap;${tone}">${node.name}</span>`;
-  }).join('<span style="color:var(--c4);font:500 11px/1 var(--f)">→</span>');
   return `<div class="section-heading" id="assess-flow-heading">环节与流程</div>
-    <div style="padding:12px 14px;border:1px solid var(--dv);border-radius:var(--r2);background:var(--c0);margin-bottom:14px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px"><span style="font:600 12px/1.3 var(--f);color:var(--c8)">完整流程模型</span><span style="font:400 11px/1.3 var(--f);color:var(--c5)">一条连续实例 · 评分不结束环节</span></div>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow:auto">${flowStrip}</div>
-      <div style="margin-top:9px;font:400 11px/1.55 var(--f);color:var(--c5)">“员工自评”和“HRBP 导入完成值”是二选一考核分支；文件导入只保存待核对数据，HRBP 提交所在节点后才汇入上级评分。</div>
-    </div>
     <div class="form-row tri">
       <div class="form-grp"><label class="form-lb">流程模型 <span class="req">*</span></label><select data-field="flow" class="form-input ${hasError('flow')?'field-error':''}" onchange="setAssessField('flow',this.value)"><option value="">请选择合并流程</option>${FLOW_MODELS.assess.map(m=>`<option ${s.flow===m?'selected':''}>${m}</option>`).join('')}</select>${errorText('flow')}<div class="form-hint">原型示例模型，需由流程引擎配置后提供。</div></div>
       <div class="form-grp"><label class="form-lb">开启方式 <span class="req">*</span></label><select data-field="startMode" class="form-input ${hasError('startMode')?'field-error':''}" onchange="setAssessField('startMode',this.value)"><option value="">请选择</option><option ${s.startMode==='手动开启'?'selected':''}>手动开启</option><option ${s.startMode==='定时开启'?'selected':''}>定时开启</option></select>${errorText('startMode')}</div>
       <div class="form-grp"><label class="form-lb">结束方式 <span class="req">*</span></label><select data-field="endMode" class="form-input ${hasError('endMode')?'field-error':''}" onchange="setAssessField('endMode',this.value)"><option value="">请选择</option><option ${s.endMode==='手动结束'?'selected':''}>手动结束</option><option ${s.endMode==='定时结束'?'selected':''}>定时结束</option></select>${errorText('endMode')}</div>
-    </div>
-    <div class="time-box" data-field="time" tabindex="-1"><div class="time-box-hd"><span class="time-box-title">环节时间</span><span class="form-hint">一组时间覆盖评分与审定</span></div>
-      <div class="time-line-row"><span class="time-col-name">开启</span>${renderCycleTimeControl('assess','window',0,'start',timeWindow.start,timesBad)}</div>
-      <div class="time-line-row"><span class="time-col-name">结束</span>${renderCycleTimeControl('assess','window',0,'end',timeWindow.end,timesBad)}</div>${errorText('time')}
-    </div>
-    <div class="rule-note">每名被考核人沿同一流程从自评、上级评分进入各级审定。当前处理人的应到人员全部真实到达后，才产生共享待办；导入、预测和手动重开本身不计入到达。重复处理人只办理一次；审定驳回返回最后一位实际办理的上级评分人。</div>
-    <div style="margin-top:12px;padding:12px 14px;border:1px solid var(--dv);border-radius:var(--r2);background:var(--c0)">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <span style="font:600 12px/1.3 var(--f);color:var(--c8)">新活动运行快照</span>
-        <span style="font:500 11px/1 var(--f);color:var(--em700);background:var(--em50);padding:3px 7px;border-radius:3px">发起时锁定</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px">
-        <div><div class="form-hint">名单</div><div style="font:500 12px/1.3 var(--f);color:var(--c8)">考核组人员全集</div></div>
-        <div><div class="form-hint">路径</div><div style="font:500 12px/1.3 var(--f);color:var(--c8)">评分与逐级审定</div></div>
-        <div><div class="form-hint">结算点</div><div style="font:500 12px/1.3 var(--f);color:var(--c8)">最后评分人提交后</div></div>
-        <div><div class="form-hint">异常</div><div style="font:500 12px/1.3 var(--f);color:var(--c8)">预测完成后才可启动</div></div>
-      </div>
     </div>
     <div class="section-heading" id="assess-score-heading">评分配置</div>
     <div class="form-row"><div class="form-grp"><label class="form-lb">评价规则 <span class="req">*</span></label><select data-field="evalRule" class="form-input ${hasError('evalRule')?'field-error':''}" onchange="setAssessField('evalRule',this.value)"><option value="">请选择</option>${['通用评价规则','仓储评价规则','销售评价规则','研发评价规则'].map(r=>`<option ${s.evalRule===r?'selected':''}>${r}</option>`).join('')}</select>${errorText('evalRule')}<div class="form-hint">引用自基础设置 → 评价规则</div></div></div>
