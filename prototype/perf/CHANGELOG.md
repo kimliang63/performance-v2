@@ -1,3 +1,8 @@
+## 2026-12-14 考核审定规则区按批注调整
+
+- `current/perf-scheme-wizard.html`：考核关系移入“环节规则”；区块标题改为“环节规则”“评分规则”“审定规则”“结束规则”。移除评分阶段强制结束规则的标题、下拉框及演示值，审定结束规则继续保留。
+- 修改前基线沿用 `confirmed/backups/baseline-20261214-after-assess-section-hierarchy/`；修改后基线保存于 `confirmed/backups/baseline-20261214-after-assess-rule-structure/`。
+
 ## 2026-12-14 考核审定配置层级调整
 
 - `current/perf-scheme-wizard.html`：修复评分区容器未闭合导致审定配置嵌入的问题；评分、审定及各自的强制结束规则改为同级区块标题。结束规则的选项和处理逻辑不变。
