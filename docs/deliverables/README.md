@@ -22,6 +22,7 @@
 | 5 | 组织架构逐级审定 | flow_result_determination_org_structure | [05-结果审定流程-组织架构逐级审定.md](./05-结果审定流程-组织架构逐级审定.md) | 已完成 |
 | 6 | 通用确认+申诉流程 | flow_result_confirm | [06-结果确认流程.md](./06-结果确认流程.md) | 已完成 |
 | 7 | 绩效面谈流程 | flow_interview | [07-面谈流程.md](./07-面谈流程.md) | 已完成 |
+| 8 | 方案自动创建与环节时间配置 | scheme_stage_time | [prd-scheme-stage-time.md](./prd-scheme-stage-time.md) | 待评审 |
 
 > 注：线下考核流程（导入/定性上级评语）暂未单独输出，因其与线上考核流程共用同一表单，差异仅在流程入口。如需单独输出请确认。
 
