@@ -104,9 +104,16 @@ const GHR_NAV = {
     const style = document.createElement('style');
     style.id = 'ghr-toast-css';
     style.textContent = `
-      .ghr-toast{position:fixed;top:calc(var(--header-h) + 16px);left:50%;transform:translateX(-50%);background:var(--c9);color:#FFF;padding:12px 20px;border-radius:var(--r2);font:500 13px/1 var(--f);z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+      .ghr-toast{position:fixed;top:calc(var(--header-h) + 16px);left:50%;transform:translateX(-50%);background:var(--c9);color:#FFF;padding:11px 16px;border-radius:var(--r2);font:500 13px/1.3 var(--f);z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.12)}
       .ghr-toast.show{opacity:1}
+      .ghr-toast.type-success{background:var(--em700)}
+      .ghr-toast.type-error{background:var(--ro)}
+      .ghr-toast.type-warning{background:var(--ac700)}
       .ghr-toast svg{width:16px;height:16px;color:var(--ac);flex-shrink:0}
+      .ghr-toast.type-success svg,.ghr-toast.type-error svg,.ghr-toast.type-warning svg{color:#FFF}
+      .ghr-toast .ghr-toast-check{display:none}
+      .ghr-toast.type-success .ghr-toast-alert{display:none}
+      .ghr-toast.type-success .ghr-toast-check{display:block}
       .sb-i.has-child{cursor:default}
       .sb-i.has-child:hover{background:transparent;font-weight:400}
       .sb-child{margin-left:40px}
@@ -116,15 +123,19 @@ const GHR_NAV = {
   },
 
   // Show toast
-  showToast(msg) {
+  showToast(msg, type) {
     let toast = document.getElementById('ghrToast');
     if (!toast) {
       toast = document.createElement('div');
       toast.id = 'ghrToast';
       toast.className = 'ghr-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
       document.body.appendChild(toast);
     }
-    toast.innerHTML = `${this.I.alert}${msg}`;
+    const toastType = type || 'success';
+    toast.className = `ghr-toast type-${toastType}`;
+    toast.innerHTML = `<span class="ghr-toast-alert">${this.I.alert}</span><span class="ghr-toast-check">${this.I.check}</span><span>${msg}</span>`;
     toast.classList.add('show');
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);

@@ -1,3 +1,62 @@
+## 2026-12-24 考核组人员规则增加层级范围
+
+- `current/perf-scheme-wizard.html` 的「部门」「划分区域」条件可分别选择「本级&子级」或「仅本级」，默认选中「本级&子级」。
+- 划分区域新增「空」选项，表示人员未划分区域。选中后隐藏并清除层级，改选具体区域时恢复默认层级。
+
+## 2026-12-21 左侧草稿操作合并
+
+- `current/perf-scheme-wizard.html`：移除左侧“未修改 / 修改后会自动保存草稿”的独立状态提示，将自动保存状态合并到“保存并启用”按钮内。
+- 编辑模式下将“作废草稿”和“返回列表”合并为“作废并返回”，存在草稿时点击后进入二次确认。
+
+## 2026-12-21 方案详情复用锁定向导页
+
+- `current/perf-scheme-list.html`：方案详情和历史版本入口统一跳转到 `perf-scheme-wizard.html` 的查看模式。
+- `current/perf-scheme-wizard.html`：查看模式按方案 ID、版本带入正式配置名称与基础信息，沿用锁定控件布局，并在左侧提供“编辑”和“复制”操作。
+- `current/perf-scheme-detail.html`：保留旧地址兼容跳转，访问后自动进入向导页查看模式。
+
+## 2026-12-14 活动详情操作入口调整
+
+- `current/perf-activity-detail.html`：流程干预从活动标题“更多”移入批量操作和人员行“更多”，按所选人员或当前行执行原型干预；环节管理移回当前环节统计条旁；导出移回列表右侧操作区。
+- 修改前基线沿用 `confirmed/backups/baseline-20261214-after-activity-calendar-trim/`；修改后基线保存于 `confirmed/backups/baseline-20261214-after-activity-action-placement/`。
+
+## 2026-12-14 活动日历按活动级精简
+
+- `current/perf-activity-detail.html`：移除活动日历中的单个审定人到齐及阻塞摘要；当前环节统计条仅保留活动级环节和总体完成率，预测异常或流程终止时显示简短提示，避免将单个节点状态误作整个活动状态。
+- 修改前基线沿用 `confirmed/backups/baseline-20261214-after-activity-flow-summary/`；修改后基线保存于 `confirmed/backups/baseline-20261214-after-activity-calendar-trim/`。
+
+## 2026-12-14 活动详情考核审定状态精简
+
+- `current/perf-activity-detail.html`：移除人员列表上方的“考核审定流程状态”独立看板；当前环节统计条显示到齐进度、阻塞或预测异常提示，点击后的活动日历展示当前节点、到齐及阻塞原因等必要信息。
+- 修改前后基线分别保存于 `confirmed/backups/baseline-20261214-before-activity-flow-summary/` 和 `confirmed/backups/baseline-20261214-after-activity-flow-summary/`。
+
+## 2026-12-14 考核审定规则区按批注调整
+
+- `current/perf-scheme-wizard.html`：考核关系移入“环节规则”；区块标题改为“环节规则”“评分规则”“审定规则”“结束规则”。移除评分阶段强制结束规则的标题、下拉框及演示值，审定结束规则继续保留。
+- 修改前基线沿用 `confirmed/backups/baseline-20261214-after-assess-section-hierarchy/`；修改后基线保存于 `confirmed/backups/baseline-20261214-after-assess-rule-structure/`。
+
+## 2026-12-14 考核审定配置层级调整
+
+- `current/perf-scheme-wizard.html`：修复评分区容器未闭合导致审定配置嵌入的问题；评分、审定及各自的强制结束规则改为同级区块标题。结束规则的选项和处理逻辑不变。
+- 修改前基线沿用 `confirmed/backups/baseline-20261214-after-selected-control-style/`；修改后基线保存于 `confirmed/backups/baseline-20261214-after-assess-section-hierarchy/`。
+
+## 2026-12-14 方案向导选中态统一
+
+- `current/perf-scheme-wizard.html`：配置粒度、考核关系及考核组的选中项统一为浅蓝底、蓝色文字与高亮边框；评分范围单选的选中文字同步使用主色蓝。二元开关开启态保持主色蓝，交互不变。
+- 本轮修改前沿用 `confirmed/backups/baseline-20261214-after-assess-wizard-trim/`；修改后基线保存于 `confirmed/backups/baseline-20261214-after-selected-control-style/`。
+
+## 2026-12-14 考核审定方案向导按批注精简
+
+- `current/perf-scheme-wizard.html`：动态考核关系选项改为“节点流入时动态获取”；考核审定配置移除完整流程模型提示、连续流程说明、新活动运行快照及环节时间区。
+- 移除考核审定环节时间的隐藏校验，保留流程模型、开启/结束方式、评分与审定配置。
+- `current/perf-scheme-detail.html`：逐环节考核关系的动态文案同步更新。
+- 修改前后基线分别保存于 `confirmed/backups/baseline-20261214-before-assess-wizard-trim/` 和 `confirmed/backups/baseline-20261214-after-assess-wizard-trim/`。
+
+## 2026-12-14 方案考核关系改为按环节配置
+
+- `current/perf-scheme-wizard.html`：移除基本信息中的统一考核关系选项；每个考核环节可独立选择“开启时锁定”或“每次开启时动态匹配”。该选项属于环节级配置，切换考核组或统一/按组配置时保持不变。
+- `current/perf-scheme-detail.html`：考核环节摘要逐项回显考核关系，示例同时包含动态和锁定环节。
+- 本次修改前基线：`confirmed/backups/baseline-20261214-before-stage-relation/`；修改后基线：`confirmed/backups/baseline-20261214-after-stage-relation/`。两份基线均包含方案向导、方案详情、变更记录和回滚说明。
+
 ## 2026-12-14 年度盘点审定展示绩效排名
 
 - `current/manager/demo-yearly-tr.html`：显示字段列表在「调整等级」之前增加「BU绩效排名」「BU下设一级部门绩效排名」，默认显示在绩效审定名单中。初评等级增加下划线，悬停或键盘聚焦时展示两项 `x/y` 格式的模拟排名和等级调整提示；提示卡片采用紧凑宽度。
@@ -6,6 +65,16 @@
 ## 2026-12-14 初评等级导入增加绩效排名
 
 - `current/manager/demo-grade-batch-import.html`：初评等级列表在「初评等级」左侧增加「BU绩效排名」和「BU下设一级部门绩效排名」两列，补充 `x/y` 格式的模拟排名；窄屏可横向查看完整表格。
+
+## 2026-12-10 考核审定连续流程原型适配
+
+- 适配范围限定为绩效方案、绩效活动、考核进度看板及其详情/发起入口；表单、工作台、移动端、流程引擎、消息中心和后端逻辑不在本次原型修改范围内。
+- 新活动使用“考核审定”连续环节，覆盖员工自评或 HRBP 导入、上级评分、评分段结算、直接/间接/逐级审定和 HRBP 审批；历史活动继续显示旧“绩效考核 / 结果审定”双环节。
+- 活动发起与详情增加预测、名单锁定、方案版本/路径快照、真实到达口径、未到齐阻塞、终止待重开、接手人干预等可点击 mock 状态；新活动发起后不支持补加人员和手动开启个人流程。
+- 新活动导入只保存待核对数据，需在导入节点提交后才生效，不计入真实到达；历史活动保留原导入完成展示。
+- `perf-report-progress.html` 默认展示 2026 年 6 月新活动的考核审定看板，旧双环节列保留为历史并默认隐藏，可在看板设置中开启。
+- 修改前基线：`confirmed/backups/baseline-20261210-before-assess-reconcile/`；修改后基线：`confirmed/backups/baseline-20261210-after-assess-reconcile/`。两个基线均包含页面快照、校验和及回滚说明。
+- 考核审定进度页修正 2/3 未到齐示例的筛选状态和进度条，保证列表、筛选口径一致。
 
 ## 2026-12-10 考核进度明细增加原因列
 
@@ -3091,3 +3160,28 @@
 ### 业务演示入口 (demo-index.html)
 - 去掉审批待办、团队目标总览、团队绩效结果 3 卡片
 - 页数 20 页（员工 7 + 管理者 13）
+## 2026-12-21 绩效方案自动保存视觉状态
+
+- `current/perf-scheme-wizard.html`：增加自动保存状态条、草稿恢复提示、保存失败重试、并发冲突刷新提示、发布操作区和编辑页删除草稿确认弹窗；输入与配置变更进入自动保存状态演示，查看模式保留只读提示。
+- `current/perf-scheme-list.html`：补充草稿未发布修改标识、未发布方案正式时间占位、停用方案不可编辑提示，并在启用确认中明确不读取或发布草稿。
+- `current/perf-scheme-detail.html`：增加查看模式提示，明确详情页只展示正式配置，不加载、编辑或删除草稿。
+- `current/navigation.js`：统一全局 Toast 的成功、错误和警告状态样式。
+- 本轮为纯 HTML 原型交互演示，未接入真实草稿接口、revision 乐观锁或后端发布事务。
+
+## 2026-12-21 草稿操作收拢到左侧配置区
+
+- `current/perf-scheme-wizard.html`：将草稿状态、状态演示选择、自动保存失败重试、并发冲突刷新、返回列表、删除草稿和发布方案统一放入左侧配置目录底部。
+- 移除主内容顶部草稿状态条和底部浮动操作栏，主内容区只保留方案配置表单。
+- 左侧区域继续展示配置完成度，并保留查看模式下的只读提示。
+
+## 2026-12-21 暂存与启用操作补齐
+
+- `current/perf-scheme-wizard.html`：左侧操作区新增手动“暂存”按钮。
+- 主操作由“发布方案”改为“保存并启用”，校验提示、成功提示和原型备注同步更新。
+- 草稿交互状态统一为“未暂存、暂存中、已暂存、暂存失败、暂存冲突”，并同步更新恢复、重试和返回提示。
+
+## 2026-12-21 自动保存交互收敛
+
+- `current/perf-scheme-wizard.html`：移除主内容区的原型状态调试栏和手动“暂存”按钮。
+- 左侧只保留自动保存状态、“保存并启用”、“作废草稿”和“返回列表”，作废草稿确认后返回方案列表。
+- 配置完成度标题与百分比合并为同一行，减少左侧操作区的信息层级。

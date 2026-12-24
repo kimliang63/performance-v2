@@ -55,11 +55,34 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);-webkit-font-smoo
 .wiz-sb-icons button:hover{background:var(--c1);color:var(--c7)}
 .wiz-sb-icons button svg{width:14px;height:14px}
 .wiz-sb-bd{flex:1;overflow-y:auto;padding:8px}
-.wiz-sb-ft{padding:14px 16px;border-top:1px solid var(--dv)}
-.wiz-sb-ft-t{font:500 12px/1 var(--f);color:var(--c6);margin-bottom:8px}
+.wiz-sb-ft{padding:0;border-top:1px solid var(--dv);background:var(--sf)}
+.wiz-sb-draft{padding:10px 12px 8px;border-bottom:1px solid var(--dv)}
+.wiz-sb-draft-head{display:flex;align-items:center;gap:8px;min-width:0}
+.wiz-sb-draft-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c1);color:var(--c5);flex-shrink:0}
+.wiz-sb-draft-icon svg{width:13px;height:13px}
+.wiz-sb-draft.saving .wiz-sb-draft-icon{background:var(--pr50);color:var(--pr)}
+.wiz-sb-draft.saved .wiz-sb-draft-icon{background:var(--em50);color:var(--em700)}
+.wiz-sb-draft.failed .wiz-sb-draft-icon{background:var(--ac50);color:var(--ac700)}
+.wiz-sb-draft.conflict .wiz-sb-draft-icon{background:var(--ro100);color:var(--ro)}
+.wiz-sb-draft.saving .wiz-sb-draft-icon svg{animation:draftSpin .9s linear infinite}
+.wiz-sb-draft-copy{min-width:0}
+.wiz-sb-draft-label{font:600 12px/1.25 var(--f);color:var(--c8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wiz-sb-draft-meta{margin-top:3px;font:400 10px/1.35 var(--f);color:var(--c5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wiz-sb-draft-recovery{margin-top:8px;padding:7px 8px;background:var(--pr50);border:1px solid var(--pr100);border-radius:var(--r1);font:400 10px/1.4 var(--f);color:var(--pr700)}
+.wiz-sb-draft-recovery svg{width:12px;height:12px;vertical-align:-2px;margin-right:3px}
+.wiz-sb-draft-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.wiz-sb-draft-actions .btn{width:100%;height:29px;padding:0 6px;justify-content:center;font-size:11px;white-space:nowrap}
+.wiz-sb-draft-actions .btn.full{grid-column:1/-1}
+.wiz-sb-draft-actions .btn-p{height:31px}
+.wiz-sb-save-status{display:inline-flex;align-items:center;gap:3px;margin-left:2px;padding-left:6px;border-left:1px solid rgba(255,255,255,.38);font:400 10px/1 var(--f);opacity:.92;white-space:nowrap}
+.wiz-sb-save-status svg{width:11px;height:11px}
+.wiz-sb-save-status.saving svg{animation:draftSpin .9s linear infinite}
+.wiz-sb-progress{padding:10px 12px 12px}
+.wiz-sb-progress-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.wiz-sb-ft-t{font:500 12px/1 var(--f);color:var(--c6)}
 .wiz-sb-ft-bar{height:6px;background:var(--c1);border-radius:3px;overflow:hidden}
 .wiz-sb-ft-fill{height:100%;background:var(--pr);border-radius:3px;transition:width .3s}
-.wiz-sb-ft-pct{font:600 12px/1 var(--f);color:var(--pr);margin-top:6px;text-align:right}
+.wiz-sb-ft-pct{font:600 12px/1 var(--f);color:var(--pr)}
 
 /* Sidebar items */
 .sb-group{margin-bottom:2px}
@@ -103,11 +126,10 @@ body{font-family:var(--f);background:var(--bg);color:var(--c7);-webkit-font-smoo
 .form-sec-hd svg{width:14px;height:14px;color:var(--c4);transition:transform .2s}
 .form-sec.open .form-sec-hd svg{transform:rotate(180deg)}
 .stage-mode-seg{display:inline-flex;align-items:center;padding:2px;background:var(--c1);border-radius:6px;gap:2px}
-.stage-mode-seg button{height:26px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:var(--c5);font:500 12px/1 var(--f);cursor:pointer}
-.stage-mode-seg button.on{background:var(--sf);color:var(--pr);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stage-mode-seg button{height:26px;padding:0 10px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--c5);font:500 12px/1 var(--f);cursor:pointer}
 .stage-group-tabs{display:flex;align-items:center;gap:6px;padding:10px 20px;border-bottom:1px solid var(--dv);background:var(--c0);overflow-x:auto}
 .stage-group-tab{flex:none;height:30px;padding:0 12px;border:1px solid var(--c2);border-radius:6px;background:var(--sf);color:var(--c6);font:500 12px/1 var(--f);cursor:pointer;white-space:nowrap}
-.stage-group-tab.on{border-color:var(--pr);background:var(--pr50);color:var(--pr)}
+.stage-mode-seg button.on,.stage-group-tab.on{border-color:var(--pr200);background:var(--pr50);color:var(--pr);font-weight:600}
 .stage-group-tab small{font-size:10px;color:var(--c4);margin-left:5px}.stage-group-tab.on small{color:var(--pr)}
 .form-sec-bd{padding:16px 20px}
 .form-sec.open .form-sec-bd{display:block}
@@ -169,6 +191,7 @@ textarea.form-input{height:auto;padding:8px 10px;resize:vertical;min-height:60px
 /* ═══ RADIO ═══ */
 .radio-group{display:flex;gap:16px}
 .radio{display:flex;align-items:center;gap:6px;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7)}
+.radio.on{color:var(--pr);font-weight:600}
 .radio-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--c3);display:flex;align-items:center;justify-content:center;transition:all .12s}
 .radio.on .radio-dot{border-color:var(--pr)}
 .radio.on .radio-dot::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--pr)}
@@ -298,6 +321,8 @@ textarea.form-input{height:auto;padding:8px 10px;resize:vertical;min-height:60px
 .rule-row:last-child{margin-bottom:0}
 .rule-row select,.rule-row input{height:32px;padding:0 8px;border:1px solid var(--c2);border-radius:var(--r1);font:400 12px/1 var(--f);color:var(--c7);background:var(--sf);outline:none}
 .rule-row select:focus,.rule-row input:focus{border-color:var(--pr)}
+.rule-row .rule-area{flex:1;min-width:0}
+.rule-row .rule-area:has(option:disabled:checked){color:var(--c5)}
 .rule-and{width:24px;flex-shrink:0;font:500 12px/32px var(--f);color:var(--c6);text-align:center}
 .rule-or{display:flex;align-items:center;gap:8px;margin:6px 0;font:500 12px/1 var(--f);color:var(--c5)}
 .rule-or::before,.rule-or::after{content:'';flex:1;height:1px;background:var(--dv)}
@@ -359,6 +384,61 @@ textarea.form-input{height:auto;padding:8px 10px;resize:vertical;min-height:60px
 .prototype-bar label{font:500 12px/1 var(--f);color:var(--c6)}
 .prototype-bar select{min-width:160px}
 .prototype-note{font:400 12px/1.5 var(--f);color:var(--pr700);margin-left:auto}
+.draft-status-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;padding:12px 14px;background:var(--sf);border:1px solid var(--c2);border-left:3px solid var(--c4);border-radius:var(--r2);box-shadow:var(--shadow-card)}
+.draft-status-bar.idle{border-left-color:var(--c4)}
+.draft-status-bar.saving{border-left-color:var(--pr)}
+.draft-status-bar.saved{border-left-color:var(--em)}
+.draft-status-bar.failed{border-left-color:var(--ac)}
+.draft-status-bar.conflict{border-color:var(--ro100);border-left-color:var(--ro);background:var(--ro50)}
+.draft-status-main{display:flex;align-items:center;gap:10px;min-width:0}
+.draft-status-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c1);color:var(--c5);flex-shrink:0}
+.draft-status-icon svg{width:14px;height:14px}
+.saving .draft-status-icon{background:var(--pr50);color:var(--pr)}
+.saved .draft-status-icon{background:var(--em50);color:var(--em700)}
+.failed .draft-status-icon{background:var(--ac50);color:var(--ac700)}
+.conflict .draft-status-icon{background:var(--ro100);color:var(--ro)}
+.draft-status-copy{min-width:0}
+.draft-status-title{font:600 13px/1.2 var(--f);color:var(--c8)}
+.draft-status-meta{margin-top:3px;font:400 11px/1.3 var(--f);color:var(--c5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.draft-status-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.draft-status-actions .btn{height:28px;font-size:12px}
+.draft-status-bar.saving .draft-status-icon svg{animation:draftSpin .9s linear infinite}
+.draft-recovery-banner,.draft-readonly-banner{display:flex;align-items:center;gap:9px;margin-bottom:12px;padding:10px 14px;border-radius:var(--r2);font:400 12px/1.4 var(--f)}
+.draft-recovery-banner{background:var(--pr50);border:1px solid var(--pr100);color:var(--pr700)}
+.draft-readonly-banner{background:var(--c0);border:1px solid var(--c2);color:var(--c6)}
+.draft-recovery-banner svg,.draft-readonly-banner svg{width:15px;height:15px;flex-shrink:0}
+.editor-action-bar{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px -24px -24px;padding:12px 24px;background:rgba(255,255,255,.96);border-top:1px solid var(--c2);box-shadow:0 -8px 24px rgba(24,24,27,.06);backdrop-filter:blur(8px)}
+.editor-action-left,.editor-action-right{display:flex;align-items:center;gap:8px;min-width:0}
+.editor-action-right{margin-left:auto}
+.editor-action-hint{font:400 11px/1.3 var(--f);color:var(--c5);white-space:nowrap}
+.editor-action-bar .btn{height:34px}
+.editor-action-bar .btn-d{background:var(--sf);color:var(--ro);border:1px solid var(--ro100)}
+.editor-action-bar .btn-d:hover{background:var(--ro50);border-color:var(--ro)}
+.editor-action-bar .btn[disabled]{opacity:.45;cursor:not-allowed;pointer-events:none}
+.draft-modal-ov{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(24,24,27,.36);backdrop-filter:blur(2px)}
+.draft-modal-ov.on{display:flex}
+.draft-modal{width:440px;max-width:100%;background:var(--sf);border-radius:var(--r3);box-shadow:0 20px 60px -12px rgba(0,0,0,.22);overflow:hidden}
+.draft-modal-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--dv)}
+.draft-modal-title{font:600 15px/1.2 var(--f);color:var(--c9)}
+.draft-modal-close{width:28px;height:28px;border:0;border-radius:var(--r1);background:transparent;color:var(--c4);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.draft-modal-close:hover{background:var(--c1);color:var(--c7)}
+.draft-modal-close svg{width:15px;height:15px}
+.draft-modal-bd{padding:18px 20px}
+.draft-modal-warning{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:var(--ro50);border:1px solid var(--ro100);border-radius:var(--r2)}
+.draft-modal-warning svg{width:18px;height:18px;color:var(--ro);flex-shrink:0;margin-top:1px}
+.draft-modal-warning strong{display:block;font:600 13px/1.35 var(--f);color:var(--c8)}
+.draft-modal-warning span{display:block;margin-top:4px;font:400 12px/1.5 var(--f);color:var(--c6)}
+.draft-modal-ft{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--dv)}
+@keyframes draftSpin{to{transform:rotate(360deg)}}
+@media(max-width:760px){
+  .editor-action-bar{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;align-items:flex-start;flex-direction:column}
+  .editor-action-left,.editor-action-right{width:100%;justify-content:flex-end}
+  .editor-action-left{justify-content:flex-start}
+  .draft-status-bar{align-items:flex-start;flex-direction:column}
+  .draft-status-actions{width:100%;justify-content:flex-end}
+  .prototype-bar{align-items:flex-start}
+  .prototype-note{width:100%;margin-left:0}
+}
 .flat-section{scroll-margin-top:14px}
 .flat-section>.fi>.form-sec{margin-bottom:16px}
 .flat-section>.fi>.form-sec>.form-sec-hd{cursor:default}
@@ -370,7 +450,6 @@ textarea.form-input{height:auto;padding:8px 10px;resize:vertical;min-height:60px
 .field-error-text{color:var(--ro);font:400 11px/1.5 var(--f);margin-top:4px}
 .rule-note{padding:10px 12px;background:var(--pr50);border-left:3px solid var(--pr);font:400 12px/1.6 var(--f);color:var(--c6);margin-top:10px}
 .view-mode #content .flat-section{pointer-events:none}
-.view-mode .wiz-sb-ft button{display:none}
 .view-mode .wiz-sb-icons button{display:none}
 
 /* ═══ ANIMATION ═══ */
@@ -393,12 +472,10 @@ textarea.form-input{height:auto;padding:8px 10px;resize:vertical;min-height:60px
     </div>
     <div class="wiz-sb-bd" id="sidebar"></div>
     <div class="wiz-sb-ft">
-      <div class="wiz-sb-ft-t">配置完成度</div>
-      <div class="wiz-sb-ft-bar"><div class="wiz-sb-ft-fill" id="progressFill" style="width:50%"></div></div>
-      <div class="wiz-sb-ft-pct" id="progressPct">50%</div>
-      <div style="display:flex;gap:8px;margin-top:14px">
-        <button class="btn btn-s" style="flex:1;justify-content:center" onclick="cancelEdit()">取消</button>
-        <button class="btn btn-p" style="flex:1;justify-content:center" onclick="saveScheme()">保存</button>
+      <div id="sidebarDraftPanel"></div>
+      <div class="wiz-sb-progress">
+        <div class="wiz-sb-progress-head"><div class="wiz-sb-ft-t">配置完成度</div><div class="wiz-sb-ft-pct" id="progressPct">50%</div></div>
+        <div class="wiz-sb-ft-bar"><div class="wiz-sb-ft-fill" id="progressFill" style="width:50%"></div></div>
       </div>
     </div>
   </aside>
@@ -420,6 +497,25 @@ textarea.form-input{height:auto;padding:8px 10px;resize:vertical;min-height:60px
   </div>
 </div>
 
+<div id="draftDeleteModal" class="draft-modal-ov" onclick="if(event.target===this)closeDeleteDraftModal()">
+  <div class="draft-modal" role="dialog" aria-modal="true" aria-labelledby="draftDeleteTitle">
+    <div class="draft-modal-hd">
+      <span id="draftDeleteTitle" class="draft-modal-title">作废草稿</span>
+      <button class="draft-modal-close" type="button" onclick="closeDeleteDraftModal()" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="draft-modal-bd">
+      <div class="draft-modal-warning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong>未发布修改将被丢弃</strong><span>作废草稿后，当前方案会恢复到最近一次正式发布的版本。此操作无法恢复。</span></div>
+      </div>
+    </div>
+    <div class="draft-modal-ft">
+      <button class="btn btn-s" type="button" onclick="closeDeleteDraftModal()">取消</button>
+      <button class="btn btn-d" type="button" onclick="confirmDeleteDraft()">确认作废并返回</button>
+    </div>
+  </div>
+</div>
+
 <script src="navigation.js?v=20261010-logo"></script>
 <script>
 const I={
@@ -428,6 +524,10 @@ const I={
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
   chevDown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.13-3.36L23 10M1 14l5.36 4.36A9 9 0 0 0 20.49 15"/></svg>',
+  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
+  arrowLeft:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
   file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
   users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
@@ -451,7 +551,7 @@ const STAGES=[
   {id:'goal',name:'目标制定',desc:'员工/上级填写绩效目标',enabled:true,status:'done',flow:'通用目标制定流程',autoStart:{enabled:false,direction:'前',days:7},autoEnd:{enabled:false,direction:'后',days:7}},
   {id:'eval',name:'绩效考核',desc:'考核人评分',enabled:false,legacyOnly:true,status:'active',flow:'通用绩效考核流程',autoStart:{enabled:true,direction:'后',days:3},autoEnd:{enabled:true,direction:'后',days:30},scoreCalculation:{enabled:false,mode:''}},
   {id:'ratify',name:'结果审定',desc:'审定人调整等级',enabled:false,legacyOnly:true,status:'pending',flow:'汇报线逐级审定',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14}},
-  {id:'assess',name:'考核审定',desc:'自评、上级评分与逐级审定共用一条流程',enabled:true,status:'pending',flow:'',startMode:'',endMode:'',evalRule:'',forcedDistRule:'',forcedDistControl:'',ratifySubmitMode:'',scoreCalculation:{enabled:false,mode:''},nodeWeights:{'员工自评':20,'直接上级评分':50,'间接上级评分':30}},
+  {id:'assess',name:'考核审定',desc:'月度新活动：考核与审定共用一条连续流程',enabled:true,status:'pending',flow:'',startMode:'',endMode:'',evalRule:'',forcedDistRule:'',forcedDistControl:'',ratifySubmitMode:'',scoreCalculation:{enabled:false,mode:''},nodeWeights:{'员工自评':20,'直接上级评分':50,'间接上级评分':30}},
   {id:'inventory',name:'绩效盘点',desc:'能力评价与九宫格校准',enabled:true,status:'pending',flow:'年度绩效盘点流程',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14},forcedDistRule:'标准七级强制分布',forcedDistGroups:[{groupId:'g1',ruleId:'标准七级强制分布',controlMode:'强控'},{groupId:'g2',ruleId:'宽松七级强制分布',controlMode:'弱控'}],capForcedDistRule:'标准三档能力强制分布',capForcedDistGroups:[{groupId:'g1',ruleId:'标准三档能力强制分布',controlMode:'强控'},{groupId:'g2',ruleId:'宽松三档能力强制分布',controlMode:'弱控'}],nineBox:null},
   {id:'confirm',name:'结果确认',desc:'员工确认绩效结果',enabled:true,status:'pending',flow:'员工确认流程',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14}},
   {id:'interview',name:'绩效面谈',desc:'上级与员工面谈',enabled:true,status:'warn',flow:'绩效面谈流程',autoStart:{enabled:false,direction:'后',days:7},autoEnd:{enabled:false,direction:'后',days:14}},
@@ -459,6 +559,8 @@ const STAGES=[
 
 const LEAVE_TYPES=['年假','病假','事假','婚假','产假','陪产假','育儿假','工伤假','无薪假'];
 const RULE_FIELDS=['部门','职位','职级','划分区域','人员类型','人员状态','选择人员','排除人员'];
+const RULE_AREAS=['华东区域','华南区域','华北区域'];
+const SCOPE_LEVELS={SELF_AND_CHILDREN:'本级&子级',SELF:'仅本级'};
 const GROUPS=[
   {id:'g1',name:'默认考核组',peopleCount:86,rules:[
     {conditions:[{field:'部门',op:'属于',val:'产品部'},{field:'职位',op:'等于',val:'产品经理'}]},
@@ -496,12 +598,13 @@ function deepClone(value){return JSON.parse(JSON.stringify(value));}
 function stageConfigSnapshot(stage){
   const copy={};
   Object.keys(stage||{}).forEach(function(key){
-    if(key!=='configMode'&&key!=='groupConfigs'&&key!=='activeGroupId') copy[key]=deepClone(stage[key]);
+    if(key!=='configMode'&&key!=='groupConfigs'&&key!=='activeGroupId'&&key!=='assessmentRelation') copy[key]=deepClone(stage[key]);
   });
   return copy;
 }
 function ensureStageMode(stage){
   if(stage.configMode!=='byGroup') stage.configMode='unified';
+  if(stage.assessmentRelation!=='dynamic') stage.assessmentRelation='locked';
   if(!stage.groupConfigs||typeof stage.groupConfigs!=='object'||Array.isArray(stage.groupConfigs)) stage.groupConfigs={};
   const groups=form&&Array.isArray(form.groups)?form.groups:[];
   if(!groups.some(function(g){return g.id===stage.activeGroupId;})) stage.activeGroupId=groups[0]?groups[0].id:'';
@@ -542,7 +645,7 @@ function setStageConfigMode(stageId,mode){
   if(!window.confirm(message)) return;
   const snapshot=stageConfigSnapshot(current);
   Object.keys(stage).forEach(function(key){
-    if(key!=='id'&&key!=='name'&&key!=='desc'&&key!=='status'&&key!=='configMode'&&key!=='groupConfigs'&&key!=='activeGroupId') delete stage[key];
+    if(key!=='id'&&key!=='name'&&key!=='desc'&&key!=='status'&&key!=='configMode'&&key!=='groupConfigs'&&key!=='activeGroupId'&&key!=='assessmentRelation') delete stage[key];
   });
   Object.keys(snapshot).forEach(function(key){stage[key]=deepClone(snapshot[key]);});
   stage.configMode='unified';
@@ -554,6 +657,12 @@ function selectStageGroup(stageId,groupId){
   if(!stage||(form.groups||[]).every(function(group){return group.id!==groupId;})) return;
   stage.activeGroupId=groupId;
   ensureStageGroupConfigs(stage,false);
+  render();
+}
+function setStageAssessmentRelation(stageId,mode){
+  const stage=getBaseStage(stageId);
+  if(!stage||!['locked','dynamic'].includes(mode)||prototypeState==='history') return;
+  stage.assessmentRelation=mode;
   render();
 }
 /** 方案未配考核组时的演示用示意组 */
@@ -576,16 +685,218 @@ let form={
   groups:JSON.parse(JSON.stringify(GROUPS)),
   autoCreate:{enabled:true,model:'scheme',rule:'offset',fixedDay:28,monthly:{direction:'前',days:7},quarterly:{direction:'前',days:7},semiannual:{direction:'前',days:14},annual:{direction:'前',days:30}},
   autoRemind:{enabled:true,tz:'GMT+8',dayOn:true,times:['09:00'],endOn:true,endTimes:['09:00','11:00','13:00','15:00','17:00','19:00','21:00']},
-  dynamicAssessment:'locked',
   admins:['EMP0088'],
 };
 const initialForm=deepClone(form);
 let prototypeState='blank', prototypeNote='', flatLayout=true, showValidationErrors=false;
+let viewSchemeId='';
+let draftStatus='idle', draftHasDraft=false, draftRecovered=false, draftLastSavedAt='', draftSaveTimer=null, draftDeletePending=false;
+
+const VIEW_SCHEME_META={
+  S001:{name:'2026年度绩效考核方案',code:'PERF-2026-001',desc:'适用于全公司正式员工的年度绩效考核',cycleType:'年度',version:3},
+  S002:{name:'2026年半年度绩效考核',code:'PERF-2026-002',desc:'适用于管理层及核心岗位的半年度考核',cycleType:'半年度',version:1},
+  S003:{name:'月度绩效考核-仓储',code:'PERF-2026-003',desc:'仓储部门月度绩效考核专用方案',cycleType:'月度',version:5},
+  S004:{name:'2025年度绩效考核方案',code:'PERF-2025-001',desc:'2025年度全公司绩效考核方案',cycleType:'年度',version:1},
+  S005:{name:'试用期考核方案',code:'PERF-2026-004',desc:'新员工试用期考核专用',cycleType:'月度',version:2},
+  S006:{name:'特殊岗位考核方案',code:'PERF-2026-005',desc:'技术序列及特殊岗位定制考核',cycleType:'年度',version:1},
+  S007:{name:'2026年Q3绩效考核方案',code:'PERF-2026-006',desc:'Q3季度考核方案（正式配置）',cycleType:'季度',version:1},
+};
+
+const DRAFT_STATUS_META={
+  idle:{label:'',meta:'',icon:'clock'},
+  saving:{label:'自动保存中',meta:'正在保存最新草稿…',icon:'clock'},
+  saved:{label:'已自动保存',meta:'最近一次自动保存成功',icon:'check'},
+  failed:{label:'自动保存失败',meta:'本地修改已保留，可重试保存',icon:'warn'},
+  conflict:{label:'保存冲突',meta:'草稿已被其他请求更新，请刷新后重新编辑',icon:'warn'},
+};
+
+function nowDraftTime(){
+  const d=new Date();
+  const pad=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+
+function setDraftDemoState(state){
+  clearTimeout(draftSaveTimer);
+  draftStatus=state;
+  draftHasDraft=state!=='idle';
+  draftRecovered=state==='saved';
+  draftLastSavedAt=state==='saved'?nowDraftTime():draftLastSavedAt;
+  render();
+}
+
+function markDraftDirty(){
+  if(prototypeState==='history'||draftDeletePending||draftStatus==='conflict')return;
+  draftHasDraft=true;
+  draftRecovered=false;
+  draftStatus='saving';
+  renderDraftStatusUI();
+  clearTimeout(draftSaveTimer);
+  draftSaveTimer=setTimeout(function(){
+    draftStatus='saved';
+    draftLastSavedAt=nowDraftTime();
+    renderDraftStatusUI();
+  },800);
+}
+
+function retryDraftSave(){
+  draftStatus='saving';
+  renderDraftStatusUI();
+  clearTimeout(draftSaveTimer);
+  draftSaveTimer=setTimeout(function(){
+    draftStatus='saved';
+    draftHasDraft=true;
+    draftLastSavedAt=nowDraftTime();
+    renderDraftStatusUI();
+  },800);
+}
+
+function refreshAfterDraftConflict(){
+  draftStatus='saved';
+  draftHasDraft=true;
+  draftRecovered=true;
+  draftLastSavedAt=nowDraftTime();
+  render();
+}
+
+function editViewedScheme(){
+  const query=viewSchemeId?'?id='+encodeURIComponent(viewSchemeId):'';
+  window.location.href='perf-scheme-wizard.html'+query;
+}
+
+function copyViewedScheme(){
+  copyHistoryScheme();
+}
+
+function loadViewScheme(id,version,schemeName){
+  viewSchemeId=id||'';
+  loadPrototypeState('history');
+  const meta=VIEW_SCHEME_META[viewSchemeId]||{};
+  if(meta.name||schemeName)form.name=meta.name||schemeName;
+  if(meta.code)form.code=meta.code;
+  if(meta.desc)form.desc=meta.desc;
+  if(meta.cycleType)form.cycleType=meta.cycleType;
+  const parsedVersion=String(version||'').replace(/^v/i,'');
+  form.version=Number(parsedVersion)||meta.version||form.version;
+  prototypeNote='查看正式配置：控件已锁定，可编辑或复制为新方案。';
+  render();
+}
+
+function draftStatusMarkup(){
+  if(prototypeState==='history'){
+    return '<div class="draft-readonly-banner" role="status">'+I.file+'<span>查看模式：当前页面只展示正式配置，不加载或删除草稿。</span></div>';
+  }
+  const meta=DRAFT_STATUS_META[draftStatus]||DRAFT_STATUS_META.idle;
+  const detail=draftStatus==='saved'&&draftLastSavedAt?(draftHasDraft?'最近自动保存于 '+draftLastSavedAt+' · revision 1':'最近保存并启用于 '+draftLastSavedAt):meta.meta;
+  const action=draftStatus==='failed'?'<button class="btn btn-w" type="button" onclick="retryDraftSave()">'+I.refresh+' 重试</button>':draftStatus==='conflict'?'<button class="btn btn-d" type="button" onclick="refreshAfterDraftConflict()">'+I.refresh+' 刷新后继续</button>':'';
+  return '<div id="draftStatusBar" class="draft-status-bar '+draftStatus+'" role="status">'+
+    '<div class="draft-status-main"><span class="draft-status-icon">'+(I[meta.icon]||I.clock)+'</span><div class="draft-status-copy"><div class="draft-status-title">'+meta.label+'</div><div class="draft-status-meta">'+detail+'</div></div></div>'+
+    '<div class="draft-status-actions">'+action+'</div></div>';
+}
+
+function draftRecoveryMarkup(){
+  if(prototypeState==='history'||!draftRecovered)return '';
+  return '<div class="draft-recovery-banner" role="status">'+I.check+'<span>已恢复自动保存草稿'+(draftLastSavedAt?' · '+draftLastSavedAt:'')+'，继续编辑后会自动保存。</span></div>';
+}
+
+function draftSaveStateMarkup(){
+  if(!['saving','saved','failed','conflict'].includes(draftStatus))return '';
+  const meta=DRAFT_STATUS_META[draftStatus];
+  const label=draftStatus==='saving'?'自动保存中':draftStatus==='saved'?(draftRecovered?'已恢复草稿':'已自动保存'):draftStatus==='failed'?'自动保存失败':'保存冲突';
+  return '<span class="wiz-sb-save-status '+draftStatus+'">'+(I[meta.icon]||I.clock)+'<span>'+label+'</span></span>';
+}
+
+function sidebarDraftMarkup(){
+  if(prototypeState==='history'){
+    return '<div id="sidebarDraftPanel" class="wiz-sb-draft readonly" role="status">'+
+      '<div class="wiz-sb-draft-head"><span class="wiz-sb-draft-icon">'+I.file+'</span><div class="wiz-sb-draft-copy"><div class="wiz-sb-draft-label">查看正式配置</div><div class="wiz-sb-draft-meta">控件已锁定，仅展示正式配置</div></div></div>'+
+      '<div class="wiz-sb-draft-actions"><button class="btn btn-s" type="button" onclick="editViewedScheme()">'+I.edit+' 编辑</button><button class="btn btn-s" type="button" onclick="copyViewedScheme()">'+I.copy+' 复制</button></div></div>';
+  }
+  const meta=DRAFT_STATUS_META[draftStatus]||DRAFT_STATUS_META.idle;
+  const statusAction=draftStatus==='conflict'?'<button class="btn btn-d full" type="button" onclick="refreshAfterDraftConflict()">'+I.refresh+' 刷新后继续</button>':'';
+  const discardBtn=draftHasDraft?'<button class="btn btn-d full" type="button" onclick="cancelEdit()">'+I.trash+' 作废并返回</button>':'<button class="btn btn-s full" type="button" onclick="cancelEdit()">'+I.arrowLeft+' 作废并返回</button>';
+  const enableDisabled=draftStatus==='conflict'||draftStatus==='saving'?' disabled':'';
+  return '<div id="sidebarDraftPanel" class="wiz-sb-draft '+draftStatus+'" role="status">'+
+    '<div class="wiz-sb-draft-actions">'+statusAction+discardBtn+'<button class="btn btn-p full" type="button" onclick="saveAndEnableScheme()"'+enableDisabled+'>'+I.save+' 保存并启用'+draftSaveStateMarkup()+'</button></div>'+
+    '</div>';
+}
+
+function editorActionsMarkup(){
+  return '';
+}
+
+function renderDraftStatusUI(){
+  const panel=document.getElementById('sidebarDraftPanel');
+  if(!panel){render();return;}
+  panel.outerHTML=sidebarDraftMarkup();
+}
+
+function openDeleteDraftModal(){
+  if(prototypeState==='history'||!draftHasDraft)return;
+  draftDeletePending=true;
+  clearTimeout(draftSaveTimer);
+  const modal=document.getElementById('draftDeleteModal');
+  if(modal)modal.classList.add('on');
+}
+
+function closeDeleteDraftModal(){
+  draftDeletePending=false;
+  const modal=document.getElementById('draftDeleteModal');
+  if(modal)modal.classList.remove('on');
+  if(draftStatus==='saving')retryDraftSave();
+}
+
+function confirmDeleteDraft(){
+  clearTimeout(draftSaveTimer);
+  draftStatus='idle';
+  draftHasDraft=false;
+  draftRecovered=false;
+  draftLastSavedAt='';
+  draftDeletePending=false;
+  const modal=document.getElementById('draftDeleteModal');
+  if(modal)modal.classList.remove('on');
+  prototypeNote='未发布草稿已作废，已恢复正式配置。';
+  if(window.GHR_NAV&&GHR_NAV.showToast)GHR_NAV.showToast('草稿已作废，正在返回方案列表','success');
+  setTimeout(function(){window.location.href='perf-scheme-list.html';},250);
+}
+
+function saveAndEnableScheme(){
+  if(prototypeState==='history'||draftStatus==='conflict'||draftStatus==='saving')return;
+  if(!validateScheme()){
+    renderDraftStatusUI();
+    if(window.GHR_NAV&&GHR_NAV.showToast)GHR_NAV.showToast('保存并启用校验未通过，草稿仍保留','warning');
+    return;
+  }
+  draftStatus='saving';
+  renderDraftStatusUI();
+  setTimeout(function(){
+    draftStatus='saved';
+    draftHasDraft=false;
+    draftRecovered=false;
+    draftLastSavedAt=nowDraftTime();
+    prototypeNote='方案「'+form.name+'」已保存并启用，正式配置已更新。';
+    showValidationErrors=false;
+    if(window.GHR_NAV&&GHR_NAV.showToast)GHR_NAV.showToast('方案已保存并启用','success');
+    render();
+  },450);
+}
+
+function publishScheme(){
+  return saveAndEnableScheme();
+}
 
 function loadPrototypeState(state){
   prototypeState=state;
   prototypeNote='';
   showValidationErrors=false;
+  clearTimeout(draftSaveTimer);
+  draftStatus='idle';
+  draftHasDraft=false;
+  draftRecovered=false;
+  draftLastSavedAt='';
+  draftDeletePending=false;
+  const modal=document.getElementById('draftDeleteModal');
+  if(modal)modal.classList.remove('on');
   form=deepClone(initialForm);
   if(state==='history'){
     form.name='2026 年月度绩效方案（历史）';
@@ -614,7 +925,6 @@ function loadPrototypeState(state){
       assess.forcedDistRule='标准七级强制分布';
       assess.forcedDistControl='强控';
       assess.ratifySubmitMode='全部提交';
-      assess.scoreForceEnd={mode:'next',grade:''};
       assess.ratifyForceEnd={mode:'next',grade:''};
     }
     if(state==='byGroup'){
@@ -640,7 +950,7 @@ function loadPrototypeState(state){
 function copyHistoryScheme(){
   const old=deepClone(form);
   loadPrototypeState('blank');
-  form.name=old.name.replace('（历史）','（复制）');
+  form.name=old.name.replace('（历史）','').replace('（复制）','')+'（复制）';
   const assess=getBaseStage('assess');
   const evalStage=old.stages.find(s=>s.id==='eval');
   const ratify=old.stages.find(s=>s.id==='ratify');
@@ -783,6 +1093,7 @@ function openSettings(){
 function confirmSettings(){
   settingsSnapshot=null;
   document.getElementById('settingsModal').style.display='none';
+  markDraftDirty();
   render(); // 刷新主界面
 }
 function cancelSettings(){
@@ -871,6 +1182,8 @@ function renderSidebar(){
       <div class="sb-icon ${s.type}">${I[s.icon]}</div>${s.t}
     </div>`;
   }).join('');
+  const draftPanel=document.getElementById('sidebarDraftPanel');
+  if(draftPanel)draftPanel.outerHTML=sidebarDraftMarkup();
 }
 
 function updateProgress(){
@@ -888,12 +1201,10 @@ function renderContent(){
     const scroll=ct.scrollTop;
     const saved=activeSection;
     const block=(id,fn)=>{const el=document.createElement('div');activeSection=id;fn(el);return `<section class="flat-section" id="section-${id}">${el.innerHTML}</section>`;};
-    const stateOptions=[['blank','空白配置'],['complete','完整配置'],['byGroup','按组配置'],['invalid','校验失败'],['history','查看模式']];
-    const bar=`<div class="prototype-bar"><label for="prototypeState">原型状态</label><select id="prototypeState" class="form-input" onchange="loadPrototypeState(this.value)">${stateOptions.map(([value,label])=>`<option value="${value}" ${prototypeState===value?'selected':''}>${label}</option>`).join('')}</select>${prototypeState==='history'?'<button class="btn btn-s" onclick="copyHistoryScheme()">复制为新方案</button>':''}<span class="prototype-note">${escHtml(prototypeNote)}</span></div>`;
     let parts=block('basic',renderBasicInfo)+block('groups',renderGroups);
     form.stages.filter(s=>s.enabled).forEach(s=>{parts+=block(s.id,renderStageDetail);});
     activeSection=saved;
-    ct.innerHTML=bar+parts;
+    ct.innerHTML=parts;
     ct.scrollTop=scroll;
     document.body.classList.toggle('view-mode',prototypeState==='history');
     if(prototypeState==='history'&&ct.querySelectorAll){
@@ -901,10 +1212,13 @@ function renderContent(){
     }
     return;
   }
+  ct.innerHTML='';
   if(activeSection==='basic') renderBasicInfo(ct);
   else if(activeSection==='groups') renderGroups(ct);
   else if(activeSection==='stages') renderStagesOverview(ct);
   else renderStageDetail(ct);
+  const pageBody=ct.innerHTML;
+  ct.innerHTML=pageBody;
 }
 
 // ═══ 基本信息 ═══
@@ -957,7 +1271,6 @@ function renderBasicInfo(ct){
           </div>
           <div id="autoCreatePanel" style="display:${form.autoCreate.enabled?'block':'none'}">
             ${renderAutoCreateRuleRow()}
-            ${renderDynamicAssessment()}
           </div>
         </div>
         ${renderAutoRemindBlock()}
@@ -1012,13 +1325,22 @@ function renderBasicInfo(ct){
 // ═══ 考核组人员范围：规则内条件 AND，规则之间 OR ═══
 function emptyCondition(){return {field:'部门',op:'等于',val:''};}
 function emptyRule(){return {conditions:[emptyCondition()]};}
+function normalizeScopeLevel(c){
+  // 划分区域用 null 表示待选择，空字符串表示明确匹配未划分区域的人员。
+  if(c.field==='部门'||(c.field==='划分区域'&&c.val!=='')){
+    if(!Object.hasOwn(SCOPE_LEVELS,c.scopeLevel)) c.scopeLevel='SELF_AND_CHILDREN';
+  }else{
+    delete c.scopeLevel;
+  }
+}
 function normalizeGroupRules(grp){
   if(!grp.rules) grp.rules=[];
   if(grp.rules.length&&grp.rules[0]&&!grp.rules[0].conditions&&grp.rules[0].field){
-    grp.rules=[{conditions:grp.rules.map(function(r){return {field:r.field||'部门',op:r.op||'等于',val:r.val||''};})}];
+    grp.rules=[{conditions:grp.rules.map(function(r){return {...r,field:r.field||'部门',op:r.op||'等于'};})}];
   }
   grp.rules.forEach(function(rule){
     if(!rule.conditions||!rule.conditions.length) rule.conditions=[emptyCondition()];
+    rule.conditions.forEach(normalizeScopeLevel);
   });
   return grp.rules;
 }
@@ -1042,15 +1364,31 @@ function removeScopeCondition(gi,ri,ci){
 }
 function setScopeField(gi,ri,ci,field){
   var c=form.groups[gi].rules[ri].conditions[ci];
-  c.field=field;c.val='';
+  c.field=field;
+  c.val=field==='划分区域'?null:'';
+  delete c.scopeLevel;
   render();
 }
+function setScopeLevel(gi,ri,ci,level){
+  form.groups[gi].rules[ri].conditions[ci].scopeLevel=level;
+}
 function setScopeVal(gi,ri,ci,val){
-  form.groups[gi].rules[ri].conditions[ci].val=val;
+  var c=form.groups[gi].rules[ri].conditions[ci];
+  const toggleLevel=c.field==='划分区域'&&((c.val==='')!==(val===''));
+  c.val=val;
+  if(toggleLevel) render();
 }
 function renderFieldSelect(gi,ri,ci,field){
-  return '<select onchange="setScopeField('+gi+','+ri+','+ci+',this.value)">'+
+  return '<select aria-label="人员规则字段" onchange="setScopeField('+gi+','+ri+','+ci+',this.value)">'+
     RULE_FIELDS.map(function(f){return '<option'+(field===f?' selected':'')+'>'+f+'</option>';}).join('')+
+  '</select>';
+}
+function renderAreaSelect(gi,ri,ci,val){
+  const areas=val&&!RULE_AREAS.includes(val)?[...RULE_AREAS,val]:RULE_AREAS;
+  return '<select class="rule-area" aria-label="划分区域" onchange="setScopeVal('+gi+','+ri+','+ci+',this.value)">'+
+    '<option disabled'+(val==null?' selected':'')+'>请选择划分区域</option>'+
+    '<option value=""'+(val===''?' selected':'')+'>空</option>'+
+    areas.map(area=>'<option'+(val===area?' selected':'')+'>'+escHtml(area)+'</option>').join('')+
   '</select>';
 }
 function renderScopeConditionRow(gi,ri,ci,c,condCount){
@@ -1058,10 +1396,15 @@ function renderScopeConditionRow(gi,ri,ci,c,condCount){
   var isExclude=c.field==='排除人员';
   var ph=isManual?'搜索并选择人员…':isExclude?'搜索并排除人员…':'请输入';
   var minW=isManual||isExclude?'200':'120';
+  const levelSelect=c.scopeLevel?
+    '<select aria-label="'+c.field+'层级范围" onchange="setScopeLevel('+gi+','+ri+','+ci+',this.value)">'+
+      Object.entries(SCOPE_LEVELS).map(([code,label])=>'<option value="'+code+'"'+(code===c.scopeLevel?' selected':'')+'>'+escHtml(label)+'</option>').join('')+
+    '</select>':'';
+  const valueControl=c.field==='划分区域'?renderAreaSelect(gi,ri,ci,c.val):
+    '<input value="'+escHtml(c.val)+'" style="flex:1;min-width:'+minW+'px" placeholder="'+ph+'" oninput="setScopeVal('+gi+','+ri+','+ci+',this.value)">';
   return '<div class="rule-row">'+
     '<span class="rule-and">'+(ci===0?'':'且')+'</span>'+
-    renderFieldSelect(gi,ri,ci,c.field)+
-    '<input value="'+escHtml(c.val)+'" style="flex:1;min-width:'+minW+'px" placeholder="'+ph+'" oninput="setScopeVal('+gi+','+ri+','+ci+',this.value)">'+
+    renderFieldSelect(gi,ri,ci,c.field)+levelSelect+valueControl+
     (condCount>=2?'<button class="btn btn-s btn-sm" style="color:var(--ro)" title="删除条件" onclick="removeScopeCondition('+gi+','+ri+','+ci+')">'+I.trash+'</button>':'')+
   '</div>';
 }
@@ -1255,6 +1598,15 @@ function renderForceEndRule(stage){
 }
 
 // ═══ 环节详情 ═══
+function renderStageAssessmentRelation(stage){
+  return `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+    <label class="form-lb" style="margin:0">考核关系</label>
+    <div class="stage-mode-seg" role="group" aria-label="${stage.name}考核关系">
+      <button type="button" class="${stage.assessmentRelation==='locked'?'on':''}" aria-pressed="${stage.assessmentRelation==='locked'}" onclick="setStageAssessmentRelation('${stage.id}','locked')">开启时锁定</button>
+      <button type="button" class="${stage.assessmentRelation==='dynamic'?'on':''}" aria-pressed="${stage.assessmentRelation==='dynamic'}" onclick="setStageAssessmentRelation('${stage.id}','dynamic')">节点流入时动态获取</button>
+    </div>
+  </div>`;
+}
 function renderStageDetail(ct){
   const stage=form.stages.find(s=>s.id===activeSection);
   if(!stage){renderStagesOverview(ct);return}
@@ -1262,7 +1614,7 @@ function renderStageDetail(ct){
   const s=getStageConfig(stage);
   let cfg='';
   if(s.id==='goal') cfg=renderGoalCfg(s);
-  else if(s.id==='assess') cfg=renderAssessCfg(s);
+  else if(s.id==='assess') cfg=renderAssessCfg(s,stage);
   else if(s.id==='eval') cfg=renderEvalCfg(s);
   else if(s.id==='ratify') cfg=renderRatifyCfg(s);
   else if(s.id==='inventory') cfg=renderInventoryCfg(s);
@@ -1286,7 +1638,10 @@ function renderStageDetail(ct){
         </div>
       </div>
       ${groupTabs}
-      <div class="form-sec-bd">${cfg}</div>
+      <div class="form-sec-bd">
+        ${stage.id==='assess'?'':renderStageAssessmentRelation(stage)}
+        ${cfg}
+      </div>
     </div>
     ${renderNavButtons()}
   </div>`;
@@ -1380,28 +1735,31 @@ function setEvalNodeWeight(nodeName,value){
 
 const ASSESS_FLOW_NODES={
   '考核审定流程（原型示例）':[
+    {name:'员工自评 / HRBP导入',type:'分支'},
     {name:'员工自评',type:'处理',weight:20},{name:'直接上级评分',type:'处理',weight:50},{name:'间接上级评分',type:'处理',weight:30},
-    {name:'直接上级评级',type:'审定'},{name:'间接上级评级',type:'审定'},{name:'逐级上级评级',type:'审定'},{name:'HRBP审批（仅 A 级）',type:'审批'}
+    {name:'评分段结算',type:'结算'},
+    {name:'直接上级审定',type:'审定'},{name:'间接上级审定',type:'审定'},{name:'逐级部门审定',type:'审定'},{name:'HRBP审批（仅 A 级）',type:'审批'}
   ],
   '简化考核审定流程（原型示例）':[
+    {name:'员工自评 / HRBP导入',type:'分支'},
     {name:'员工自评',type:'处理',weight:30},{name:'直接上级评分',type:'处理',weight:70},
-    {name:'直接上级评级',type:'审定'},{name:'间接上级评级',type:'审定'},{name:'HRBP审批（仅 A 级）',type:'审批'}
+    {name:'评分段结算',type:'结算'},
+    {name:'直接上级审定',type:'审定'},{name:'间接上级审定',type:'审定'},{name:'HRBP审批（仅 A 级）',type:'审批'}
   ]
 };
 function assessNodes(s){return ASSESS_FLOW_NODES[s.flow]||[];}
 function assessWeight(s,node){return s.nodeWeights&&s.nodeWeights[node.name]!=null?Number(s.nodeWeights[node.name]):node.weight;}
 function assessErrors(cfg){
   const errors=[];
-  if(!cfg.flow||!ASSESS_FLOW_NODES[cfg.flow]) errors.push({field:'flow',section:'环节与流程',message:'请选择考核审定流程模型'});
-  if(!cfg.startMode) errors.push({field:'startMode',section:'环节与流程',message:'请选择环节开启方式'});
-  if(!cfg.endMode) errors.push({field:'endMode',section:'环节与流程',message:'请选择环节结束方式'});
-  if(cfg.startMode&&cfg.endMode&&cfg.stageWindow&&cycleTimeInvalid(cfg.stageWindow.start,cfg.stageWindow.end)) errors.push({field:'time',section:'环节与流程',message:'结束时间须晚于开启时间'});
-  if(!cfg.evalRule) errors.push({field:'evalRule',section:'评分配置',message:'请选择评价规则'});
-  if(cfg.scoreCalculation&&cfg.scoreCalculation.enabled&&!cfg.scoreCalculation.mode) errors.push({field:'calcMode',section:'评分配置',message:'请选择计算范围'});
-  if(cfg.flow&&assessNodes(cfg).filter(n=>n.type==='处理').reduce((sum,n)=>sum+assessWeight(cfg,n),0)!==100) errors.push({field:'weights',section:'评分配置',message:'处理节点总权重须为 100%'});
-  if(!cfg.forcedDistRule) errors.push({field:'forcedDistRule',section:'审定配置',message:'请选择强制分布规则'});
-  if(!cfg.forcedDistControl) errors.push({field:'forcedDistControl',section:'审定配置',message:'请选择控制模式'});
-  if(!cfg.ratifySubmitMode) errors.push({field:'ratifySubmitMode',section:'审定配置',message:'请选择审定提交方式'});
+  if(!cfg.flow||!ASSESS_FLOW_NODES[cfg.flow]) errors.push({field:'flow',section:'环节规则',message:'请选择考核审定流程模型'});
+  if(!cfg.startMode) errors.push({field:'startMode',section:'环节规则',message:'请选择环节开启方式'});
+  if(!cfg.endMode) errors.push({field:'endMode',section:'环节规则',message:'请选择环节结束方式'});
+  if(!cfg.evalRule) errors.push({field:'evalRule',section:'评分规则',message:'请选择评价规则'});
+  if(cfg.scoreCalculation&&cfg.scoreCalculation.enabled&&!cfg.scoreCalculation.mode) errors.push({field:'calcMode',section:'评分规则',message:'请选择计算范围'});
+  if(cfg.flow&&assessNodes(cfg).filter(n=>n.type==='处理').reduce((sum,n)=>sum+assessWeight(cfg,n),0)!==100) errors.push({field:'weights',section:'评分规则',message:'处理节点总权重须为 100%'});
+  if(!cfg.forcedDistRule) errors.push({field:'forcedDistRule',section:'审定规则',message:'请选择强制分布规则'});
+  if(!cfg.forcedDistControl) errors.push({field:'forcedDistControl',section:'审定规则',message:'请选择控制模式'});
+  if(!cfg.ratifySubmitMode) errors.push({field:'ratifySubmitMode',section:'审定规则',message:'请选择审定提交方式'});
   return errors;
 }
 function assessErrorsForStage(stage){
@@ -1430,54 +1788,44 @@ function setAssessCalcEnabled(){
   render();
 }
 function setAssessCalcMode(mode){getStageConfig('assess').scoreCalculation.mode=mode;render();}
-function setAssessForceEnd(kind,field,value){
+function setAssessForceEnd(field,value){
   const s=getStageConfig('assess');
-  const key=kind==='score'?'scoreForceEnd':'ratifyForceEnd';
-  if(!s[key])s[key]={mode:'next',grade:''};
-  s[key][field]=value;
-  if(field==='mode'&&value==='grade'&&!s[key].grade)s[key].grade=forceEndPerfNames()[0]||'';
+  if(!s.ratifyForceEnd)s.ratifyForceEnd={mode:'next',grade:''};
+  s.ratifyForceEnd[field]=value;
+  if(field==='mode'&&value==='grade'&&!s.ratifyForceEnd.grade)s.ratifyForceEnd.grade=forceEndPerfNames()[0]||'';
   render();
 }
-function renderAssessForceEnd(s,kind){
-  const key=kind==='score'?'scoreForceEnd':'ratifyForceEnd';
-  const label=kind==='score'?'评分阶段强制结束规则':'审定阶段强制结束规则';
-  const fe=s[key]||{mode:'next',grade:''};
+function renderAssessForceEnd(s){
+  const fe=s.ratifyForceEnd||{mode:'next',grade:''};
   const mode=fe.mode||'next';
-  return `<div class="form-row" style="margin-top:16px"><div class="form-grp"><label class="form-lb">${label}</label><select class="form-input" onchange="setAssessForceEnd('${kind}','mode',this.value)">${FORCE_END_OPTIONS.map(opt=>`<option value="${opt.id}" ${mode===opt.id?'selected':''}>${opt.label}</option>`).join('')}</select></div>${mode==='grade'?`<div class="form-grp"><label class="form-lb">默认结果等级</label><select class="form-input" onchange="setAssessForceEnd('${kind}','grade',this.value)">${forceEndPerfNames().map(name=>`<option ${fe.grade===name?'selected':''}>${name}</option>`).join('')}</select></div>`:''}</div>`;
+  return `<div class="section-heading" id="assess-force-end-heading">结束规则</div><div class="form-row"><div class="form-grp"><label class="form-lb">结束方式</label><select class="form-input" onchange="setAssessForceEnd('mode',this.value)">${FORCE_END_OPTIONS.map(opt=>`<option value="${opt.id}" ${mode===opt.id?'selected':''}>${opt.label}</option>`).join('')}</select></div>${mode==='grade'?`<div class="form-grp"><label class="form-lb">默认结果等级</label><select class="form-input" onchange="setAssessForceEnd('grade',this.value)">${forceEndPerfNames().map(name=>`<option ${fe.grade===name?'selected':''}>${name}</option>`).join('')}</select></div>`:''}</div>`;
 }
-function renderAssessCfg(s){
+function renderAssessCfg(s,stage){
   const errors=(prototypeState==='invalid'||showValidationErrors)?assessErrors(s):[];
   const hasError=field=>errors.some(e=>e.field===field);
   const errorText=field=>{const e=errors.find(e=>e.field===field);return e?`<div class="field-error-text">${e.message}</div>`:'';};
-  const timeWindow=ensureStageWindow(s);
   const nodes=assessNodes(s), scoring=nodes.filter(n=>n.type==='处理');
   const weightSum=scoring.reduce((sum,n)=>sum+assessWeight(s,n),0);
   const calc=ensureEvalScoreCalculation(s);
   const dist=FORCED_DIST_RULES.find(r=>r.name===s.forcedDistRule);
-  const timesBad=cycleTimeInvalid(timeWindow.start,timeWindow.end);
-  return `<div class="section-heading" id="assess-flow-heading">环节与流程</div>
+  return `<div class="section-heading" id="assess-flow-heading">环节规则</div>
+    ${renderStageAssessmentRelation(stage)}
     <div class="form-row tri">
       <div class="form-grp"><label class="form-lb">流程模型 <span class="req">*</span></label><select data-field="flow" class="form-input ${hasError('flow')?'field-error':''}" onchange="setAssessField('flow',this.value)"><option value="">请选择合并流程</option>${FLOW_MODELS.assess.map(m=>`<option ${s.flow===m?'selected':''}>${m}</option>`).join('')}</select>${errorText('flow')}<div class="form-hint">原型示例模型，需由流程引擎配置后提供。</div></div>
       <div class="form-grp"><label class="form-lb">开启方式 <span class="req">*</span></label><select data-field="startMode" class="form-input ${hasError('startMode')?'field-error':''}" onchange="setAssessField('startMode',this.value)"><option value="">请选择</option><option ${s.startMode==='手动开启'?'selected':''}>手动开启</option><option ${s.startMode==='定时开启'?'selected':''}>定时开启</option></select>${errorText('startMode')}</div>
       <div class="form-grp"><label class="form-lb">结束方式 <span class="req">*</span></label><select data-field="endMode" class="form-input ${hasError('endMode')?'field-error':''}" onchange="setAssessField('endMode',this.value)"><option value="">请选择</option><option ${s.endMode==='手动结束'?'selected':''}>手动结束</option><option ${s.endMode==='定时结束'?'selected':''}>定时结束</option></select>${errorText('endMode')}</div>
     </div>
-    <div class="time-box" data-field="time" tabindex="-1"><div class="time-box-hd"><span class="time-box-title">环节时间</span><span class="form-hint">一组时间覆盖评分与审定</span></div>
-      <div class="time-line-row"><span class="time-col-name">开启</span>${renderCycleTimeControl('assess','window',0,'start',timeWindow.start,timesBad)}</div>
-      <div class="time-line-row"><span class="time-col-name">结束</span>${renderCycleTimeControl('assess','window',0,'end',timeWindow.end,timesBad)}</div>${errorText('time')}
-    </div>
-    <div class="rule-note">每名被考核人沿同一流程从自评、上级评分进入各级审定。首人到达审定节点即产生共享待办，提交仍按下方所选方式控制。重复处理人只办理一次；审定驳回返回最后一位实际办理的上级评分人。</div>
-    <div class="section-heading" id="assess-score-heading">评分配置</div>
+    <div class="section-heading" id="assess-score-heading">评分规则</div>
     <div class="form-row"><div class="form-grp"><label class="form-lb">评价规则 <span class="req">*</span></label><select data-field="evalRule" class="form-input ${hasError('evalRule')?'field-error':''}" onchange="setAssessField('evalRule',this.value)"><option value="">请选择</option>${['通用评价规则','仓储评价规则','销售评价规则','研发评价规则'].map(r=>`<option ${s.evalRule===r?'selected':''}>${r}</option>`).join('')}</select>${errorText('evalRule')}<div class="form-hint">引用自基础设置 → 评价规则</div></div></div>
     <div style="padding:12px 14px;background:var(--c0);border:1px solid var(--dv);border-radius:var(--r2)"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font:600 13px/1.4 var(--f);color:var(--c9)">是否系统计算考核总分与初评等级</span><div class="tog ${calc.enabled?'on':''}" onclick="setAssessCalcEnabled()"><div class="tog-track"><div class="tog-knob"></div></div></div></div>${calc.enabled?`<div class="radio-group" style="margin-top:12px"><label class="radio ${calc.mode==='totalScore'?'on':''}" onclick="setAssessCalcMode('totalScore')"><span class="radio-dot"></span>仅计算考核总分</label><label class="radio ${calc.mode==='totalScoreAndGrade'?'on':''}" onclick="setAssessCalcMode('totalScoreAndGrade')"><span class="radio-dot"></span>计算总分与初评等级</label></div>${errorText('calcMode')}`:''}
-    <div style="margin-top:16px"><label class="form-lb">处理节点权重 <span class="req">*</span></label><div class="form-hint" style="margin:5px 0 8px">审定节点不参与考核总分计算。</div><table class="tbl"><thead><tr><th>节点名称</th><th>节点类型</th><th>权重(%)</th></tr></thead><tbody>${nodes.length?nodes.map(n=>`<tr><td>${n.name}</td><td>${n.type}</td><td>${n.type==='处理'?`<input data-field="weights" class="form-input ${hasError('weights')?'field-error':''}" type="number" min="0" max="100" value="${assessWeight(s,n)}" style="width:78px" onchange="setAssessWeight('${n.name}',this.value)"> %`:'—'}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--c5)">选择流程模型后显示节点</td></tr>'}</tbody></table><div class="wt-sum">总权重：<strong class="${weightSum===100?'ok':'err'}">${weightSum}%</strong>（需等于 100%）</div>${errorText('weights')}</div>
-    ${renderAssessForceEnd(s,'score')}
-    <div class="section-heading" id="assess-ratify-heading">审定配置</div>
+    <div style="margin-top:16px"><label class="form-lb">处理节点权重 <span class="req">*</span></label><div class="form-hint" style="margin:5px 0 8px">审定节点不参与考核总分计算。</div><table class="tbl"><thead><tr><th>节点名称</th><th>节点类型</th><th>权重(%)</th></tr></thead><tbody>${nodes.length?nodes.map(n=>`<tr><td>${n.name}</td><td>${n.type}</td><td>${n.type==='处理'?`<input data-field="weights" class="form-input ${hasError('weights')?'field-error':''}" type="number" min="0" max="100" value="${assessWeight(s,n)}" style="width:78px" onchange="setAssessWeight('${n.name}',this.value)"> %`:'—'}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--c5)">选择流程模型后显示节点</td></tr>'}</tbody></table><div class="wt-sum">总权重：<strong class="${weightSum===100?'ok':'err'}">${weightSum}%</strong>（需等于 100%）</div>${errorText('weights')}</div></div>
+    <div class="section-heading" id="assess-ratify-heading">审定规则</div>
     <div class="form-row tri"><div class="form-grp"><label class="form-lb">关联强制分布规则 <span class="req">*</span></label><select data-field="forcedDistRule" class="form-input ${hasError('forcedDistRule')?'field-error':''}" onchange="setAssessField('forcedDistRule',this.value)"><option value="">请选择</option>${FORCED_DIST_RULES.map(r=>`<option ${s.forcedDistRule===r.name?'selected':''}>${r.name}</option>`).join('')}</select>${errorText('forcedDistRule')}</div>
     <div class="form-grp"><label class="form-lb">控制模式 <span class="req">*</span></label><select data-field="forcedDistControl" class="form-input ${hasError('forcedDistControl')?'field-error':''}" onchange="setAssessField('forcedDistControl',this.value)"><option value="">请选择</option><option ${s.forcedDistControl==='强控'?'selected':''}>强控</option><option ${s.forcedDistControl==='弱控'?'selected':''}>弱控</option></select>${errorText('forcedDistControl')}</div>
     <div class="form-grp"><label class="form-lb">审定提交方式 <span class="req">*</span></label><select data-field="ratifySubmitMode" class="form-input ${hasError('ratifySubmitMode')?'field-error':''}" onchange="setAssessField('ratifySubmitMode',this.value)"><option value="">请选择</option>${RATIFY_SUBMIT_MODES.map(m=>`<option ${s.ratifySubmitMode===m?'selected':''}>${m}</option>`).join('')}</select>${errorText('ratifySubmitMode')}</div></div>
     <details style="margin:0 0 12px"><summary style="font:500 12px/1.5 var(--f);color:var(--pr);cursor:pointer">查看分布规则${dist?'：'+dist.name:''}</summary>${dist?`<table class="tbl" style="margin-top:8px"><thead><tr><th>等级</th><th>计算规则</th><th>比例</th></tr></thead><tbody>${dist.grades.map(g=>`<tr><td>${g.name}</td><td>${g.op}</td><td>${g.pct}%</td></tr>`).join('')}</tbody></table>`:'<div class="form-hint">请先选择强制分布规则</div>'}</details>
-    ${s.ratifySubmitMode==='全部提交'?'<div class="rule-note">全部提交：按“活动＋考核组＋审定节点＋当前处理人”确定应到人员。首人到达即产生共享待办；负责人员全部到达后才能提交。仍在自评或评分的人员计入应到，流程确认自动跳过该节点的人员不计入；同一处理人的不同节点分别判断。</div>':''}
-    ${renderAssessForceEnd(s,'ratify')}`;
+    ${s.ratifySubmitMode==='全部提交'?'<div class="rule-note">全部提交：按“活动＋考核组＋审定节点＋当前处理人”确定应到人员。负责人员全部真实到达后才产生共享待办并允许提交；仍在自评或评分的人员计入应到，流程确认自动跳过该节点的人员不计入；同一处理人的不同节点分别判断。</div>':''}
+    ${renderAssessForceEnd(s)}`;
 }
 
 function renderRatifyCfg(s){
@@ -2082,14 +2430,6 @@ function renderAutoCreateRuleRow(){
       ruleSel+body+
     '</div></div></div>';
 }
-function renderDynamicAssessment(){
-  return '<div style="margin-top:12px">'+
-    '<span style="font:500 12px/1 var(--f);color:var(--c6);display:block;margin-bottom:6px">动态考核关系</span>'+
-    '<div style="display:flex;gap:20px">'+
-      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7)" onclick="form.dynamicAssessment=\'locked\';render()"><div style="width:16px;height:16px;border-radius:50%;border:2px solid '+(form.dynamicAssessment==='locked'?'var(--pr)':'var(--c3)')+';display:flex;align-items:center;justify-content:center">'+(form.dynamicAssessment==='locked'?'<div style="width:8px;height:8px;border-radius:50%;background:var(--pr)"></div>':'')+'</div>开启时锁定考核关系</label>'+
-      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font:400 13px/1 var(--f);color:var(--c7)" onclick="form.dynamicAssessment=\'dynamic\';render()"><div style="width:16px;height:16px;border-radius:50%;border:2px solid '+(form.dynamicAssessment==='dynamic'?'var(--pr)':'var(--c3)')+';display:flex;align-items:center;justify-content:center">'+(form.dynamicAssessment==='dynamic'?'<div style="width:8px;height:8px;border-radius:50%;background:var(--pr)"></div>':'')+'</div>每次开启时动态匹配</label>'+
-    '</div></div>';
-}
 function setAutoCreateRule(val){
   ensureAutoCreate().rule=val==='fixedDay'?'fixedDay':'offset';
   render();
@@ -2301,7 +2641,7 @@ function refreshAutoCreatePanel(){
   var panel=document.getElementById('autoCreatePanel');
   if(!panel) return;
   panel.style.display=form.autoCreate&&form.autoCreate.enabled?'block':'none';
-  panel.innerHTML=renderAutoCreateRuleRow()+renderDynamicAssessment();
+  panel.innerHTML=renderAutoCreateRuleRow();
 }
 
 function onCycleTypeChange(val){
@@ -3169,7 +3509,7 @@ function validateScheme(){
       prototypeNote=(error.groupName?error.groupName+' > ':'')+error.section+' > '+error.message;
       render();
       const field=document.querySelector('#section-assess [data-field="'+error.field+'"]');
-      const heading=document.getElementById(error.section==='评分配置'?'assess-score-heading':error.section==='审定配置'?'assess-ratify-heading':'assess-flow-heading');
+      const heading=document.getElementById(error.section==='评分规则'?'assess-score-heading':error.section==='审定规则'?'assess-ratify-heading':'assess-flow-heading');
       (error.section==='考核组'?document.getElementById('section-groups'):(field||heading))?.scrollIntoView({behavior:'smooth',block:'center'});
       if(field)field.focus({preventScroll:true});
       return false;
@@ -3182,17 +3522,29 @@ function toggleSec(el){el.closest('.form-sec').classList.toggle('open')}
 function submit(){if(!validateScheme())return;alert('方案已提交：'+form.name)}
 
 function cancelEdit(){
-  if(confirm('确定要取消编辑吗？未保存的更改将丢失。')){
+  if(prototypeState==='history'){
     window.location.href='perf-scheme-list.html';
+    return;
   }
+  if(draftStatus==='saving'){
+    if(window.GHR_NAV&&GHR_NAV.showToast)GHR_NAV.showToast('正在自动保存草稿，请稍候再返回','warning');
+    return;
+  }
+  if(draftStatus==='failed'){
+    if(draftHasDraft){
+      openDeleteDraftModal();
+      return;
+    }
+  }
+  if(draftHasDraft){
+    openDeleteDraftModal();
+    return;
+  }
+  setTimeout(function(){window.location.href='perf-scheme-list.html';},250);
 }
 
 function saveScheme(){
-  if(prototypeState==='history')return;
-  if(!validateScheme())return;
-  prototypeNote='方案「'+form.name+'」配置已保存（原型演示）。';
-  showValidationErrors=false;
-  render();
+  saveAndEnableScheme();
 }
 
 document.addEventListener('click',function(e){
@@ -3201,9 +3553,38 @@ document.addEventListener('click',function(e){
   closeAllLeaveMs();
 });
 
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest('.prototype-bar')||t.closest('.draft-status-bar')||t.closest('.draft-modal')||t.closest('#settingsModal'))return;
+  if(t.closest('#content .flat-section'))markDraftDirty();
+});
+
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest('.prototype-bar')||t.closest('.draft-status-bar')||t.closest('.draft-modal')||t.closest('#settingsModal'))return;
+  if(t.closest('#content .flat-section'))markDraftDirty();
+});
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest('.prototype-bar')||t.closest('.draft-status-bar')||t.closest('.draft-modal')||t.closest('.editor-action-bar')||t.closest('.wiz-sb')||t.closest('#settingsModal')||t.closest('.leave-ms'))return;
+  var btn=t.closest('#content .flat-section button');
+  if(!btn||btn.disabled)return;
+  markDraftDirty();
+});
+
 // Initialize navigation first to create the content container
 GHR_NAV.init('perf', '绩效方案');
-loadPrototypeState('blank');
+const pageQuery=new URLSearchParams(window.location.search);
+const requestedView=pageQuery.get('mode')==='view';
+if(requestedView){
+  loadViewScheme(pageQuery.get('id')||'',pageQuery.get('version')||'',pageQuery.get('scheme')||'');
+}else{
+  loadPrototypeState('blank');
+}
 migrateLegacyAutoCreate();
 form.stages.forEach(function(s){ if(s.flow)ensureStageNodes(s); });
 (function(){
