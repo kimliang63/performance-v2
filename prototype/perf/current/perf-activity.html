@@ -265,7 +265,7 @@ var ACTIVITIES=[
 // ═══ STATE ═══
 var STORAGE_KEY='perf-activity-filters';
 var filter={search:'',status:'',schemeType:'',schemeName:'',cycle:'',creationSource:'',currentStage:''};
-var columnSettings={description:false,assessmentRelation:false,updater:false,updateTime:false};
+var columnSettings={description:false,updater:false,updateTime:false};
 try{var s=localStorage.getItem('perf-activity-columns');if(s)columnSettings=JSON.parse(s);}catch(e){}
 var selectedIds=new Set();
 var currentPage=1,PAGE_SIZE=10;
@@ -329,7 +329,7 @@ function renderApp(){
   }
 
   // Table
-  h+='<div class="tbl-wrap"><div class="tbl-bar"><div class="tbl-bar-l">活动列表 <span style="font:400 12px/1 var(--fm);color:var(--c5);font-weight:400">共 '+total+' 条</span></div><div class="tbl-bar-r" style="position:relative"><button class="btn btn-gear" onclick="toggleColPanel()" title="列设置">'+I.gear+'</button><div class="col-panel" id="colPanel"><div class="col-panel-t">列设置</div>'+colItem('description','活动说明')+colItem('assessmentRelation','考核关系')+colItem('updater','更新人')+colItem('updateTime','最近更新时间')+'</div></div></div>';
+  h+='<div class="tbl-wrap"><div class="tbl-bar"><div class="tbl-bar-l">活动列表 <span style="font:400 12px/1 var(--fm);color:var(--c5);font-weight:400">共 '+total+' 条</span></div><div class="tbl-bar-r" style="position:relative"><button class="btn btn-gear" onclick="toggleColPanel()" title="列设置">'+I.gear+'</button><div class="col-panel" id="colPanel"><div class="col-panel-t">列设置</div>'+colItem('description','活动说明')+colItem('updater','更新人')+colItem('updateTime','最近更新时间')+'</div></div></div>';
 
   h+='<div style="overflow-x:auto"><table><thead><tr>';
   h+='<th style="width:32px"><div class="ck'+(selectedIds.size===pageData.length&&pageData.length>0?' sel':'')+'" onclick="toggleSelectAll()">'+I.check+'</div></th>';
@@ -341,7 +341,6 @@ function renderApp(){
   h+='<th style="width:52px">异常</th>';
   h+='<th style="width:64px">人数</th>';
   h+='<th style="width:84px">状态</th>';
-  if(columnSettings.assessmentRelation)h+='<th style="width:72px">考核关系</th>';
   h+='<th style="min-width:80px">管理员</th>';
   if(columnSettings.updater)h+='<th style="min-width:64px">更新人</th>';
   if(columnSettings.updateTime)h+='<th style="min-width:120px">最近更新</th>';
@@ -349,7 +348,7 @@ function renderApp(){
   h+='</tr></thead><tbody>';
 
   if(pageData.length===0){
-    var colSpan=11;if(columnSettings.description)colSpan++;if(columnSettings.assessmentRelation)colSpan++;if(columnSettings.updater)colSpan++;if(columnSettings.updateTime)colSpan++;
+    var colSpan=10;if(columnSettings.description)colSpan++;if(columnSettings.updater)colSpan++;if(columnSettings.updateTime)colSpan++;
     h+='<tr><td colspan="'+colSpan+'" style="text-align:center;padding:40px;color:var(--c4)">暂无匹配的活动</td></tr>';
   }
 
@@ -367,7 +366,6 @@ function renderApp(){
     h+='<td>'+(a.anomalyCount>0?'<span class="cell-anomaly">'+a.anomalyCount+'</span>':'<span class="cell-anomaly zero">0</span>')+'</td>';
     h+='<td><span style="font:500 13px/1 var(--fm);color:var(--c7)">'+a.empCount+'</span></td>';
     h+='<td><span class="status '+st.cls+'"><span class="status-dot"></span>'+st.label+'</span></td>';
-    if(columnSettings.assessmentRelation)h+='<td><span style="font:400 12px/1 var(--f);color:var(--c6)">'+(a.predictionStatus|| (a.dynamicAssessment==='dynamic'?'动态':'锁定'))+'</span>'+(a.predictionExceptionCount?'<span style="display:block;font:400 11px/1.4 var(--ac700)">异常 '+a.predictionExceptionCount+' 条</span>':'')+'</td>';
     h+='<td><span style="font:400 12px/1 var(--f);color:var(--c7)">'+a.admins.map(formatAdminName).join('、')+'</span></td>';
     if(columnSettings.updater)h+='<td><span style="font:400 12px/1 var(--f);color:var(--c6)">'+a.updater+'</span></td>';
     if(columnSettings.updateTime)h+='<td><span style="font:400 12px/1 var(--fm);color:var(--c5)">'+a.updateTime+'</span></td>';

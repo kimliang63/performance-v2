@@ -434,6 +434,25 @@
     const value = key === 'actual' ? (state.draft[goal.id] && state.draft[goal.id].actual || '') : goalValue(goal, key);
     return field(label, '<input class="mp-input" type="number" inputmode="decimal" data-goal-id="' + goal.id + '" data-field="' + key + '" value="' + esc(value) + '"' + (key === 'actual' ? ' placeholder="' + goalText('请输入', 'Enter a value') + '"' : '') + (state.finished ? ' disabled' : '') + '>', required);
   }
+  function goalThresholdField(goal, key, label, required) {
+    const value = goalValue(goal, key);
+    return '<div class="mp-goal-threshold"><span class="mp-goal-threshold__label">' + goalText(label, key === 'challenge' ? 'Stretch' : key === 'target' ? 'Target' : 'Minimum') + (required ? ' <span class="mp-required">*</span>' : '') + '</span><span class="mp-goal-threshold__value"><input class="mp-input" type="number" inputmode="decimal" data-goal-id="' + goal.id + '" data-field="' + key + '" value="' + esc(value) + '" aria-label="' + goalText(label, key === 'challenge' ? 'Stretch target' : key === 'target' ? 'Target value' : 'Minimum value') + '"' + (required ? ' required' : '') + (state.finished ? ' disabled' : '') + '><span class="mp-goal-threshold__unit">' + esc(goal.unit || '') + '</span></span></div>';
+  }
+  function goalWeightField(goal) {
+    return '<label class="mp-field mp-goal-weight"><span class="mp-field__label">' + goalText('权重', 'Weight') + ' <span class="mp-required">*</span></span><span class="mp-goal-weight__value"><input class="mp-input" type="number" inputmode="decimal" data-goal-id="' + goal.id + '" data-field="weight" value="' + esc(goalValue(goal, 'weight')) + '" aria-label="' + goalText('权重百分比', 'Weight percentage') + '" required' + (state.finished ? ' disabled' : '') + '><span aria-hidden="true">%</span></span></label>';
+  }
+  function goalStandardBlock(goal) {
+    const rows = [
+      { score: '120', label: '达到挑战值', key: 'challenge' },
+      { score: '100', label: '达到目标值', key: 'target' },
+      { score: '80', label: '达到保底值', key: 'baseline' },
+      { score: '0', label: '低于保底值', key: '' }
+    ];
+    return '<div class="mp-goal-standard" data-goal-standard="' + goal.id + '"><div class="mp-goal-standard__title">' + goalText('评分标准', 'Scoring standard') + '</div><div class="mp-goal-standard__list">' + rows.map(function (row) {
+      const value = row.key ? ' <strong>' + esc(goalValue(goal, row.key) + (goal.unit || '')) + '</strong>' : '';
+      return '<div class="mp-goal-standard__row"><span class="mp-goal-standard__score">' + row.score + goalText(' 分', ' pts') + '</span><span class="mp-goal-standard__condition">' + goalText(row.label, row.key === 'challenge' ? 'At or above stretch target' : row.key === 'target' ? 'At or above target' : row.key === 'baseline' ? 'At or above minimum' : 'Below minimum') + value + '</span></div>';
+    }).join('') + '</div></div>';
+  }
   function quantitativeScore(goal, actual) {
     if (String(actual == null ? '' : actual).trim() === '' || goal.ruleFormula && goal.ruleFormula !== defaultRule) return null;
     const value = Number(actual);
@@ -503,10 +522,10 @@
         return goalItem(goal, inner, first, sequence);
       }
       let inner = '';
-      inner += input(goal, 'weight', goalText('权重 %', 'Weight %'), true);
+      inner += goalWeightField(goal);
       if (goal.type === 'quant') {
-        inner += '<div class="mp-grid">' + input(goal, 'challenge', goalText('挑战值 ', 'Stretch ') + goal.unit, false) + input(goal, 'target', goalText('目标值 ', 'Target ') + goal.unit, true) + input(goal, 'baseline', goalText('保底值 ', 'Minimum ') + goal.unit, false) + '</div>';
-        inner += '<div class="mp-goal-standard">' + esc(quantitativeStandard(goal)) + '</div>';
+        inner += '<div class="mp-goal-thresholds">' + goalThresholdField(goal, 'challenge', '挑战值', false) + goalThresholdField(goal, 'target', '目标值', true) + goalThresholdField(goal, 'baseline', '保底值', false) + '</div>';
+        inner += goalStandardBlock(goal);
       } else {
         inner += '<label class="mp-field mp-goal-description"><textarea class="mp-textarea" rows="3" data-goal-id="' + goal.id + '" data-field="desc" aria-label="' + goalText('衡量标准', 'Success criteria') + '" placeholder="' + goalText('请输入衡量标准', 'Enter success criteria') + '"' + (state.finished ? ' disabled' : '') + '>' + esc(goalValue(goal, 'desc') || '') + '</textarea></label>';
       }
@@ -1100,7 +1119,7 @@
         if (page === 'goal' && ['challenge', 'target', 'baseline'].includes(target.dataset.field)) {
           const goal = goals.find(function (item) { return item.id === target.dataset.goalId; });
           const standard = target.closest('.mp-item').querySelector('.mp-goal-standard');
-          if (goal && standard) standard.textContent = quantitativeStandard(goal);
+          if (goal && standard) standard.outerHTML = goalStandardBlock(goal);
         }
       }
     }
