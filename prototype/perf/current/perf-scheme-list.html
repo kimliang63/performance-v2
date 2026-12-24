@@ -164,6 +164,11 @@ tbody tr:last-child td{border-bottom:none}
 .cell-status.enabled{color:var(--em700);background:var(--em50)}
 .cell-status.disabled{color:var(--c5);background:var(--c1)}
 .cell-status.draft{color:var(--ac700);background:var(--ac50)}
+.cell-status.pending{color:var(--pr700);background:var(--pr50)}
+.cell-draft-note{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font:400 11px/1 var(--f);color:var(--ac700);white-space:nowrap}
+.cell-draft-note::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px var(--ac50)}
+.cell-date.empty{color:var(--c4);font-family:var(--f);font-size:12px}
+.cell-disabled-action{font:400 12px/1 var(--f);color:var(--c4);cursor:not-allowed;white-space:nowrap}
 .cell-act{font:500 12px/1 var(--f);color:var(--c6)}
 .cell-act-count{font-family:var(--m);font-weight:600;color:var(--pr)}
 .cell-progress{display:flex;align-items:center;gap:8px;min-width:100px}
@@ -244,6 +249,7 @@ tbody tr:last-child td{border-bottom:none}
 .modal-warn-d{font:400 12px/1.4 var(--f);color:var(--c6);margin-top:4px}
 .modal-confirm-bd{font:400 13px/1.5 var(--f);color:var(--c7)}
 .modal-confirm-bd strong{color:var(--c9);font-weight:600}
+.modal-draft-note{margin-top:10px;padding:9px 10px;border-radius:var(--r1);background:var(--ac50);border:1px solid var(--ac100);font:400 12px/1.5 var(--f);color:var(--ac700)}
 
 /* ═══ TOGGLE ═══ */
 .toggle-wrap{display:inline-flex;align-items:center;gap:6px}
@@ -338,7 +344,7 @@ const SCHEMES=[
   {id:'S004',name:'2025年度绩效考核方案',code:'PERF-2025-001',desc:'2025年度全公司绩效考核方案',status:'disabled',version:1,groups:3,activities:0,modifier:'王管理',modified:'2025-12-15 11:00'},
   {id:'S005',name:'试用期考核方案',code:'PERF-2026-004',desc:'新员工试用期考核专用',status:'disabled',version:2,groups:1,activities:0,modifier:'李HR',modified:'2026-05-22 08:30'},
   {id:'S006',name:'特殊岗位考核方案',code:'PERF-2026-005',desc:'技术序列及特殊岗位定制考核',status:'enabled',version:1,groups:2,activities:0,modifier:'王管理',modified:'2026-05-25 10:20'},
-  {id:'S007',name:'2026年Q3绩效考核方案',code:'PERF-2026-006',desc:'Q3季度考核方案（配置中）',status:'draft',version:1,groups:0,activities:0,modifier:'李HR',modified:'2026-06-20 09:00'},
+  {id:'S007',name:'2026年Q3绩效考核方案',code:'PERF-2026-006',desc:'Q3季度考核方案（配置中）',status:'draft',version:1,groups:0,activities:0,modifier:'李HR',modified:'—',draftSaved:'2026-06-20 09:00'},
 ];
 
 const STATUS_MAP={
@@ -449,7 +455,12 @@ function renderTable(data){
   const rows=data.map(s=>{
     const st=STATUS_MAP[s.status];
     const isDraft=s.status==='draft';
-    const toggleLabel=s.status==='enabled'?'停用':s.status==='draft'?'启用':'启用';
+    const isDisabled=s.status==='disabled';
+    const toggleLabel=s.status==='enabled'?'停用':'启用';
+    const canCopy=!isDraft||!!s.publishedBase;
+    const editAction=isDisabled?'<span class="cell-disabled-action" title="停用方案需先在列表启用">编辑</span>':`<button class="btn btn-t" onclick="editScheme('${s.id}')">编辑</button>`;
+    const copyAction=canCopy?`<button class="btn btn-t" onclick="copyScheme('${s.id}')">复制</button>`:`<span class="cell-disabled-action" title="仅可复制已发布正式方案">复制</span>`;
+    const draftNote=isDraft?'<span class="cell-draft-note">有未发布修改</span>':'';
     return `<tr>
       <td class="cell-name">${s.name}</td>
       <td class="cell-code">${s.code}</td>
@@ -468,7 +479,7 @@ function renderTable(data){
         </div>`:''}
       </td>
       <td style="font:400 12px/1.4 var(--f);color:var(--c6);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.desc}</td>
-      <td><span class="cell-status ${st.cls}">${st.label}</span></td>
+      <td><span class="cell-status ${st.cls}">${st.label}</span>${draftNote}</td>
       <td class="cell-version">
         <span style="font:500 12px/1 var(--f);color:var(--pr);cursor:pointer"><span class="cell-act-count">${s.activities}</span> 个活动</span>
         ${(ACTIVITIES_BY_SCHEME[s.id]||[]).length>0?`
@@ -487,14 +498,14 @@ function renderTable(data){
         </div>`:''}
       </td>
       <td class="cell-creator">${s.modifier}</td>
-      <td class="cell-date">${s.modified}</td>
+      <td class="cell-date${s.modified==='—'?' empty':''}">${s.modified==='—'?'—':s.modified}</td>
       <td>
         <div class="cell-actions">
-          <button class="btn btn-t" onclick="editScheme('${s.id}')">编辑</button>
-          <button class="btn btn-t" onclick="copyScheme('${s.id}')">复制</button>
+          ${editAction}
+          ${copyAction}
           <button class="btn btn-t" onclick="viewDetail('${s.id}')">详情</button>
           ${!isDraft?`<button class="btn btn-t${s.status==='enabled'?' danger':''}" onclick="toggleStatus('${s.id}')">${toggleLabel}</button>`:''}
-          ${(s.status==='disabled'||isDraft)?`<button class="btn btn-t danger" onclick="deleteScheme('${s.id}')">删除</button>`:''}
+          ${isDisabled?`<button class="btn btn-t danger" onclick="deleteScheme('${s.id}')">删除</button>`:''}
         </div>
       </td>
     </tr>`;
@@ -583,6 +594,7 @@ function renderModals(){
         确定要${willEnable?'<strong>启用</strong>':'<strong>停用</strong>'}方案 "<strong>${s?s.name:''}</strong>" 吗？
         ${willEnable?'':'<br><br>停用后，该方案将无法发起新的考核活动，进行中的活动不受影响。'}
       </div>
+      ${willEnable?'<div class="modal-draft-note">仅切换正式方案状态，不会读取、合并或发布草稿。</div>':''}
     </div>
     <div class="modal-ft">
       <button class="btn btn-s" onclick="closeModal()">取消</button>
@@ -626,7 +638,7 @@ function editScheme(id){
 
 function viewDetail(id){
   console.log('[绩效方案] 查看详情:',id);
-  window.location.href='perf-scheme-detail.html?id='+id;
+  window.location.href='perf-scheme-wizard.html?id='+encodeURIComponent(id)+'&mode=view';
 }
 
 function copyScheme(id){
@@ -676,7 +688,7 @@ function confirmToggle(){
 
 function viewVersionDetail(schemeId,version){
   console.log('[绩效方案] 查看历史版本:',schemeId,'v'+version);
-  window.location.href='perf-scheme-detail.html?id='+schemeId+'&version='+version;
+  window.location.href='perf-scheme-wizard.html?id='+encodeURIComponent(schemeId)+'&version='+encodeURIComponent(version)+'&mode=view';
 }
 
 function closeModal(){
