@@ -285,7 +285,7 @@ function genAnnualActs(startY, count) {
 }
 
 var SCHEMES = [
-  { id:'S01', name:'员工月度考核审定方案', code:'PERF-2026-M01', type:'月度', version:4, autoCreate:true, status:'enabled', admin:'王管理', relationship:'锁定', actAdmin:'王管理', stage:'考核审定', createdAt:'2025-03-15', groupCount:3, acts:genMonthlyActs(2026,1,12) },
+  { id:'S01', name:'员工月度绩效考核', code:'PERF-2026-M01', type:'月度', version:3, autoCreate:true, status:'enabled', admin:'王管理', relationship:'锁定', actAdmin:'王管理', stage:'绩效考核', createdAt:'2025-03-15', groupCount:3, acts:genMonthlyActs(2026,1,12) },
   { id:'S02', name:'销售部门月度考核', code:'PERF-2026-M02', type:'月度', version:1, autoCreate:true, status:'enabled', admin:'李HR', relationship:'动态', actAdmin:'李HR', stage:'目标制定', createdAt:'2025-05-15', groupCount:2, acts:genMonthlyActs(2026,1,12) },
   { id:'S03', name:'试点部门月度考核', code:'PERF-2026-M03', type:'月度', version:1, autoCreate:false, status:'draft', admin:'张经理', relationship:'动态', actAdmin:'张经理', stage:'目标制定', createdAt:'2026-06-15', groupCount:1, acts:genMonthlyActs(2026,6,6) },
   { id:'S04', name:'季度方案 v1', code:'PERF-2026-Q01', type:'季度', version:2, autoCreate:true, status:'enabled', admin:'Kim', relationship:'锁定', actAdmin:'Kim', stage:'结果审定', createdAt:'2025-01-10', groupCount:3, acts:genQuarterlyActs(2025,1,8) },
@@ -476,12 +476,8 @@ function renderModal(){
   html+=cycleOpts(function(c){return c.id!=='annual'&&c.id!=='semi'&&c.id.indexOf('q')!==0;},'月度考核');
   html+='</select><div class="form-err" id="errCycle">请选择考核周期</div></div>';
 
-  /* Assessment review launch snapshot */
-  html+='<div class="form-row"><div class="modal-label">发起快照<span class="req">*</span></div>';
-  html+='<div style="padding:12px 14px;background:var(--pr50);border-left:3px solid var(--pr);border-radius:0 var(--r1) var(--r1) 0">';
-  html+='<div style="font:600 13px/1.3 var(--f);color:var(--c8)">考核组名单、方案版本和完整预测路径在发起时锁定</div>';
-  html+='<div style="margin-top:6px;font:400 12px/1.55 var(--f);color:var(--c6)">预测完成后才能启动；启动后不新增、不移除人员，离职或流程终止人员仍占审定应到。</div>';
-  html+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px"><span class="tag tag-active">人员全集 128</span><span class="tag tag-active">评分配置 已就绪</span><span class="tag tag-pending">等待预测</span></div></div></div>';
+  html+='<div class="form-row"><div class="modal-label">考核关系</div>';
+  html+='<div style="padding:8px 0">按方案各环节的配置执行</div></div>';
 
   /* Admin */
   html+='<div class="form-row"><div class="modal-label">活动管理员<span class="req">*</span></div>';
@@ -517,14 +513,13 @@ function submitForm(){
   if(!d.admins||d.admins.length===0){var e=document.getElementById('errAdmin');if(e)e.classList.add('show');err=false;}
   else{var e=document.getElementById('errAdmin');if(e)e.classList.remove('show');}
   if(!err)return;
-  var isAssess=d.plan==='员工月度考核审定方案';
-  showToast(isAssess?'活动已创建，进入“待预测”状态，预测完成后才能启动':'已创建活动「'+d.name+'」');
+  showToast('已创建活动「'+d.name+'」');
   closeModal();
 }
 
 /* ═══ RENDER ═══ */
 
-var ALL_STAGES = ['目标制定','考核审定','结果确认','绩效面谈'];
+var ALL_STAGES = ['目标制定','绩效考核','结果审定','结果确认','绩效面谈'];
 
 function getStagesForScheme(s){
   var cur=s.stage;
@@ -565,8 +560,6 @@ function renderPeriodItems(acts, scheme, type){
 
 function renderActDropdown(s){
   var h='';
-  h+='<div class="dropdown-item" onclick="event.stopPropagation();showToast(\'考核组名单与预测路径已锁定\')">查看锁定名单</div>';
-  h+='<div class="dropdown-item" onclick="event.stopPropagation();showToast(\'预测完成：0 条异常，可启动\')">查看预测状态</div>';
   h+='<div class="dropdown-item danger" onclick="event.stopPropagation();showToast(\'终止活动（原型占位）\')">终止</div>';
   h+='<div class="dropdown-item danger" onclick="event.stopPropagation();showToast(\'删除活动（原型占位）\')">删除</div>';
   return h;
@@ -768,7 +761,7 @@ function toggleRelationship(id, newVal){
 /* ═══ RENDER ═══ */
 function render(){
   var html='';
-  html+='<div class="topbar"><div class="topbar-l"><h1>活动管理</h1><p>管理考核审定活动的预测、锁定与执行</p></div><div class="topbar-r"><button class="btn btn-s" onclick="goSchemeWizard()">新增方案</button><button class="btn btn-p" onclick="openCreateModal()">'+I.plus+' 发起活动</button></div></div>';
+  html+='<div class="topbar"><div class="topbar-l"><h1>活动管理</h1><p>管理绩效考核活动的发起与执行</p></div><div class="topbar-r"><button class="btn btn-s" onclick="goSchemeWizard()">新增方案</button><button class="btn btn-p" onclick="openCreateModal()">'+I.plus+' 发起活动</button></div></div>';
   html+='<div class="filter-bar">'+renderFilters()+'</div>';
   html+='<div class="main-layout"><div class="left-panel'+(leftCollapsed?' collapsed':'')+'">'+renderLeftPanel()+'</div><div class="panel-toggle" onclick="togglePanel()" title="'+(leftCollapsed?'展开':'收起')+'左侧面板"><span class="panel-toggle-btn">'+I.chevronRight+'</span></div><div class="right-panel"><div class="list-wrap">'+renderRightPanel()+'</div></div></div>';
   document.getElementById('app').innerHTML=html;

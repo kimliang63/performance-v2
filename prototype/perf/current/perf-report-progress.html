@@ -209,16 +209,11 @@ var GROUPS=[
     {type:'col',key:'审批中'},{type:'col',key:'已完成'},{type:'col',key:'已终止'},{type:'rate',key:'完成率'}
   ]},
   {id:'talk',name:'绩效面谈',cls:'talk',cols:['未开始','进行中','已完成','已终止'],rates:['完成率']},
-  {id:'assess',name:'考核审定',cls:'eval',cols:['未开始','自评/导入','上级评分','评分结算','上级审定','逐级审定','已完成','终止待重开'],rates:['自评/导入完成率','到齐率','完成率'],order:[
-    {type:'part',key:'参与'},{type:'col',key:'未开始'},{type:'col',key:'自评/导入'},{type:'col',key:'上级评分'},{type:'rate',key:'自评/导入完成率'},
-    {type:'col',key:'评分结算'},{type:'col',key:'上级审定'},{type:'col',key:'逐级审定'},{type:'rate',key:'到齐率'},
-    {type:'col',key:'已完成'},{type:'col',key:'终止待重开'},{type:'rate',key:'完成率'}
-  ]},
-  {id:'eval',name:'绩效考核（历史）',cls:'eval',cols:['未开始','自评中','考核人评分','已完成','已终止'],rates:['自评完成率','完成率'],order:[
+  {id:'eval',name:'绩效考核',cls:'eval',cols:['未开始','自评中','考核人评分','已完成','已终止'],rates:['自评完成率','完成率'],order:[
     {type:'part',key:'参与'},{type:'col',key:'未开始'},{type:'col',key:'自评中'},{type:'rate',key:'自评完成率'},
     {type:'col',key:'考核人评分'},{type:'col',key:'已完成'},{type:'col',key:'已终止'},{type:'rate',key:'完成率'}
   ]},
-  {id:'ratify',name:'结果审定（历史）',cls:'ratify',cols:['未开始','进行中','已完成'],rates:['完成率']},
+  {id:'ratify',name:'结果审定',cls:'ratify',cols:['未开始','进行中','已完成'],rates:['完成率']},
   {id:'confirm',name:'结果确认',cls:'confirm',cols:['未开始','进行中','已确认','申诉'],rates:['完成率']},
   {id:'overdue',name:'逾期终止',cls:'overdue',noFlow:true,cols:['目标未制定','目标未审批','考核未自评','考核未评分','面谈未完成'],rates:['逾期率'],order:[
     {type:'col',key:'逾期终止'},{type:'rate',key:'逾期率'},
@@ -278,7 +273,6 @@ var EVAL_GROUP_BY_ORG={
 };
 
 function person(p){
-  if(!p.stageModel) p.stageModel=(p.period==='2026年6月'||p.period==='2026年3月')?'assess':'legacy';
   p.skip=!!(p.skip||p.goal==='未参与考核'||p.eval==='未参与考核');
   if(p.skip){
     p.goal='未参与考核';
@@ -286,13 +280,7 @@ function person(p){
     p.eval='未参与考核';
     p.ratify='未参与考核';
     p.confirm='未参与考核';
-    p.assess='未参与考核';
     if(!p.node) p.node='未参与考核';
-  }
-  if(!p.assess){
-    if(p.ratify&&p.ratify!=='未开始'&&p.ratify!=='未参与考核') p.assess=p.ratify==='已完成'?'已完成':'上级审定';
-    else if(p.eval&&p.eval!=='未开始'&&p.eval!=='未参与考核') p.assess=p.eval==='已完成'?'评分结算':(p.eval==='考核人评分'?'上级评分':'自评/导入');
-    else p.assess='未开始';
   }
   p.activity=p.period+'-'+p.dept+'考核';
   var leaf=ORG_INDEX[p.orgId];
@@ -375,21 +363,20 @@ var PEOPLE=[
   person({empId:'EMP0108',name:'吴强',dept:'市场部',orgId:'market-ch',period:'2026年Q1',node:'已确认',handler:'',goal:'已完成',eval:'已完成',ratify:'已完成',confirm:'已确认'})
 ];
 
-// 新合并环节示例活动：旧 Q2 数据继续保留为历史双环节
 PEOPLE.push(
-  person({empId:'EMP0201',name:'林可',dept:'产品部',orgId:'prod-1',period:'2026年6月',node:'直接上级审定',handler:'王总监',goal:'已完成',assess:'上级审定',eval:'已完成',ratify:'未开始',confirm:'未开始'}),
-  person({empId:'EMP0202',name:'周宁',dept:'产品部',orgId:'prod-1',period:'2026年6月',node:'直接上级审定',handler:'王总监',goal:'已完成',assess:'上级审定',eval:'已完成',ratify:'未开始',confirm:'未开始'}),
-  person({empId:'EMP0203',name:'顾言',dept:'技术部',orgId:'tech-plat',period:'2026年6月',node:'间接上级审定',handler:'赵六',goal:'已完成',assess:'上级审定',eval:'已完成',ratify:'未开始',confirm:'未开始'}),
-  person({empId:'EMP0204',name:'沈墨',dept:'技术部',orgId:'tech-plat',period:'2026年6月',node:'评分中',handler:'李四',goal:'已完成',assess:'上级评分',eval:'考核人评分',ratify:'未开始',confirm:'未开始'}),
-  person({empId:'EMP0205',name:'许嘉',dept:'市场部',orgId:'market-brand',period:'2026年6月',node:'终止待重开',handler:'',goal:'已完成',assess:'终止待重开',eval:'已完成',ratify:'未开始',confirm:'未开始'}),
-  person({empId:'EMP0206',name:'唐婧',dept:'运营部',orgId:'ops-user',period:'2026年6月',node:'已完成',handler:'',goal:'已完成',assess:'已完成',eval:'已完成',ratify:'未开始',confirm:'未开始'})
+  person({empId:'EMP0201',name:'林可',dept:'产品部',orgId:'prod-1',period:'2026年6月',node:'直接上级审定',handler:'王总监',goal:'已完成',eval:'已完成',ratify:'进行中',confirm:'未开始'}),
+  person({empId:'EMP0202',name:'周宁',dept:'产品部',orgId:'prod-1',period:'2026年6月',node:'直接上级审定',handler:'王总监',goal:'已完成',eval:'已完成',ratify:'进行中',confirm:'未开始'}),
+  person({empId:'EMP0203',name:'顾言',dept:'技术部',orgId:'tech-plat',period:'2026年6月',node:'间接上级审定',handler:'赵六',goal:'已完成',eval:'已完成',ratify:'进行中',confirm:'未开始'}),
+  person({empId:'EMP0204',name:'沈墨',dept:'技术部',orgId:'tech-plat',period:'2026年6月',node:'评分中',handler:'李四',goal:'已完成',eval:'考核人评分',ratify:'未开始',confirm:'未开始'}),
+  person({empId:'EMP0205',name:'许嘉',dept:'市场部',orgId:'market-brand',period:'2026年6月',node:'已终止',handler:'',goal:'已完成',eval:'已终止',ratify:'未开始',confirm:'未开始'}),
+  person({empId:'EMP0206',name:'唐婧',dept:'运营部',orgId:'ops-user',period:'2026年6月',node:'已完成',handler:'',goal:'已完成',eval:'已完成',ratify:'已完成',confirm:'未开始'})
 );
 
-var filter={cycle:'2026年6月',orgId:'all',activity:'',area:''};
+var filter={cycle:'2026年Q2',orgId:'all',activity:'',area:''};
 var viewMode='dept';
 var filterOpen=false;
 var collapsed={};
-var groupOn={count:true,goal:true,talk:true,assess:true,eval:false,ratify:false,confirm:true,overdue:true};
+var groupOn={count:true,goal:true,talk:true,eval:true,ratify:true,confirm:true,overdue:true};
 var FLOW_DEFS={
   goal:[
     {id:'goal-online',name:'线上制定目标通用流程',nodes:[
@@ -417,14 +404,6 @@ var FLOW_DEFS={
       {id:'eval-imp-dir',name:'直线上级评分'}
     ]}
   ],
-  assess:[
-    {id:'assess-online',name:'考核审定连续流程（线上自评）',nodes:[
-      {id:'assess-self',name:'员工自评'},{id:'assess-dir',name:'直接上级评分'},{id:'assess-ind',name:'间接上级评分'},{id:'assess-settle',name:'评分段结算'},{id:'assess-ratify-dir',name:'直接上级审定'},{id:'assess-ratify-ind',name:'间接上级审定'},{id:'assess-ratify-org',name:'逐级部门审定'}
-    ]},
-    {id:'assess-import',name:'考核审定连续流程（HRBP导入）',nodes:[
-      {id:'assess-imp',name:'HRBP导入'},{id:'assess-dir',name:'直接上级评分'},{id:'assess-ind',name:'间接上级评分'},{id:'assess-settle',name:'评分段结算'},{id:'assess-ratify-dir',name:'直接上级审定'},{id:'assess-ratify-ind',name:'间接上级审定'},{id:'assess-ratify-org',name:'逐级部门审定'}
-    ]}
-  ],
   ratify:[
     {id:'ratify-line',name:'结果审定-汇报线逐级审定',nodes:[]},
     {id:'ratify-org',name:'结果审定-组织架构逐级审定',nodes:[]}
@@ -433,8 +412,7 @@ var FLOW_DEFS={
 };
 var FLOW_NODE_COLS={
   goal:[{id:'制定中',name:'制定中'},{id:'审批中',name:'审批中'}],
-  eval:[{id:'自评',name:'自评'},{id:'考核人评分',name:'考核人评分'}],
-  assess:[{id:'自评/导入',name:'自评/导入'},{id:'上级评分',name:'上级评分'},{id:'评分结算',name:'评分结算'},{id:'上级审定',name:'上级审定'},{id:'逐级审定',name:'逐级审定'},{id:'终止待重开',name:'终止待重开'}]
+  eval:[{id:'自评',name:'自评'},{id:'考核人评分',name:'考核人评分'}]
 };
 var flowProcOn={};
 var flowColNodeOn={};
@@ -531,14 +509,13 @@ function getPeople(){
 }
 
 function emptyRow(org){
-  return {id:org.id,name:org.name,kind:org.kind,total:0,skip:0,goal:{},talk:{},assess:{},eval:{},ratify:{},confirm:{},overdue:{},children:[]};
+  return {id:org.id,name:org.name,kind:org.kind,total:0,skip:0,goal:{},talk:{},eval:{},ratify:{},confirm:{},overdue:{},children:[]};
 }
 
 function colKey(groupId, status){
   if(groupId==='goal' && status==='目标制定中') return '制定中';
   if(groupId==='goal' && status==='已通过') return '已完成';
   if(groupId==='ratify' && (status==='审定人评级'||status==='审批中')) return '进行中';
-  if(groupId==='assess' && status==='进行中') return '上级审定';
   return status;
 }
 
@@ -749,7 +726,6 @@ function cellStageStatus(p,groupId,col){
   if(groupId==='part'){
     if(p.skip) return {stage:'—',status:'未参与'};
     if(p.confirm&&p.confirm!=='未开始') return {stage:'结果确认',status:p.confirm};
-    if(p.stageModel==='assess'&&p.assess&&p.assess!=='未开始') return {stage:'考核审定',status:colKey('assess',p.assess)};
     if(p.ratify&&p.ratify!=='未开始') return {stage:'结果审定',status:colKey('ratify',p.ratify)};
     if(p.eval&&p.eval!=='未开始') return {stage:'绩效考核',status:p.eval};
     if(p.talk&&p.talk!=='未开始') return {stage:'绩效面谈',status:p.talk};
@@ -1068,15 +1044,6 @@ function groupRates(row,g){
       '完成率': pct(scored)
     };
   }
-  if(g.id==='assess'){
-    var assessDone=row.assess['已完成']||0;
-    var assessArrived=(row.assess['上级审定']||0)+(row.assess['逐级审定']||0)+assessDone;
-    return {
-      '自评/导入完成率': pct((row.assess['上级评分']||0)+(row.assess['评分结算']||0)+assessArrived),
-      '到齐率': pct(assessArrived),
-      '完成率': pct(assessDone)
-    };
-  }
   if(g.id==='ratify'){
     return { '完成率': pct(row.ratify['已完成']||0) };
   }
@@ -1238,7 +1205,7 @@ function render(){
   var people=getPeople();
   var cycleOptions=getCycles().map(function(c){ return '<option value="'+c+'"'+(filter.cycle===c?' selected':'')+'>'+c+'</option>'; }).join('');
   var areaOptions=getAreas().map(function(a){ return '<option value="'+a.replace(/"/g,'&quot;')+'"'+(filter.area===a?' selected':'')+'>'+a+'</option>'; }).join('');
-  var totals={id:'total',name:'合计',total:people.length,skip:0,goal:{},talk:{},assess:{},eval:{},ratify:{},confirm:{},overdue:{}};
+  var totals={id:'total',name:'合计',total:people.length,skip:0,goal:{},talk:{},eval:{},ratify:{},confirm:{},overdue:{}};
   people.forEach(function(p){
     if(p.skip) totals.skip+=1;
     else addCount(totals,p);
@@ -1246,7 +1213,7 @@ function render(){
 
   var html='<div'+(firstPaint?' class="fi"':'')+'>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">'+
-      '<div><h1 style="font:700 20px/1.2 var(--f);color:var(--c9);margin-bottom:4px">考核进度</h1><p style="font:400 13px/1 var(--f);color:var(--c5)">新活动按“考核审定”连续环节统计节点进度；历史活动继续显示旧双环节</p></div>'+
+      '<div><h1 style="font:700 20px/1.2 var(--f);color:var(--c9);margin-bottom:4px">考核进度</h1><p style="font:400 13px/1 var(--f);color:var(--c5)">按部门、划分区域或绩效活动统计各环节当前人数，点击行展开下级，点击人数查看名单</p></div>'+
       '<div style="display:flex;gap:8px"><button class="btn btn-s" onclick="openColSet()">'+I.settings+' 设置</button>'+renderExport()+'</div>'+
     '</div>'+
     '<div class="fl-bar">'+
@@ -1357,7 +1324,7 @@ function toggleExpand(id){
   expanded[id]=!expanded[id];
   render();
 }
-function resetFilters(){filter={cycle:'2026年6月',orgId:'all',activity:'',area:''};orgPanelOpen=false;filterOpen=false;exportOpen=false;colSetOpen=false;closeModal();}
+function resetFilters(){filter={cycle:'2026年Q2',orgId:'all',activity:'',area:''};orgPanelOpen=false;filterOpen=false;exportOpen=false;colSetOpen=false;closeModal();}
 function exportRowVals(row){
   var vals=[row.name];
   if(isGroupOn('count')) vals.push(row.total-(row.skip||0), row.skip||0);
@@ -1388,7 +1355,7 @@ function exportView(){
     groupItems(g).forEach(function(it){ h1.push(g.name); h2.push(it.key); });
   });
   var people=getPeople();
-  var totals={id:'total',name:'合计',total:people.length,skip:0,goal:{},talk:{},assess:{},eval:{},ratify:{},confirm:{},overdue:{}};
+  var totals={id:'total',name:'合计',total:people.length,skip:0,goal:{},talk:{},eval:{},ratify:{},confirm:{},overdue:{}};
   people.forEach(function(p){ if(p.skip) totals.skip+=1; else addCount(totals,p); });
   var lines=[h1.map(csvCell).join(','), h2.map(csvCell).join(','), exportRowVals(totals).map(csvCell).join(',')];
   function walk(row){
